@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CUATRODOS",
+  title: "cuatrodos",
   description: "Fotografía y videos por Rodolfo L. Castillo",
 };
 
