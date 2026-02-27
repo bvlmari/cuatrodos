@@ -1,20 +1,28 @@
+'use client';
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 export default function Home() {
-  const locations = [
-    { text: "Cineteca Nacional Chapultepec", href: "/path/here/on/site", city: "Ciudad de Mexico" },
-    { text: "Cineteca Nacional de México", href: "/path/here/on/site", city: "Ciudad de Mexico" },
-    { text: "Digizine 001 \"la capital\"", href: "/path/here/on/site", city: "Ciudad de Mexico" },
-    { text: "Documentación de obra para Constructora DYCA", href: "/path/here/on/site", city: "Tijuana, BC" },
-    { text: "R.O.M.A estudios", href: "/path/here/on/site", city: "Monterrey, NL" },
-    { text: "Consultorio de injerto capilar por Border Arquitectos", href: "/path/here/on/site", city: "Tijuana, BC" },
-    { text: "Casa de las Ideas", href: "/path/here/on/site", city: "Tijuana, BC" },
-    { text: "Mirador Salsipuedes", href: "/path/here/on/site", city: "Ensenada, BC" },
-    { text: "la capital siempre nos trata bien", href: "/path/here/on/site", city: "Ciudad de Mexico" },
-  ];
+  const [posts, setPosts] = useState([]);
   const emailUser = "cuatrodos.contacto";
   const emailDomain = "gmail.com";
   const email = `${emailUser}@${emailDomain}`;
+
+  useEffect(() => {
+    fetch("/api/sheet/read")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.values) {
+          const posts = data.values.slice(1).map((row: string[]) => ({
+            title: row[0],
+            href: row[1],
+            location: row[2],
+            images: row[3]
+          }));
+          setPosts(posts);
+        }
+      });
+  }, []);
   return (
     <div className="py-8 px-35 min-h-screen bg-white dark:bg-black">
       <div className="flex items-end justify-between text-black dark:text-white mb-8">
@@ -33,10 +41,10 @@ export default function Home() {
             Dirigido por el Arquitecto y Fotógrafo <strong>Rodolfo López Castillo</strong>
           </p>
           <div className="mb-20">
-            {locations.map((location, index) => (
+            {posts.map((post, index) => (
               <div className="flex justify-between mb-2" key={index}>
-                <a href={location.href}><strong>{location.text}</strong></a>
-                <p>{location.city}</p>
+                <a href={post.href}><strong>{post.title}</strong></a>
+                <p>{post.location}</p>
               </div>
             ))}
           </div>
