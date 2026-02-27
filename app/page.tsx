@@ -4,6 +4,7 @@ import Image from "next/image";
 
 export default function Home() {
   const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const emailUser = "cuatrodos.contacto";
   const emailDomain = "gmail.com";
   const email = `${emailUser}@${emailDomain}`;
@@ -21,14 +22,17 @@ export default function Home() {
           }));
           setPosts(posts);
         }
+        setLoading(false);
       });
   }, []);
   return (
     <div className="py-8 px-35 min-h-screen bg-white dark:bg-black">
       <div className="flex items-end justify-between text-black dark:text-white mb-8">
-        <h1 className="text-4xl">
-          cuatrodos
-        </h1>
+        <a href="/">
+          <h1 className="text-4xl">
+            cuatrodos
+          </h1>
+        </a>
         <p>fotografia y video</p>
       </div>
       <div className="flex items-start justify-between gap-20">
@@ -41,12 +45,15 @@ export default function Home() {
             Dirigido por el Arquitecto y Fotógrafo <strong>Rodolfo López Castillo</strong>
           </p>
           <div className="mb-20">
-            {posts.map((post, index) => (
-              <div className="flex justify-between mb-2" key={index}>
-                <a href={post.href}><strong>{post.title}</strong></a>
-                <p>{post.location}</p>
-              </div>
-            ))}
+            {loading ? (
+              <div className="animate-pulse text-gray-400">Cargando posts...</div>
+            ) : (posts.map((post, index) => (
+                <div className="flex justify-between mb-2 fade-in-up" key={index} style={{ animationDelay: `${index * 100}ms` }}>
+                  <a href={post.href}><strong>{post.title}</strong></a>
+                  <p>{post.location}</p>
+                </div>
+              ))
+            )}
           </div>
           <div>
             <p>
