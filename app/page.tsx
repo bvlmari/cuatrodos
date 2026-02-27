@@ -2,8 +2,15 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
+type Post = {
+  title: string;
+  href: string;
+  location: string;
+  images: string;
+};
+
 export default function Home() {
-  const [posts, setPosts] = useState([]);
+  const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const emailUser = "cuatrodos.contacto";
   const emailDomain = "gmail.com";
@@ -47,7 +54,7 @@ export default function Home() {
           <div className="mb-20">
             {loading ? (
               <div className="animate-pulse text-gray-400">Cargando posts...</div>
-            ) : (posts.map((post, index) => (
+            ) : (posts.map((post: Post, index) => (
                 <div className="flex justify-between mb-2 fade-in-up" key={index} style={{ animationDelay: `${index * 100}ms` }}>
                   <a href={post.href}><strong>{post.title}</strong></a>
                   <p>{post.location}</p>
