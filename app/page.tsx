@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import AdminModal from "./components/AdminModal";
 
 type Post = {
   title: string;
@@ -12,9 +13,23 @@ type Post = {
 export default function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [clickCount, setClickCount] = useState(0);
+  const clickTimeout = 3000; // 3 seconds
   const emailUser = "cuatrodos.contacto";
   const emailDomain = "gmail.com";
   const email = `${emailUser}@${emailDomain}`;
+
+  useEffect(() => {
+    if (clickCount === 1) {
+      const timer = setTimeout(() => setClickCount(0), clickTimeout);
+      return () => clearTimeout(timer);
+    }
+    if (clickCount >= 2) {
+      setShowAdminModal(true);
+      setClickCount(0);
+    }
+  }, [clickCount]);
 
   useEffect(() => {
     fetch("/api/sheet/read")
@@ -40,8 +55,16 @@ export default function Home() {
             cuatrodos
           </h1>
         </a>
-        <p>fotografia y video</p>
+        <p
+          onClick={() => setClickCount((c) => c + 1)}
+          title=""
+        >
+          fotografia y video
+        </p>
       </div>
+      {showAdminModal && (
+        <AdminModal onClose={() => setShowAdminModal(false)} />
+      )}
       <div className="flex items-start justify-between gap-20">
         <div className="max-w-180 text-xl">
           <p className="mb-10">
