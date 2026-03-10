@@ -1,26 +1,30 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Post } from "../types";
 export function usePosts() {
     const [posts, setPosts] = useState<Post[]>([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        fetch("/api/sheet/read")
-        .then((res) => res.json())
-        .then((data) => {
-            if (data.values) {
-                const posts = data.values.slice(1).map((row: string[]) => ({
-                    title: row[0],
-                    href: row[1],
-                    location: row[2],
-                    images: row[3]
-                }));
-                setPosts(posts);
-            }
-            setLoading(false);
-        });
+    const fetchPosts = useCallback(async () => {
+        setLoading(true);
+        const res = await fetch("/api/sheet/read");
+        const data = await res.json();
+        if (data.values) {
+            const posts = data.values.slice(1).map((row: string[]) => ({
+                id: row[0],
+                title: row[1],
+                href: row[2],
+                location: row[3],
+                images: row[4]
+            }));
+            setPosts(posts);
+        }
+        setLoading(false);
     }, []);
 
-    return { posts, loading };
+    useEffect(() => {
+        fetchPosts();
+    }, [fetchPosts]);
+
+    return { posts, loading, refetch: fetchPosts };
 }
