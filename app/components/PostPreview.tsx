@@ -1,19 +1,29 @@
-import Image from "next/image"
+import { getDriveDirectUrl } from "../utils/drive";
 
-export default function PostPreview({title, urls} : {title: string, urls: string[]}) {
+const DRIVE_URL_PATTERN = /\/file\/d\/[a-zA-Z0-9_-]+/;
+
+export default function PostPreview({ title, urls, caption }: { title: string; urls: string[]; caption: string }) {
+    const previewUrls = urls
+        .filter(url => DRIVE_URL_PATTERN.test(url))
+        .map(url => `/api/fetch-image?url=${encodeURIComponent(getDriveDirectUrl(url))}`);
+
     return (
-        <div className="flex flex-col items-start justify-between mb-2 fade-in-up w-full h-full">
+        <div className="flex flex-col items-start mb-2 fade-in-up w-full h-full p-4 overflow-auto">
             <p className="mb-4"><strong>{title}</strong></p>
-            {Array.from({ length: 9 }).map((_, i) => (
-                <Image
-                key={i}
-                src={`/cdCinetecaNacional1.webp`}
-                alt={`Description of image ${i + 1}`}
-                width={300}
-                height={640}
-                className="mb-4"
-                />
-            ))}
+            <p className="mb-4">{caption}</p>
+            {previewUrls.length === 0 ? (
+                <p className="text-gray-400 text-sm">Ingresa una URL de Google Drive para previsualizar</p>
+            ) : (
+                previewUrls.map((src, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                        key={i}
+                        src={src}
+                        alt={`Imagen ${i + 1}`}
+                        className="mb-4 max-w-full rounded"
+                    />
+                ))
+            )}
         </div>
-    )
+    );
 }

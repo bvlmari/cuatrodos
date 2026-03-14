@@ -4,4 +4,5 @@ export type Post = {
     href: string;
     location: string;
     images: string;
+    caption: string;
 }

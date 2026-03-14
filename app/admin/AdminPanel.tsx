@@ -7,7 +7,7 @@ import NewPostModal from "../components/NewPostModal";
 import PostPreview from "../components/PostPreview";
 
 export default function AdminPanel() {
-    const { posts, loading, refetch } = usePosts();
+    const { posts, loading, refetch, createPost } = usePosts();
     const [selectedHref, setSelectedHref] = useState<string | null>(null);
     const [isDesktop, setIsDesktop] = useState(true);
     const [showConfirm, setShowConfirm] = useState(false);
@@ -16,6 +16,7 @@ export default function AdminPanel() {
     const [title, setTitle] = useState("");
     const [location, setLocation] = useState("");
     const [urls, setUrls] = useState([""]);
+    const [caption, setCaption] = useState("");
 
     function onDeleteClick(post: Post) {
         setPostToDelete(post);
@@ -50,7 +51,7 @@ export default function AdminPanel() {
             </div>
             <div className="flex justify-between gap-4">
                 <div className="relative flex-col w-full max-w-4xl">
-                    {showNewPostModal && <NewPostModal title={title} setTitle={setTitle} location={location} setLocation={setLocation} urls={urls} setUrls={setUrls} onCancel={() => setShowNewPostModal(false)} />}
+                    {showNewPostModal && <NewPostModal title={title} setTitle={setTitle} location={location} setLocation={setLocation} caption={caption} setCaption={setCaption} urls={urls} setUrls={setUrls} onCancel={() => setShowNewPostModal(false)} onSubmit={() => createPost(title, location, caption, urls)} />}
                     {loading ? (
                         <div className="animate-pulse text-gray-400">Cargando posts...</div>
                     ) : (
@@ -84,7 +85,7 @@ export default function AdminPanel() {
                      }}
                 >
                     {showNewPostModal 
-                        ? <PostPreview title={title} urls={urls} />
+                        ? <PostPreview title={title} urls={urls} caption={caption} />
                         : selectedHref 
                             ? <iframe src={selectedHref} title="Vista previa del post" className="w-full h-full"/>
                             : <p className="text-black dark:text-white">Selecciona un momento para verlo</p>
