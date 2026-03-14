@@ -8,7 +8,7 @@ export async function GET() {
     });
     const sheets = google.sheets({ version: "v4", auth});
     const spreadsheetId = process.env.GOOGLE_SHEET_ID as string;
-    const range = "Sheet1!A:E";
+    const range = "Sheet1!A:F";
     try {
         const response = await sheets.spreadsheets.values.get({
             spreadsheetId,

@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     });
     const sheets = google.sheets({ version: "v4", auth});
     const spreadsheetId = process.env.GOOGLE_SHEET_ID as string;
-    const range = "Sheet1!A:E";
+    const range = "Sheet1!A:F";
 
     await sheets.spreadsheets.values.append({
         spreadsheetId,
