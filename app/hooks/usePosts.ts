@@ -15,16 +15,36 @@ export function usePosts() {
                 title: row[1],
                 href: row[2],
                 location: row[3],
-                images: row[4]
+                images: row[4],
+                caption: row[5],
             }));
             setPosts(posts);
         }
         setLoading(false);
     }, []);
 
+    const createPost = useCallback(async (title: string, location: string, caption: string, urls: string[]) => {
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+        const href = `/${slug}`;
+        const images = urls.filter(Boolean).join("|");
+        const id = Date.now();
+        const row = [id, title, href, location, images, caption];
+        const res = await fetch("/api/sheet/write", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ row }),
+        });
+        const data = await res.json();
+        if (data.success) {
+            await fetchPosts();
+        } else {
+            throw new Error(data.error ?? "Error al crear el momento");
+        }
+    }, [fetchPosts]);
+
     useEffect(() => {
         fetchPosts();
     }, [fetchPosts]);
 
-    return { posts, loading, refetch: fetchPosts };
+    return { posts, loading, refetch: fetchPosts, createPost };
 }

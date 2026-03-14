@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 
-export default function ConfirmModal({ title, setTitle, location, setLocation, urls, setUrls, onCancel } : { title: string; setTitle: (title: string) => void; location: string; setLocation: (location: string) => void; urls: string[]; setUrls: (urls: string[]) => void; onCancel: () => void }) {
+export default function ConfirmModal({ title, setTitle, location, setLocation, caption, setCaption, urls, setUrls, onCancel, onSubmit } : { title: string; setTitle: (title: string) => void; location: string; setLocation: (location: string) => void; caption: string; setCaption: (caption: string) => void; urls: string[]; setUrls: (urls: string[]) => void; onCancel: () => void; onSubmit: () => Promise<void> }) {
     const urlsContainerRef = useRef<HTMLDivElement>(null);
 
     const handleUrlChange = (idx: number, value: string) => {
@@ -18,11 +18,30 @@ export default function ConfirmModal({ title, setTitle, location, setLocation, u
         }, 0); // Wait for DOM update
     };
 
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
     const resetForm = () => {
         setTitle("");
         setLocation("");
+        setCaption("");
         setUrls([""]);
+        setError(null);
     }
+
+    const handleSubmit = async () => {
+        setSubmitting(true);
+        setError(null);
+        try {
+            await onSubmit();
+            resetForm();
+            onCancel();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Error desconocido");
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
     const handleClose = () => {
         resetForm();
@@ -34,6 +53,7 @@ export default function ConfirmModal({ title, setTitle, location, setLocation, u
                 <h2 className="text-xl mb-4">Nuevo momento</h2>
                 <input className="w-full p-2 mb-4 border-b border-gray-400 focus:outline-none bg-transparent" placeholder="Nombre del momento" value={title} onChange={(e) => setTitle(e.target.value)}/>
                 <input className="w-full p-2 mb-4 border-b border-gray-400 focus:outline-none bg-transparent" placeholder="Ubicación del momento" value={location} onChange={(e) => setLocation(e.target.value)}/>
+                <input className="w-full p-2 mb-4 border-b border-gray-400 focus:outline-none bg-transparent" placeholder="Descripción del momento" value={caption} onChange={(e) => setCaption(e.target.value)}/>
                 <div ref={urlsContainerRef} className="max-h-40 overflow-y-auto mb-2">
                     {urls.map((url, idx) => (
                     <div key={idx} className="flex items-center mb-2 pr-6">
@@ -62,9 +82,12 @@ export default function ConfirmModal({ title, setTitle, location, setLocation, u
                 >
                 +
                 </button>
+                {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
                 <div className="flex gap-4 justify-end">
-                    <button className="outline outline-red-500 px-4 py-2 rounded hover:bg-red-200 dark:hover:bg-red-900" onClick={handleClose}>Cancelar</button>
-                    <button className="outline px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-900">Crear momento</button>
+                    <button className="outline outline-red-500 px-4 py-2 rounded hover:bg-red-200 dark:hover:bg-red-900" onClick={handleClose} disabled={submitting}>Cancelar</button>
+                    <button className="outline px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-900 disabled:opacity-50" onClick={handleSubmit} disabled={submitting}>
+                        {submitting ? "Creando..." : "Crear momento"}
+                    </button>
                 </div>
             </div>
         </div>
