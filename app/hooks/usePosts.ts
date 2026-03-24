@@ -13,7 +13,7 @@ export function usePosts() {
             const posts = data.values.slice(1).map((row: string[]) => ({
                 id: row[0],
                 title: row[1],
-                href: row[2],
+                slug: row[2],
                 location: row[3],
                 images: row[4],
                 caption: row[5],
@@ -25,10 +25,9 @@ export function usePosts() {
 
     const createPost = useCallback(async (title: string, location: string, caption: string, urls: string[]) => {
         const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-        const href = `/${slug}`;
         const images = urls.filter(Boolean).join("|");
         const id = Date.now();
-        const row = [id, title, href, location, images, caption];
+        const row = [id, title, slug, location, images, caption];
         const res = await fetch("/api/sheet/write", {
             method: "POST",
             headers: { "Content-Type": "application/json" },

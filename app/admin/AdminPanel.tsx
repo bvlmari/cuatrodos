@@ -8,7 +8,7 @@ import PostPreview from "../components/PostPreview";
 
 export default function AdminPanel() {
     const { posts, loading, refetch, createPost } = usePosts();
-    const [selectedHref, setSelectedHref] = useState<string | null>(null);
+    const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
     const [isDesktop, setIsDesktop] = useState(true);
     const [showConfirm, setShowConfirm] = useState(false);
     const [postToDelete, setPostToDelete] = useState<Post | null>(null);
@@ -60,9 +60,9 @@ export default function AdminPanel() {
                                 className="grid grid-cols-[minmax(180px,1fr)_minmax(120px,1fr)_auto_auto] items-center gap-4 mb-2 fade-in-up cursor-pointer"
                                 key={index}
                                 style={{ animationDelay: `${index * 100}ms` }}
-                                onClick={() => setSelectedHref(post.href)}
+                                onClick={() => setSelectedSlug(post.slug)}
                             >
-                                <a href={post.href} className="font-bold h-full flex items-center" onClick={e => e.preventDefault()}>{post.title}</a>
+                                <a href={post.slug} className="font-bold h-full flex items-center" onClick={e => e.preventDefault()}>{post.title}</a>
                                 <p className="h-full flex items-center">{post.location}</p>
                                 <button className="outline px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-900" onClick={e => e.stopPropagation()}>Editar</button>
                                 <button className="outline outline-red-500 px-4 py-2 rounded hover:bg-red-200 dark:hover:bg-red-900" onClick={e => { e.stopPropagation(); onDeleteClick(post); }}>Descansar</button>
@@ -86,8 +86,8 @@ export default function AdminPanel() {
                 >
                     {showNewPostModal 
                         ? <PostPreview title={title} urls={urls} caption={caption} />
-                        : selectedHref 
-                            ? <iframe src={selectedHref} title="Vista previa del post" className="w-full h-full"/>
+                        : selectedSlug 
+                            ? <iframe src={selectedSlug} title="Vista previa del post" className="w-full h-full"/>
                             : <p className="text-black dark:text-white">Selecciona un momento para verlo</p>
                     }
                 </div>
