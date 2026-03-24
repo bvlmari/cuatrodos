@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import ClientLayout from "./ClientLayout";
 
 export const metadata: Metadata = {
   title: "cuatrodos",
@@ -13,8 +14,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">
-        {children}
+      <body className="antialiased py-8 px-35 min-h-screen bg-white dark:bg-black">
+        <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
   );
