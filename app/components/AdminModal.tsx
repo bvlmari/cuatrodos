@@ -21,7 +21,6 @@ export default function AdminModal({ onClose }: AdminModalProps){
             body: JSON.stringify({ password: input }),
         });
         const data = await res.json();
-        console.log("Login response:", data);
         if (data.success) {
             // Login successful, close modal
             onClose();
