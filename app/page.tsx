@@ -3,9 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Post } from "./types";
 import { usePosts } from "./hooks/usePosts";
+import { useHomeImages } from "./hooks/useHomeImages";
 
 export default function Home() {
   const { posts, loading } = usePosts();
+  const { images, loading: imagesLoading } = useHomeImages();
   const emailUser = "cuatrodos.contacto";
   const emailDomain = "gmail.com";
   const email = `${emailUser}@${emailDomain}`;
@@ -47,20 +49,23 @@ export default function Home() {
         </div>
       </div>
       <div>
-        {Array.from({ length: 9 }).map((_, i) => (
-          <Image
-            key={i}
-            src={`/cdCinetecaNacional1.webp`}
-            alt={`Description of image ${i + 1}`}
-            width={1047}
-            height={640}
-            className="mb-4"
-          />
-        ))}
+        {imagesLoading ? (
+          <div className="animate-pulse text-gray-400">Cargando imágenes...</div>
+        ) : ( images.map((image, i) => (
+              <img
+                key={i}
+                src={image.image_url}
+                alt={`Description of image ${i + 1}`}
+                width={1047}
+                height={640}
+                className="mb-4"
+              />
+            ))
+        )}
       </div>
     </div>
-    <footer className="text-sm text-gray-400">
-      Diseño por Mariano Piña y Rodolfo Castillo <br />
+    <footer className="text-lg text-black dark:text-white mt-10 text-center">
+      Diseño por Rodolfo Castillo y Mariano Piña<br />
       echale ganas :)
     </footer>
     </>
