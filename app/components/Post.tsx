@@ -1,8 +1,9 @@
 import { getDriveDirectUrl } from "../utils/drive";
+import type { Post } from "../types";
 
 const DRIVE_URL_PATTERN = /\/file\/d\/[a-zA-Z0-9_-]+/;
 
-export default function Post({ post }) {
+export default function Post({ post } : { post: Post }) {
     const imageUrls = post.images
             .split(",")
             .filter(url => DRIVE_URL_PATTERN.test(url))
