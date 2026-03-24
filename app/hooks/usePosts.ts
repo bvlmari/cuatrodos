@@ -25,7 +25,7 @@ export function usePosts() {
 
     const createPost = useCallback(async (title: string, location: string, caption: string, urls: string[]) => {
         const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-        const images = urls.filter(Boolean).join("|");
+        const images = urls.filter(Boolean).join(",");
         const id = Date.now();
         const row = [id, title, slug, location, images, caption];
         const res = await fetch("/api/sheet/write", {
