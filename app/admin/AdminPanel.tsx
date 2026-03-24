@@ -7,7 +7,7 @@ import NewPostModal from "../components/NewPostModal";
 import PostPreview from "../components/PostPreview";
 
 export default function AdminPanel() {
-    const { posts, loading, refetch, createPost } = usePosts();
+    const { posts, loading, refetch, createPost, updatePost } = usePosts();
     const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
     const [isDesktop, setIsDesktop] = useState(true);
     const [showConfirm, setShowConfirm] = useState(false);
@@ -17,13 +17,28 @@ export default function AdminPanel() {
     const [location, setLocation] = useState("");
     const [urls, setUrls] = useState([""]);
     const [caption, setCaption] = useState("");
+    const [update, setUpdate] = useState(false);
+    const [id, setId] = useState(0);
 
     function onDeleteClick(post: Post) {
         setPostToDelete(post);
         setShowConfirm(true);
     }
 
-    function onNewPostClick() {
+    function onNewPostClick(post?: Post) {
+        setUpdate(!!post);
+        if (post) {
+            setId(post.id);
+            setTitle(post.title);
+            setLocation(post.location);
+            setCaption(post.caption);
+            setUrls(post.images.split(","));
+        } else {
+            setTitle("");
+            setLocation("");
+            setCaption("");
+            setUrls([""]);
+        }
         setShowNewPostModal(true);
     }
 
@@ -51,7 +66,7 @@ export default function AdminPanel() {
             </div>
             <div className="flex justify-between gap-4">
                 <div className="relative flex-col w-full max-w-4xl">
-                    {showNewPostModal && <NewPostModal title={title} setTitle={setTitle} location={location} setLocation={setLocation} caption={caption} setCaption={setCaption} urls={urls} setUrls={setUrls} onCancel={() => setShowNewPostModal(false)} onSubmit={() => createPost(title, location, caption, urls)} />}
+                    {showNewPostModal && <NewPostModal update={update} title={title} setTitle={setTitle} location={location} setLocation={setLocation} caption={caption} setCaption={setCaption} urls={urls} setUrls={setUrls} onCancel={() => setShowNewPostModal(false)} onSubmit={() => createPost(title, location, caption, urls)} onUpdate={() => updatePost(id, title, location, caption, urls)}/>}
                     {loading ? (
                         <div className="animate-pulse text-gray-400">Cargando posts...</div>
                     ) : (
@@ -64,7 +79,7 @@ export default function AdminPanel() {
                             >
                                 <a href={post.slug} className="font-bold h-full flex items-center" onClick={e => e.preventDefault()}>{post.title}</a>
                                 <p className="h-full flex items-center">{post.location}</p>
-                                <button className="outline px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-900" onClick={e => e.stopPropagation()}>Editar</button>
+                                <button className="outline px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-900" onClick={e => {e.stopPropagation(); onNewPostClick(post)}}>Editar</button>
                                 <button className="outline outline-red-500 px-4 py-2 rounded hover:bg-red-200 dark:hover:bg-red-900" onClick={e => { e.stopPropagation(); onDeleteClick(post); }}>Descansar</button>
                             </div>
                         ))
@@ -74,11 +89,11 @@ export default function AdminPanel() {
                         onConfirm={() => handleDelete(postToDelete.id)}
                         onCancel={() => setShowConfirm(false)}
                     />}
-                    <button className="mt-4 hover:underline font-bold" onClick={onNewPostClick}>Agregar nuevo momento</button>
+                    <button className="mt-4 hover:underline font-bold" onClick={() => onNewPostClick()}>Agregar nuevo momento</button>
 
                 </div>
                 <div 
-                    className="overflow-auto outline rounded w-4xl flex items-center justify-center"
+                    className="outline rounded w-4xl flex items-center justify-center"
                     style={{ width: isDesktop ? 1400 : 430,
                         height: isDesktop ? 600 : 800,
                         transition: "width 0.3s, height 0.3s"

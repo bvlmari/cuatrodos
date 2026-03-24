@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 
-export default function ConfirmModal({ title, setTitle, location, setLocation, caption, setCaption, urls, setUrls, onCancel, onSubmit } : { title: string; setTitle: (title: string) => void; location: string; setLocation: (location: string) => void; caption: string; setCaption: (caption: string) => void; urls: string[]; setUrls: (urls: string[]) => void; onCancel: () => void; onSubmit: () => Promise<void> }) {
+export default function ConfirmModal({ update, title, setTitle, location, setLocation, caption, setCaption, urls, setUrls, onCancel, onSubmit, onUpdate } : { update: boolean; title: string; setTitle: (title: string) => void; location: string; setLocation: (location: string) => void; caption: string; setCaption: (caption: string) => void; urls: string[]; setUrls: (urls: string[]) => void; onCancel: () => void; onSubmit: () => Promise<void>; onUpdate: () => Promise<void> }) {
     const urlsContainerRef = useRef<HTMLDivElement>(null);
 
     const handleUrlChange = (idx: number, value: string) => {
@@ -34,6 +34,20 @@ export default function ConfirmModal({ title, setTitle, location, setLocation, c
         setError(null);
         try {
             await onSubmit();
+            resetForm();
+            onCancel();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Error desconocido");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleUpdate = async () => {
+        setSubmitting(true);
+        setError(null);
+        try {
+            await onUpdate();
             resetForm();
             onCancel();
         } catch (e) {
@@ -85,9 +99,15 @@ export default function ConfirmModal({ title, setTitle, location, setLocation, c
                 {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
                 <div className="flex gap-4 justify-end">
                     <button className="outline outline-red-500 px-4 py-2 rounded hover:bg-red-200 dark:hover:bg-red-900" onClick={handleClose} disabled={submitting}>Cancelar</button>
-                    <button className="outline px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-900 disabled:opacity-50" onClick={handleSubmit} disabled={submitting}>
-                        {submitting ? "Creando..." : "Crear momento"}
-                    </button>
+                    {update ? (
+                        <button className="outline px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-900 disabled:opacity-50" onClick={handleUpdate} disabled={submitting}>
+                            {submitting ? "Actualizando..." : "Actualizar momento"}
+                        </button>
+                    ) : (
+                        <button className="outline px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-900 disabled:opacity-50" onClick={handleSubmit} disabled={submitting}>
+                            {submitting ? "Creando..." : "Crear momento"}
+                        </button>
+                    )}
                 </div>
             </div>
         </div>
