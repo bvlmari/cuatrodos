@@ -1,5 +1,6 @@
 'use client';
 import Image from "next/image";
+import Link from "next/link";
 import { Post } from "./types";
 import { usePosts } from "./hooks/usePosts";
 
@@ -10,6 +11,7 @@ export default function Home() {
   const email = `${emailUser}@${emailDomain}`;
 
   return (
+    <>
     <div className="flex items-start justify-between gap-20">
       <div className="max-w-180 text-xl">
         <p className="mb-10">
@@ -24,7 +26,9 @@ export default function Home() {
             <div className="animate-pulse text-gray-400">Cargando posts...</div>
           ) : (posts.map((post: Post, index) => (
               <div className="flex justify-between mb-2 fade-in-up" key={index} style={{ animationDelay: `${index * 100}ms` }}>
-                <a href={post.href}><strong>{post.title}</strong></a>
+                <Link href={`/${post.slug}`}>
+                  <strong>{post.title}</strong>
+                </Link>
                 <p>{post.location}</p>
               </div>
             ))
@@ -55,5 +59,10 @@ export default function Home() {
         ))}
       </div>
     </div>
+    <footer className="text-sm text-gray-400">
+      Diseño por Mariano Piña y Rodolfo Castillo <br />
+      echale ganas :)
+    </footer>
+    </>
   );
 }
