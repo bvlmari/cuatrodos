@@ -8,7 +8,7 @@ export default function PostPreview({ title, urls, caption }: { title: string; u
         .map(url => `/api/fetch-image?url=${encodeURIComponent(getDriveDirectUrl(url))}`);
 
     return (
-        <div className="flex flex-col items-start mb-2 fade-in-up w-full h-full p-4 overflow-auto">
+        <div className="flex flex-col items-start fade-in-up w-full h-full p-4 overflow-auto">
             <p className="mb-4"><strong>{title}</strong></p>
             <p className="mb-4">{caption}</p>
             {previewUrls.length === 0 ? (
