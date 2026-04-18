@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 
 export function useHomeImages() {
     const [loading, setLoading] = useState(true);
-    const [images, setImages] = useState<{ id: string; image_url: string; order: string }[]>([]);
+    const [images, setImages] = useState<{ id: string; image_url: string; order: string; image_blur: string }[]>([]);
 
     const fetchPosts = useCallback(async () => {
         setLoading(true);
