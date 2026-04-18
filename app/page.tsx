@@ -48,22 +48,23 @@ export default function Home() {
           </p>
         </div>
       </div>
-      <div>
+      <div className="max-w-full">
         {imagesLoading ? (
           <div className="animate-pulse text-gray-400">Cargando imágenes...</div>
         ) : ( images.map((image, i) => (
-              <img
+              <Image
                 key={i}
                 src={image.image_url}
-                alt={`Description of image ${i + 1}`}
+                alt={`Home page image ${i}`}
                 width={1047}
                 height={640}
                 className="mb-4"
+                placeholder="blur"
+                blurDataURL={image.image_blur}
               />
             ))
         )}
-      </div>
-    </div>
+      </div>    </div>
     <footer className="text-lg text-black dark:text-white mt-10 text-center">
       Diseño por Rodolfo Castillo y Mariano Piña<br />
       echale ganas :)
