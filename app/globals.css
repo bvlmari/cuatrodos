@@ -79,6 +79,14 @@
   src: url('/fonts/Satoshi/Satoshi-BlackItalic.woff') format('woff');
 }
 
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Bold.woff2') format('woff2');
+}
+
 body{
   background: var(--background);
   color: var(--foreground);
