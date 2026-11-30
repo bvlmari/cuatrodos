@@ -1,4 +1,5 @@
-/* Formato real 16:9 con barras negras; el área útil (real estate) es el lienzo 4:3 de 1440x1080 */
+/* Formato real 16:9 / 9:16 con barras negras.
+   Área útil (real estate): lienzo 4:3 de 1440x1080 en horizontal, 3:4 de 1080x1440 en vertical. */
 .frame {
   position: fixed;
   inset: 0;
@@ -41,7 +42,7 @@
   will-change: opacity, transform;
 }
 
-/* Posiciones tomadas del PDF (opening_transition.pdf) */
+/* Posiciones horizontales tomadas de opening_transition.pdf */
 .word {
   left: 615.5px;
   top: 513.5px;
@@ -88,4 +89,32 @@
 
 .sq:last-child {
   width: 51px;
+}
+
+/* ---------- VERTICAL (pantallas más altas que anchas) ----------
+   Posiciones tomadas de opening_transition_vertical.pdf */
+@media (orientation: portrait) {
+  .canvas {
+    width: min(100vw, 75vh);
+    aspect-ratio: 3 / 4;
+  }
+  .stage {
+    width: 1080px;
+    height: 1440px;
+  }
+  .word {
+    left: 435px;
+    top: 693.5px;
+    transform-origin: 103.5px 26.5px;
+  }
+  .title {
+    top: 676.25px;
+  }
+  .sub {
+    top: 727.25px;
+  }
+  .bar {
+    left: 436.5px;
+    top: 694.5px;
+  }
 }
