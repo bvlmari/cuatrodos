@@ -11,13 +11,13 @@ import styles from "./Intro.module.css";
   4. La barra se encoge y baja al pie; entran "Estamos en Obra" y el subtítulo.
 */
 
-const W = 1440; // lienzo 4:3 de 1440x1080 (real estate)
-
 // Tiempos en segundos
 const POP = 0.35; // lo que tarda en aparecer cada cuadro
 const MIN_GAP = 0.35; // mínimo entre cuadros, para que con internet rápido no salgan de golpe
 const T = { hold: 0.5, fade: 0.9, word: 1.6, move: 1.3, text: 1.0 };
-const FOOT = { x: 0.5, y: 490.5 }; // cuánto baja la barra hasta su lugar al pie
+// Cuánto baja la barra/"cuatrodos" hasta su lugar al pie, en cada formato
+const FOOT_H = { x: 0.5, y: 490.5 };
+const FOOT_V = { x: 1.5, y: 491.5 };
 
 const FONT_URL = "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Bold.woff2";
 
@@ -28,11 +28,11 @@ const FONT_URL = "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Bold.woff2";
 */
 const BOOT = `(function(){
   var d = window.__cd = { t0: performance.now(), at: [null,null,null,null], react: false, done: 0, n: 1 };
-  var POP = ${POP}, GAP = ${MIN_GAP}, W = ${W};
+  var POP = ${POP}, GAP = ${MIN_GAP};
   var canvas = document.querySelector('[data-cd-canvas]');
   var stage = document.querySelector('[data-cd-stage]');
   var sq = document.querySelectorAll('[data-cd-sq]');
-  function fit(){ stage.style.transform = 'scale(' + canvas.clientWidth / W + ')'; stage.style.visibility = 'visible'; }
+  function fit(){ stage.style.transform = 'scale(' + canvas.clientWidth / stage.offsetWidth + ')'; stage.style.visibility = 'visible'; }
   fit(); window.addEventListener('resize', fit);
   var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
   d.n = srcs.length || 1;
@@ -111,13 +111,13 @@ export default function Intro({ assets = [], onDone }: IntroProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const subRef = useRef<HTMLParagraphElement>(null);
 
-  // Escala el lienzo de 1440x1080 al tamaño del área crema (lo demás queda negro)
+  // Escala el lienzo (1440x1080 o 1080x1440) al tamaño del área crema (lo demás queda negro)
   useEffect(() => {
     const fit = () => {
       const canvas = canvasRef.current;
       const stage = stageRef.current;
       if (!canvas || !stage) return;
-      stage.style.transform = `scale(${canvas.clientWidth / W})`;
+      stage.style.transform = `scale(${canvas.clientWidth / stage.offsetWidth})`;
       stage.style.visibility = "visible";
     };
     fit();
@@ -179,6 +179,7 @@ export default function Intro({ assets = [], onDone }: IntroProps) {
     const backStart = moveEnd + 0.2; // ya abajo, regresa a la barra
     const outroLength = Math.max(backStart + T.fade, moveStart + 0.75 + T.text);
 
+    const portrait = window.matchMedia("(orientation: portrait)");
     const drawOutro = (t: number) => {
       sq.forEach((el) => el && (el.style.transform = "none"));
 
@@ -188,6 +189,7 @@ export default function Intro({ assets = [], onDone }: IntroProps) {
       word.style.opacity = String(x);
 
       // "cuatrodos" (y la barra detrás) se encoge y baja a su lugar al pie
+      const FOOT = portrait.matches ? FOOT_V : FOOT_H;
       const m = ease(seg(t, moveStart, T.move));
       const move = `translate(${m * FOOT.x}px, ${m * FOOT.y}px) scale(${1 - m * 0.5})`;
       bar.style.transform = move;
