@@ -79,6 +79,29 @@
   src: url('/fonts/Satoshi/Satoshi-BlackItalic.woff') format('woff');
 }
 
+/* Identidad cuatrodos */
+:root {
+  --cd-crema: #fefbf2;  /* fondo */
+  --cd-marino: #213550; /* texto y cuadros */
+  --cd-gris: #58687c;   /* subtítulos */
+  --cd-negro: #000000;  /* barras del formato 16:9 / 9:16 */
+}
+
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Bold.woff2') format('woff2');
+}
+
 body{
   background: var(--background);
   color: var(--foreground);

@@ -1,0 +1,91 @@
+/* Formato real 16:9 con barras negras; el área útil (real estate) es el lienzo 4:3 de 1440x1080 */
+.frame {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--cd-negro);
+  overflow: hidden;
+}
+
+/* El área crema se pinta desde el primer instante, solo con CSS, aunque el JS siga cargando */
+.canvas {
+  position: relative;
+  width: min(100vw, 133.3333vh);
+  aspect-ratio: 4 / 3;
+  background: var(--cd-crema);
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 1080px;
+  transform-origin: 0 0;
+  visibility: hidden; /* se muestra cuando ya está escalado */
+}
+
+.text {
+  position: absolute;
+  margin: 0;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  font-weight: 700;
+  line-height: normal;
+  letter-spacing: -0.04em; /* tracking -40 de InDesign */
+  white-space: nowrap;
+  color: var(--cd-marino);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* Posiciones tomadas del PDF (opening_transition.pdf) */
+.word {
+  left: 615.5px;
+  top: 513.5px;
+  font-size: 45px;
+  transform-origin: 103.5px 27px; /* el centro de la barra, para que se muevan juntos */
+}
+
+.title {
+  left: -1.6px;
+  top: 496.25px;
+  width: 100%;
+  text-align: center;
+  font-size: 45px;
+}
+
+.sub {
+  left: -0.4px;
+  top: 547.25px;
+  width: 100%;
+  text-align: center;
+  font-size: 28px;
+  color: var(--cd-gris);
+}
+
+.bar {
+  position: absolute;
+  left: 617px;
+  top: 515px;
+  width: 204px;
+  height: 51px;
+  transform-origin: 50% 50%;
+  will-change: opacity, transform;
+}
+
+.sq {
+  position: absolute;
+  top: 0;
+  width: 51.8px; /* 0.8px de traslape para que no se vean líneas entre cuadros */
+  height: 51px;
+  background: var(--cd-marino);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.sq:last-child {
+  width: 51px;
+}
