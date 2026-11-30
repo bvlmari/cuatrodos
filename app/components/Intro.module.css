@@ -46,6 +46,7 @@
   left: 615.5px;
   top: 513.5px;
   font-size: 45px;
+  transform-origin: 103.5px 27px; /* el centro de la barra, para que se muevan juntos */
 }
 
 .title {

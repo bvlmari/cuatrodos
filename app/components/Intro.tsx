@@ -174,22 +174,24 @@ export default function Intro({ assets = [], onDone }: IntroProps) {
     };
 
     const fadeEnd = T.hold + T.fade;
-    const backStart = fadeEnd + T.word;
-    const backEnd = backStart + T.fade;
-    const moveStart = backEnd + 0.1;
-    const outroLength = moveStart + 0.75 + T.text;
+    const moveStart = fadeEnd + T.word; // "cuatrodos" se queda un rato al centro
+    const moveEnd = moveStart + T.move;
+    const backStart = moveEnd + 0.2; // ya abajo, regresa a la barra
+    const outroLength = Math.max(backStart + T.fade, moveStart + 0.75 + T.text);
 
     const drawOutro = (t: number) => {
       sq.forEach((el) => el && (el.style.transform = "none"));
 
-      // barra <-> "cuatrodos": cross fade de ida y de vuelta
+      // barra -> "cuatrodos" al centro; ya abajo, "cuatrodos" -> barra (cross fades)
       const x = ease(seg(t, T.hold, T.fade)) - ease(seg(t, backStart, T.fade));
       bar.style.opacity = String(1 - x);
       word.style.opacity = String(x);
 
-      // la barra se encoge y baja al pie
+      // "cuatrodos" (y la barra detrás) se encoge y baja a su lugar al pie
       const m = ease(seg(t, moveStart, T.move));
-      bar.style.transform = `translate(${m * FOOT.x}px, ${m * FOOT.y}px) scale(${1 - m * 0.5})`;
+      const move = `translate(${m * FOOT.x}px, ${m * FOOT.y}px) scale(${1 - m * 0.5})`;
+      bar.style.transform = move;
+      word.style.transform = move;
 
       // entran título y subtítulo
       const a = easeOut(seg(t, moveStart + 0.55, T.text));
