@@ -5,7 +5,7 @@
   z-index: 50;
   display: grid;
   place-items: center;
-  background: #000;
+  background: var(--cd-negro);
   overflow: hidden;
 }
 
@@ -14,7 +14,7 @@
   position: relative;
   width: min(100vw, 133.3333vh);
   aspect-ratio: 4 / 3;
-  background: #fefbf2;
+  background: var(--cd-crema);
   overflow: hidden;
 }
 
@@ -36,7 +36,7 @@
   line-height: normal;
   letter-spacing: -0.04em; /* tracking -40 de InDesign */
   white-space: nowrap;
-  color: #213550;
+  color: var(--cd-marino);
   opacity: 0;
   will-change: opacity, transform;
 }
@@ -62,7 +62,7 @@
   width: 100%;
   text-align: center;
   font-size: 28px;
-  color: #58687c;
+  color: var(--cd-gris);
 }
 
 .bar {
@@ -80,7 +80,7 @@
   top: 0;
   width: 51.8px; /* 0.8px de traslape para que no se vean líneas entre cuadros */
   height: 51px;
-  background: #213550;
+  background: var(--cd-marino);
   transform-origin: 0 50%;
   transform: scaleX(0);
 }
