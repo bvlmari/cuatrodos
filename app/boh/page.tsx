@@ -10,7 +10,10 @@ type Item = { titulo: string; nota: string; href?: string };
 const SECCIONES: { nombre: string; items: Item[] }[] = [
   {
     nombre: "Sitio nuevo",
-    items: [{ titulo: "Portada pública", nota: "Lo que ve todo el mundo: Estamos en Obra.", href: "/" }],
+    items: [
+      { titulo: "Página inicial (borrador)", nota: "La nueva portada con todas las sesiones.", href: "/boh/landing" },
+      { titulo: "Portada pública", nota: "Lo que ve todo el mundo: Estamos en Obra.", href: "/" },
+    ],
   },
   {
     nombre: "Herramientas",
