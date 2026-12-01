@@ -2,9 +2,10 @@
   Sesiones de la página inicial, en el orden de titulos.pdf (columna por columna).
   Para agregar, quitar o reordenar sesiones, edita esta lista.
   - portada: foto en public/media/portadas/ (recortada a 1354 x 1742)
-  - categoria: para los filtros Vivienda / Comercial / Espacio Público (pendiente de asignar)
+  - categoria: para el menú de filtros (Vivienda / Comercial / Espacio Público / Obra / Oficinas)
 */
-export type Categoria = "vivienda" | "comercial" | "espacio-publico";
+export type Categoria =
+  "vivienda" | "comercial" | "espacio-publico" | "obra" | "oficinas";
 
 export type Sesion = {
   titulo: string;
@@ -22,126 +23,153 @@ export const SESIONES: Sesion[] = [
     por: "Walden",
     year: "2026",
     portada: p("concord-obra"),
+    categoria: "obra",
   },
   {
     titulo: "Casa Walden",
     por: "Walden",
     year: "2026",
     portada: p("casa-walden"),
+    categoria: "vivienda",
   },
   {
     titulo: "Colección Henry",
     por: "Walden",
     year: "2026",
     portada: p("coleccion-henry"),
+    categoria: "vivienda",
   },
   {
     titulo: "Colaboratorio",
     por: "Colaboratorio de Arquitectura",
     year: "2026",
     portada: p("colaboratorio"),
+    categoria: "oficinas",
   },
   {
     titulo: "Canela Pinta",
     por: "Tierra Estudio",
     year: "2026",
     portada: p("canela-pinta"),
+    categoria: "comercial",
   },
   {
     titulo: "Border Medical Suites",
     por: "Border Arquitectos",
     year: "2026",
     portada: p("border-medical"),
+    categoria: "comercial",
   },
   {
     titulo: "SummitMMA",
     por: "Tres Trazos",
     year: "2026",
     portada: p("summitmma"),
+    categoria: "comercial",
   },
   {
     titulo: "Parque Xicoténcatl",
     por: "Taller Capital",
     year: "2026",
     portada: p("parque-xicotencatl"),
+    categoria: "espacio-publico",
   },
   {
     titulo: "Casa de las Ideas",
     por: "CROstudio",
     year: "2026",
     portada: p("casa-de-las-ideas"),
+    categoria: "espacio-publico",
   },
   {
     titulo: "Sala Phelts",
     por: "MODD",
     year: "2026",
     portada: p("sala-phelts"),
+    categoria: "vivienda",
   },
-  { titulo: "CRIA", por: "TADO / Localista", year: "2026", portada: p("cria") },
+  {
+    titulo: "CRIA",
+    por: "TADO / Localista",
+    year: "2026",
+    portada: p("cria"),
+    categoria: "espacio-publico",
+  },
   {
     titulo: "Quápsula",
     por: "Tremendo Taller",
     year: "2026",
     portada: p("quapsula"),
+    categoria: "comercial",
   },
   {
     titulo: "El Mayab",
     por: "Miguel Montor",
     year: "2026",
     portada: p("el-mayab"),
+    categoria: "espacio-publico",
   },
   {
     titulo: "Burger Crib",
     por: "Tierra Estudio",
     year: "2026",
     portada: p("burger-crib"),
+    categoria: "comercial",
   },
   {
     titulo: "Arquitectura Fermentada",
     por: "Tierra Estudio",
     year: "2026",
     portada: p("arquitectura-fermentada"),
+    categoria: "espacio-publico",
   },
   {
     titulo: "Deportivo “Abejas”",
     por: "Border Arquitectos",
     year: "2026",
     portada: p("deportivo-abejas"),
+    categoria: "espacio-publico",
   },
   {
     titulo: "Francis Calete",
     por: "Walden",
     year: "2026",
     portada: p("francis"),
+    categoria: "vivienda",
   },
   {
     titulo: "Cineteca Nacional Chapultepec",
     por: "Taller Mauricio Rocha",
     year: "2026",
     portada: p("cineteca-nacional-chapultepec"),
+    categoria: "espacio-publico",
   },
   {
     titulo: "Cineteca Nacional de México",
     por: "Rojkind Arquitectos",
     year: "2026",
     portada: p("cineteca-nacional-de-mexico"),
+    categoria: "espacio-publico",
   },
   {
     titulo: "Proceso de Obra DYCA",
     por: "DYCA",
     year: "2026",
     portada: p("proceso-obra-dyca"),
+    categoria: "obra",
   },
   {
     titulo: "R.o.m.a Estudio",
     por: "R.o.m.a Estudio",
     year: "2026",
     portada: p("roma-estudio"),
+    categoria: "espacio-publico",
   },
   {
     titulo: "Mirador Salsipuedes",
     year: "2025",
     portada: p("mirador-salsipuedes"),
+    categoria: "espacio-publico",
   },
 ];
 
@@ -150,6 +178,8 @@ export const FILTROS: { id: Categoria | "todo"; label: string }[] = [
   { id: "vivienda", label: "Vivienda" },
   { id: "comercial", label: "Comercial" },
   { id: "espacio-publico", label: "Espacio Público" },
+  { id: "obra", label: "Obra" },
+  { id: "oficinas", label: "Oficinas" },
 ];
 
 // Separación de opening.pdf: las primeras 6 exactas; después, el mismo paso

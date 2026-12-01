@@ -10,11 +10,13 @@ import { FILTROS, SESIONES, topOf, type Categoria } from "./sesiones";
   2. Cross fade barra -> "cuatrodos" al centro.
   3. "cuatrodos" se desvanece del centro y aparece (fade in) en la esquina; ahí cross fade al rectángulo 4:1.
   4. Menú de arriba: fade in de izquierda a derecha.
-  5. "Todo" aparece y de ahí se despliegan Vivienda, Comercial y Espacio Público (izquierda a derecha).
+  5. "Todo" aparece (fade in + drop down). Es un menú: al darle clic se despliegan las categorías
+     hacia abajo; al elegir una se filtra la lista y el menú se vuelve a cerrar.
   6. Lista de sesiones: fade in + drop down de arriba hacia abajo; la foto aparece.
   7. Foto: si no tocas nada, van pasando las portadas; al poner el cursor en una sesión, pasa a la suya.
   8. Scroll: el header y la foto se quedan quietos mientras pasa la lista. Al llegar al final,
      suben juntos y aparece el talón.
+  9. Logo: con el cursor encima hace cross fade a "cuatrodos"; al quitarlo regresa al rectángulo.
 */
 
 // ---------- tiempos (segundos) ----------
@@ -31,8 +33,6 @@ const T = {
   toRect: 1.1, // "cuatrodos" -> rectángulo
   navStep: 0.16,
   navDur: 0.8,
-  filterStep: 0.2, // filtros que se despliegan desde "Todo"
-  filterDur: 0.9,
   sideStep: 0.16,
   sideDur: 0.8,
 };
@@ -41,13 +41,12 @@ const C_IN = C_OUT + T.inDelay;
 const C_RECT = C_IN + T.inLogo + T.logoHold;
 const NAV0 = C_IN + 0.3;
 const TODO0 = C_IN + 0.6;
-const FILTER0 = TODO0 + 0.5;
 const SIDE0 = C_IN + 0.8;
 const PHOTO0 = C_IN + 0.9;
 const UNLOCK = SIDE0 + 0.4; // desde aquí ya se puede hacer scroll
 const SETTLED = Math.max(
   C_RECT + T.toRect,
-  FILTER0 + 3 * T.filterStep + T.filterDur,
+  TODO0 + T.sideDur,
   SIDE0 + 7 * T.sideStep + T.sideDur,
   PHOTO0 + 1.4,
 );
@@ -73,7 +72,9 @@ const NAV: [string, number][] = [
   ["Acerca", 863.4],
   ["Contacto", 1034.2],
 ];
-const FILTER_X = [35, 150, 288, 447];
+// menú de filtros: el botón en (35, 163) y las opciones se despliegan hacia abajo
+const FILTER_TOP = 163;
+const FILTER_STEP = 44;
 const FOOT_NAV: [string, number][] = [
   ["Foto", 41],
   ["Video", 88.2],
@@ -189,6 +190,8 @@ export default function Landing() {
   const fitRef = useRef<() => void>(() => {});
   const [filtro, setFiltro] = useState<Categoria | "todo">("todo");
   const [settled, setSettled] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const visibles = useMemo(
     () =>
@@ -204,9 +207,10 @@ export default function Landing() {
     visiblesRef.current = visibles;
     scrollEndRef.current = scrollEnd;
   });
-  // Un filtro solo se puede usar cuando ya hay sesiones con esa categoría
-  const filtroUsable = (id: Categoria | "todo") =>
-    id === "todo" || SESIONES.some((x) => x.categoria === id);
+  // Solo salen en el menú las categorías que ya tienen sesiones
+  const filtrosUsables = FILTROS.filter(
+    (f) => f.id === "todo" || SESIONES.some((x) => x.categoria === f.id),
+  );
 
   // ---------- escala + scroll ----------
   useEffect(() => {
@@ -256,6 +260,23 @@ export default function Landing() {
     if (frameRef.current) frameRef.current.scrollTop = 0;
     fitRef.current();
   }, [scrollEnd]);
+
+  // El menú se cierra al hacer clic afuera o con Esc
+  useEffect(() => {
+    if (!menuAbierto) return;
+    const onDown = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuAbierto(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuAbierto(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuAbierto]);
 
   // ---------- foto: portadas que van pasando ----------
   const slide = useRef<SlideState>({
@@ -327,6 +348,18 @@ export default function Landing() {
     st.index = i;
     clearTimeout(st.timer);
     showPhoto(visibles[i].portada);
+  };
+  const elegirFiltro = (id: Categoria | "todo") => {
+    setMenuAbierto(false);
+    if (id === filtro) return;
+    setFiltro(id);
+    // la foto pasa a la primera portada de esa categoría
+    const lista =
+      id === "todo" ? SESIONES : SESIONES.filter((x) => x.categoria === id);
+    const st = slide.current;
+    st.index = 0;
+    if (lista.length) showPhoto(lista[0].portada);
+    if (settled && !st.hover) scheduleNext();
   };
   const onLeaveLista = () => {
     slide.current.hover = false;
@@ -403,17 +436,11 @@ export default function Landing() {
       lang.style.opacity = String(
         easeOut(seg(u, NAV0 + 5 * T.navStep, T.navDur)),
       );
-      // "Todo" aparece y de él se despliegan los demás filtros
-      filters.forEach((el, i) => {
-        if (i === 0) {
-          const k = easeOut(seg(u, TODO0, T.sideDur));
-          el.style.opacity = String(k);
-          el.style.transform = `translateY(${(1 - k) * -16}px)`;
-          return;
-        }
-        const k = ease(seg(u, FILTER0 + (i - 1) * T.filterStep, T.filterDur));
+      // el menú ("Todo") aparece: fade in + drop down
+      filters.forEach((el) => {
+        const k = easeOut(seg(u, TODO0, T.sideDur));
         el.style.opacity = String(k);
-        el.style.transform = `translateX(${(1 - k) * (FILTER_X[0] - FILTER_X[i])}px)`;
+        el.style.transform = `translateY(${(1 - k) * -16}px)`;
       });
       // lista: arriba -> abajo (fade in + drop down); las que no se ven entran con la última visible
       side.forEach((el, i) => {
@@ -501,36 +528,68 @@ export default function Landing() {
           >
             {/* filtros + lista de sesiones (scrollea) */}
             <div ref={listRef} className={s.list} onMouseLeave={onLeaveLista}>
-              {FILTROS.map((f, i) => {
-                const usable = filtroUsable(f.id);
-                return (
-                  <p
-                    key={f.id}
-                    className={txt(s.s28)}
-                    style={{ left: FILTER_X[i], top: 163 }}
-                    data-ld-filter
+              {/* menú de filtros: muestra el que está elegido; al darle clic se despliegan los demás */}
+              <div ref={menuRef}>
+                <p
+                  className={txt(s.s28)}
+                  style={{ left: 35, top: FILTER_TOP }}
+                  data-ld-filter
+                >
+                  <button
+                    type="button"
+                    className={`${s.menuBoton} ${s.hover}`}
+                    aria-haspopup="listbox"
+                    aria-expanded={menuAbierto}
+                    onClick={() => setMenuAbierto((v) => !v)}
                   >
-                    <a
-                      href="#"
-                      className={`${usable ? s.hover : s.inert} ${filtro === f.id && filtro !== "todo" ? s.activo : ""}`}
-                      aria-disabled={!usable}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (usable) setFiltro(f.id);
-                      }}
-                    >
-                      {f.label}
-                    </a>
-                  </p>
-                );
-              })}
+                    {/* las etiquetas se enciman para hacer cross fade al cambiar */}
+                    {filtrosUsables.map((f) => (
+                      <span
+                        key={f.id}
+                        className={s.menuEtiqueta}
+                        style={{ opacity: f.id === filtro ? 1 : 0 }}
+                        aria-hidden={f.id !== filtro}
+                      >
+                        {f.label}
+                      </span>
+                    ))}
+                  </button>
+                </p>
+                <div
+                  className={`${s.menuOpciones} ${menuAbierto ? s.menuAbierto : ""}`}
+                  role="listbox"
+                  aria-hidden={!menuAbierto}
+                >
+                  {filtrosUsables
+                    .filter((f) => f.id !== filtro)
+                    .map((f, k, arr) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        role="option"
+                        aria-selected={false}
+                        tabIndex={menuAbierto ? 0 : -1}
+                        className={`${s.text} ${s.s28} ${s.menuOpcion} ${s.hover}`}
+                        style={{
+                          left: 35,
+                          top: FILTER_TOP + (k + 1) * FILTER_STEP,
+                          // al abrir caen de arriba hacia abajo; al cerrar suben en orden inverso
+                          transitionDelay: `${(menuAbierto ? k : arr.length - 1 - k) * 0.07}s`,
+                        }}
+                        onClick={() => elegirFiltro(f.id)}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                </div>
+              </div>
               {visibles.map((ses, i) => {
                 const y = topOf(i);
                 return (
                   <a
                     key={ses.titulo}
                     href="#"
-                    className={`${s.session} ${s.hover}`}
+                    className={`${s.session} ${s.hover} ${menuAbierto ? s.sessionAtenuada : ""}`}
                     onClick={noLink}
                     onMouseEnter={() => onHoverSesion(i)}
                   >
@@ -576,6 +635,16 @@ export default function Landing() {
                   />
                 ))}
               </div>
+              {/* el área del logo: con el cursor encima pasa a "cuatrodos" (ver CSS) */}
+              <a
+                href="#inicio"
+                className={s.logoLink}
+                aria-label="cuatrodos, ir al inicio"
+                onClick={(e) => {
+                  e.preventDefault();
+                  frameRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              />
               <div
                 className={`${s.logo} logo-el`}
                 aria-label="cuatrodos"
