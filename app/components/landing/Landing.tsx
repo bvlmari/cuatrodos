@@ -17,6 +17,8 @@ import { FILTROS, SESIONES, topOf, type Categoria } from "./sesiones";
   8. Scroll: el header y la foto se quedan quietos mientras pasa la lista. Al llegar al final,
      suben juntos y aparece el talón.
   9. Logo: con el cursor encima hace cross fade a "cuatrodos"; al quitarlo regresa al rectángulo.
+  10. El recuadro de arriba a la derecha invierte los colores (fondo azul, texto crema).
+  11. esp/eng cambia el idioma. Las dos opciones se recuerdan para la siguiente visita.
 */
 
 // ---------- tiempos (segundos) ----------
@@ -65,22 +67,48 @@ const FONTS = [
   "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Regular.woff2",
   "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Bold.woff2",
 ];
-const NAV: [string, number][] = [
-  ["Foto", 348.5],
-  ["Video", 518.6],
-  ["Registro", 677.2],
-  ["Acerca", 863.4],
-  ["Contacto", 1034.2],
-];
+const NAV_X = [348.5, 518.6, 677.2, 863.4, 1034.2]; // Foto, Video, Registro, Acerca, Contacto
 // menú de filtros: el botón en (35, 163) y las opciones se despliegan hacia abajo
 const FILTER_TOP = 163;
 const FILTER_STEP = 44;
-const FOOT_NAV: [string, number][] = [
-  ["Foto", 41],
-  ["Video", 88.2],
-  ["Registro", 135.5],
-  ["Acerca", 185],
-];
+const FOOT_NAV_TOP = [41, 88.2, 135.5, 185]; // Foto, Video, Registro, Acerca
+
+// ---------- idiomas ----------
+type Idioma = "es" | "en";
+const TEXTOS = {
+  es: {
+    nav: ["Foto", "Video", "Registro", "Acerca", "Contacto"],
+    por: "por",
+    contacto: "Contacto",
+    credito: "Diseño por Rodolfo y Mariano",
+    invertir: "Invertir colores",
+    cargando: "Cargando",
+    inicio: "cuatrodos, ir al inicio",
+  },
+  en: {
+    nav: ["Photo", "Video", "Record", "About", "Contact"],
+    por: "by",
+    contacto: "Contact",
+    credito: "Design by Rodolfo and Mariano",
+    invertir: "Invert colors",
+    cargando: "Loading",
+    inicio: "cuatrodos, back to top",
+  },
+} as const;
+const LS_IDIOMA = "cd-idioma";
+const LS_INVERTIDO = "cd-invertido";
+const leer = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const guardar = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {}
+};
 const CONTACTO = {
   instagram: {
     label: "ig: @cuatro__dos",
@@ -100,6 +128,7 @@ const CONTACTO = {
 */
 const BOOT = `(function(){
   var d = window.__ld = { t0: performance.now(), at: [null,null,null,null], react: false, done: 0, n: 1 };
+  try { if (localStorage.getItem('${LS_INVERTIDO}') === '1') document.querySelector('[data-ld-frame]').classList.add('${s.invertido}'); } catch (e) {}
   var POP = ${POP}, GAP = ${MIN_GAP};
   var canvas = document.querySelector('[data-ld-canvas]');
   var stage = document.querySelector('[data-ld-stage]');
@@ -191,6 +220,44 @@ export default function Landing() {
   const [filtro, setFiltro] = useState<Categoria | "todo">("todo");
   const [settled, setSettled] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [idioma, setIdioma] = useState<Idioma>("es");
+  const [invertido, setInvertido] = useState(false);
+  const tx = TEXTOS[idioma];
+
+  // Lo que el visitante eligió la vez pasada (si nunca eligió idioma, se usa el de su navegador)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const i = leer(LS_IDIOMA);
+      setIdioma(
+        i === "en" || i === "es"
+          ? i
+          : navigator.language.toLowerCase().startsWith("es")
+            ? "es"
+            : "en",
+      );
+      setInvertido(leer(LS_INVERTIDO) === "1");
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = idioma;
+  }, [idioma]);
+  const cambiarIdioma = (i: Idioma) => {
+    setIdioma(i);
+    guardar(LS_IDIOMA, i);
+  };
+  const invertir = () => {
+    setInvertido((v) => {
+      guardar(LS_INVERTIDO, v ? "0" : "1");
+      return !v;
+    });
+  };
+  // Texto que entra con un fade cada vez que cambia el idioma
+  const T_ = (str: string) => (
+    <span key={idioma} className={s.t}>
+      {str}
+    </span>
+  );
   const menuRef = useRef<HTMLDivElement>(null);
 
   const visibles = useMemo(
@@ -517,7 +584,12 @@ export default function Landing() {
   const txt = (...c: string[]) => [s.text, ...c].join(" ");
 
   return (
-    <div ref={frameRef} className={s.frame}>
+    <div
+      ref={frameRef}
+      className={`${s.frame} ${invertido ? s.invertido : ""}`}
+      data-ld-frame
+      suppressHydrationWarning
+    >
       <div className={s.sticky}>
         <div ref={canvasRef} className={s.canvas} data-ld-canvas>
           <div
@@ -550,7 +622,7 @@ export default function Landing() {
                         style={{ opacity: f.id === filtro ? 1 : 0 }}
                         aria-hidden={f.id !== filtro}
                       >
-                        {f.label}
+                        {idioma === "en" ? f.en : f.label}
                       </span>
                     ))}
                   </button>
@@ -578,7 +650,7 @@ export default function Landing() {
                         }}
                         onClick={() => elegirFiltro(f.id)}
                       >
-                        {f.label}
+                        {T_(idioma === "en" ? f.en : f.label)}
                       </button>
                     ))}
                 </div>
@@ -607,7 +679,7 @@ export default function Landing() {
                     >
                       {ses.por && (
                         <>
-                          por <b>{ses.por}</b>
+                          {T_(tx.por)} <b>{ses.por}</b>
                         </>
                       )}
                       <span className={s.year}>{ses.year}</span>
@@ -639,7 +711,7 @@ export default function Landing() {
               <a
                 href="#inicio"
                 className={s.logoLink}
-                aria-label="cuatrodos, ir al inicio"
+                aria-label={tx.inicio}
                 onClick={(e) => {
                   e.preventDefault();
                   frameRef.current?.scrollTo({ top: 0, behavior: "smooth" });
@@ -653,51 +725,76 @@ export default function Landing() {
               <p className={txt(s.s45, s.bold, s.logoText, "logotext-el")}>
                 cuatrodos
               </p>
-              {NAV.map(([label, x]) => (
-                <p
-                  key={label}
-                  className={txt(s.s28)}
-                  style={{ left: x, top: 54 }}
-                  data-ld-nav
-                >
-                  <a
-                    href={label === "Contacto" ? "#contacto" : "#"}
-                    className={s.hover}
-                    onClick={label === "Contacto" ? irAContacto : noLink}
+              {NAV_X.map((x, i) => {
+                const contacto = i === NAV_X.length - 1;
+                return (
+                  <p
+                    key={x}
+                    className={txt(s.s28)}
+                    style={{ left: x, top: 54 }}
+                    data-ld-nav
                   >
-                    {label}
-                  </a>
-                </p>
-              ))}
-              {/* (después) este recuadro va a invertir los colores */}
-              <div className={`${s.lang} lang-el`} />
+                    <a
+                      href={contacto ? "#contacto" : "#"}
+                      className={s.hover}
+                      onClick={contacto ? irAContacto : noLink}
+                    >
+                      {T_(tx.nav[i])}
+                    </a>
+                  </p>
+                );
+              })}
+              {/* invierte los colores: fondo azul y texto crema */}
+              <button
+                type="button"
+                className={`${s.lang} lang-el`}
+                aria-label={tx.invertir}
+                aria-pressed={invertido}
+                title={tx.invertir}
+                onClick={invertir}
+              />
               <p
                 className={txt(s.s17)}
                 style={{ left: 1332.3, top: 66 }}
                 data-ld-nav
               >
-                {/* (después) versión en inglés */}
-                <a href="#" className={s.hover} onClick={noLink}>
-                  esp/eng
-                </a>
+                <button
+                  type="button"
+                  className={`${s.idioma} ${idioma === "es" ? "" : s.idiomaApagado}`}
+                  aria-pressed={idioma === "es"}
+                  lang="es"
+                  onClick={() => cambiarIdioma("es")}
+                >
+                  esp
+                </button>
+                /
+                <button
+                  type="button"
+                  className={`${s.idioma} ${idioma === "en" ? "" : s.idiomaApagado}`}
+                  aria-pressed={idioma === "en"}
+                  lang="en"
+                  onClick={() => cambiarIdioma("en")}
+                >
+                  eng
+                </button>
               </p>
             </div>
 
             {/* talón */}
             <div ref={footRef} className={s.foot} id="contacto">
-              {FOOT_NAV.map(([label, top]) => (
+              {FOOT_NAV_TOP.map((top, i) => (
                 <a
-                  key={label}
+                  key={top}
                   href="#"
                   className={`${s.footNav} ${s.hover}`}
                   style={{ top }}
                   onClick={noLink}
                 >
-                  {label}
+                  {T_(tx.nav[i])}
                 </a>
               ))}
               <p className={s.footTitle} style={{ top: 41 }}>
-                Contacto
+                {T_(tx.contacto)}
               </p>
               <a
                 className={`${s.footInfo} ${s.hover}`}
@@ -734,7 +831,7 @@ export default function Landing() {
                 {CONTACTO.correo.label}
               </a>
               <p className={s.footCredit} style={{ top: 217 }}>
-                Diseño por Rodolfo y Mariano
+                {T_(tx.credito)}
               </p>
             </div>
 
@@ -743,7 +840,7 @@ export default function Landing() {
             <div
               className={`${s.bar} bar-el`}
               role="progressbar"
-              aria-label="Cargando"
+              aria-label={tx.cargando}
             >
               {[0, 1, 2, 3].map((i) => (
                 <div

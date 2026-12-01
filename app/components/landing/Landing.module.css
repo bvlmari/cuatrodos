@@ -3,8 +3,43 @@
   Formato real 16:9 con barras negras; el contenido vive en el lienzo 4:3 de 1440x1080.
 */
 
+/*
+  Colores de la página. El recuadro de arriba a la derecha los invierte (.invertido):
+  el fondo pasa a azul marino y el texto a crema. Se registran con @property para que
+  el cambio sea un fade y no un brinco.
+*/
+@property --ld-fondo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fefbf2;
+}
+@property --ld-tinta {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #213550;
+}
+@property --ld-sub {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #58687c;
+}
+@property --ld-anio {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #909aa8;
+}
+
 /* El marco completo es el que scrollea: así la rueda del mouse funciona también sobre las barras negras */
 .frame {
+  --ld-fondo: #fefbf2;
+  --ld-tinta: #213550;
+  --ld-sub: #58687c;
+  --ld-anio: #909aa8;
+  transition:
+    --ld-fondo 0.9s ease,
+    --ld-tinta 0.9s ease,
+    --ld-sub 0.9s ease,
+    --ld-anio 0.9s ease;
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -16,6 +51,12 @@
 }
 .frame::-webkit-scrollbar {
   display: none;
+}
+.invertido {
+  --ld-fondo: #213550;
+  --ld-tinta: #fefbf2;
+  --ld-sub: #909aa8;
+  --ld-anio: #7d899a;
 }
 
 /* Se queda pegado a la pantalla mientras el marco scrollea; el scroll se traduce a movimiento dentro del lienzo */
@@ -33,7 +74,7 @@
   width: min(100vw, 133.3333vh);
   width: min(100vw, 133.3333dvh);
   aspect-ratio: 4 / 3;
-  background: var(--cd-crema);
+  background: var(--ld-fondo);
   overflow: hidden;
 }
 
@@ -55,7 +96,7 @@
   line-height: normal;
   letter-spacing: -0.04em;
   white-space: nowrap;
-  color: var(--cd-marino);
+  color: var(--ld-tinta);
   opacity: 0;
   will-change: opacity, transform;
 }
@@ -72,11 +113,11 @@
   font-size: 17.5px;
 }
 .sub {
-  color: var(--cd-gris);
+  color: var(--ld-sub);
 }
 .year {
   font-size: 17px;
-  color: #909aa8;
+  color: var(--ld-anio);
   vertical-align: top;
   margin-left: 6px;
 }
@@ -140,7 +181,7 @@
   font-weight: 400;
   line-height: normal;
   letter-spacing: -0.04em;
-  color: var(--cd-marino);
+  color: var(--ld-tinta);
   background: none;
   border: 0;
   padding: 0;
@@ -193,10 +234,7 @@
   top: 0;
   width: 1440px;
   height: 140px;
-  background: linear-gradient(
-    var(--cd-crema) 118px,
-    rgba(254, 251, 242, 0) 140px
-  );
+  background: linear-gradient(var(--ld-fondo) 118px, transparent 140px);
 }
 .photo {
   position: absolute;
@@ -218,12 +256,18 @@
   transition: opacity 1.4s ease;
 }
 .lang {
+  display: block;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.2s ease;
   position: absolute;
   left: 1322px;
   top: 36px;
   width: 82px;
   height: 31px;
-  background: var(--cd-marino);
+  background: var(--ld-tinta);
   opacity: 0;
 }
 
@@ -234,7 +278,7 @@
   top: 36px;
   width: 204px;
   height: 51px;
-  background: var(--cd-marino);
+  background: var(--ld-tinta);
   opacity: 0;
 }
 .logoText {
@@ -272,7 +316,7 @@
   top: 0;
   width: 51.8px; /* 0.8px de traslape para que no se vean líneas entre cuadros */
   height: 51px;
-  background: var(--cd-marino);
+  background: var(--ld-tinta);
   transform-origin: 0 50%;
   transform: scaleX(0);
 }
@@ -291,7 +335,7 @@
   top: 1080px;
   width: 1440px;
   height: 273px;
-  background: var(--cd-marino);
+  background: var(--ld-tinta);
   will-change: transform;
 }
 .footNav,
@@ -302,7 +346,7 @@
   margin: 0;
   font-family: "Alte Haas Grotesk", sans-serif;
   letter-spacing: -0.04em;
-  color: var(--cd-crema);
+  color: var(--ld-fondo);
   white-space: nowrap;
   line-height: normal;
   text-decoration: none;
@@ -326,4 +370,40 @@
   width: 1440px;
   text-align: center;
   font-size: 17.5px;
+}
+
+/* Botón de invertir colores: ya terminada la entrada, baja al 75% con el cursor encima */
+.settled .lang:hover {
+  opacity: 0.75 !important;
+}
+
+/* esp/eng: el idioma activo en el color del texto, el otro en gris */
+.idioma {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    color 0.4s ease;
+}
+.idioma:hover {
+  opacity: 0.75;
+}
+.idiomaApagado {
+  color: var(--ld-anio);
+}
+
+/* Al cambiar de idioma, los textos nuevos entran con un fade */
+.t {
+  animation: aparecer 0.6s ease both;
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
 }
