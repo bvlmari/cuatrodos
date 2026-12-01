@@ -173,14 +173,15 @@ export const SESIONES: Sesion[] = [
   },
 ];
 
-export const FILTROS: { id: Categoria | "todo"; label: string }[] = [
-  { id: "todo", label: "Todo" },
-  { id: "vivienda", label: "Vivienda" },
-  { id: "comercial", label: "Comercial" },
-  { id: "espacio-publico", label: "Espacio Público" },
-  { id: "obra", label: "Obra" },
-  { id: "oficinas", label: "Oficinas" },
-];
+export const FILTROS: { id: Categoria | "todo"; label: string; en: string }[] =
+  [
+    { id: "todo", label: "Todo", en: "All" },
+    { id: "vivienda", label: "Vivienda", en: "Residential" },
+    { id: "comercial", label: "Comercial", en: "Commercial" },
+    { id: "espacio-publico", label: "Espacio Público", en: "Public Space" },
+    { id: "obra", label: "Obra", en: "Construction" },
+    { id: "oficinas", label: "Oficinas", en: "Offices" },
+  ];
 
 // Separación de opening.pdf: las primeras 6 exactas; después, el mismo paso
 const TOPS = [229, 377.5, 525.8, 679.9, 836.45, 993];
