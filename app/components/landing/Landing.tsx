@@ -86,7 +86,7 @@ const TEXTOS = {
     inicio: "cuatrodos, ir al inicio",
   },
   en: {
-    nav: ["Photo", "Video", "Record", "About", "Contact"],
+    nav: ["Photo", "Video", "Registro", "About", "Contact"], // "Registro" no se traduce (es nombre del proyecto)
     por: "by",
     contacto: "Contact",
     credito: "Design by Rodolfo and Mariano",
