@@ -94,6 +94,22 @@
 .hover:hover {
   opacity: 0.75;
 }
+/* Filtros que todavía no tienen sesiones asignadas */
+.inert {
+  color: inherit;
+  text-decoration: none;
+  cursor: default;
+}
+.activo {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+/* Ya terminada la entrada, lo que aparezca nuevo (p. ej. al filtrar) se ve directo */
+.settled [data-ld-side],
+.settled [data-ld-filter] {
+  opacity: 1;
+}
 
 /* Capas: la lista scrollea por debajo de la página fija (header + foto) */
 .list {
@@ -121,13 +137,17 @@
 .fixed button {
   pointer-events: auto;
 }
+/* Franja crema detrás del header: la lista pasa por debajo y se desvanece */
 .band {
   position: absolute;
   left: 0;
   top: 0;
   width: 1440px;
-  height: 170px;
-  background: linear-gradient(var(--cd-crema) 150px, rgba(254, 251, 242, 0) 170px);
+  height: 140px;
+  background: linear-gradient(
+    var(--cd-crema) 118px,
+    rgba(254, 251, 242, 0) 140px
+  );
 }
 .photo {
   position: absolute;
@@ -135,8 +155,18 @@
   top: 171.8px;
   width: 677px;
   height: 871.2px;
+  overflow: hidden;
+  opacity: 0;
+}
+/* Dos capas para el cross fade entre portadas */
+.photoLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   opacity: 0;
+  transition: opacity 1.4s ease;
 }
 .lang {
   position: absolute;
@@ -196,16 +226,36 @@
   background: var(--cd-marino);
   will-change: transform;
 }
-.foot p,
-.foot a {
+.footNav,
+.footTitle,
+.footInfo,
+.footCredit {
   position: absolute;
-  right: 36px;
   margin: 0;
   font-family: "Alte Haas Grotesk", sans-serif;
   letter-spacing: -0.04em;
   color: var(--cd-crema);
-  text-align: right;
   white-space: nowrap;
   line-height: normal;
+  text-decoration: none;
+}
+.footNav {
+  left: 35px;
+  font-size: 28px;
+  font-weight: 700;
+}
+.footTitle {
+  right: 36px;
+  font-size: 28px;
+  font-weight: 700;
+}
+.footInfo {
+  right: 36px;
+  font-size: 17.5px;
+}
+.footCredit {
+  left: 0;
+  width: 1440px;
+  text-align: center;
   font-size: 17.5px;
 }
