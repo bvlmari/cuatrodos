@@ -22,7 +22,7 @@ export default function Entrar() {
     const data = await res.json().catch(() => ({}));
     setCargando(false);
     if (data.success) {
-      router.push("/inicio");
+      router.push("/boh");
       router.refresh();
     } else {
       setError("Tú no eres cuatrodos");
