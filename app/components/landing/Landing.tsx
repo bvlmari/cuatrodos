@@ -1,0 +1,514 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import s from "./Landing.module.css";
+import { SESIONES, topOf } from "./sesiones";
+
+/*
+  Página inicial nueva de cuatrodos.
+  1. Carga: 4 cuadros = barra de carga según lo que de verdad se descarga.
+  2. Cross fade barra -> "cuatrodos" al centro.
+  3. "cuatrodos" se desvanece del centro y aparece (fade in) en la esquina; ahí cross fade al rectángulo 4:1.
+  4. Menú de arriba: fade in de izquierda a derecha.
+  5. Lista de sesiones: fade in + drop down de arriba hacia abajo; la foto aparece.
+  6. Scroll: el header y la foto se quedan quietos mientras pasa la lista. Al llegar al final,
+     suben juntos y aparece el talón con el contacto.
+*/
+
+// ---------- tiempos (segundos) ----------
+const POP = 0.45; // lo que tarda en aparecer cada cuadro
+const MIN_GAP = 0.45; // mínimo entre cuadros, para que con internet rápido no salgan de golpe
+const T = {
+  hold: 0.6,
+  fade: 1.1, // barra -> "cuatrodos"
+  word: 1.5, // "cuatrodos" se queda al centro
+  out: 0.9, // se desvanece del centro...
+  inDelay: 0.35,
+  inLogo: 1.0, // ...y aparece en la esquina
+  logoHold: 0.8,
+  toRect: 1.1, // "cuatrodos" -> rectángulo
+  navStep: 0.16,
+  navDur: 0.8,
+  sideStep: 0.16,
+  sideDur: 0.8,
+};
+const C_OUT = T.hold + T.fade + T.word;
+const C_IN = C_OUT + T.inDelay;
+const C_RECT = C_IN + T.inLogo + T.logoHold;
+const NAV0 = C_IN + 0.3;
+const SIDE0 = C_IN + 0.7;
+const PHOTO0 = C_IN + 0.9;
+const UNLOCK = SIDE0 + 0.4; // desde aquí ya se puede hacer scroll
+const SETTLED = Math.max(
+  C_RECT + T.toRect,
+  SIDE0 + 7 * T.sideStep + T.sideDur,
+  PHOTO0 + 1.4,
+);
+
+// ---------- scroll (en px del lienzo de 1440x1080) ----------
+const FOOT_H = 273;
+const LAST_TOP = topOf(SESIONES.length - 1);
+const SCROLL_END = LAST_TOP - 620 + FOOT_H; // al final la última sesión queda como en bottom.pdf
+const PHASE1 = SCROLL_END - FOOT_H; // hasta aquí solo se mueve la lista
+
+// ---------- contenido ----------
+const PHOTO_URL = "/media/landing/portada.jpg";
+const ASSETS = [
+  PHOTO_URL,
+  "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Regular.woff2",
+  "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Bold.woff2",
+];
+const NAV: [string, number][] = [
+  ["foto", 352.4],
+  ["video", 520.1],
+  ["registro", 675.6],
+  ["acerca de", 846.9],
+  ["contacto", 1044.8],
+];
+const CONTACTO = {
+  instagram: {
+    label: "ig: @cuatro__dos",
+    href: "https://instagram.com/cuatro__dos",
+  },
+  vimeo: { label: "vimeo: cuatrodos", href: "https://vimeo.com/cuatrodos" },
+  telefono: { label: "+52 664 438 3753", href: "https://wa.me/526644383753" }, // abre WhatsApp
+  correo: {
+    label: "rodolfo@cuatrodos.casa",
+    href: "mailto:rodolfo@cuatrodos.casa",
+  },
+};
+
+/*
+  Script que corre ANTES de React: así los cuadros ya reflejan la descarga del JavaScript
+  de la página. Cuando React arranca, sigue desde donde se quedó (window.__ld).
+*/
+const BOOT = `(function(){
+  var d = window.__ld = { t0: performance.now(), at: [null,null,null,null], react: false, done: 0, n: 1 };
+  var POP = ${POP}, GAP = ${MIN_GAP};
+  var canvas = document.querySelector('[data-ld-canvas]');
+  var stage = document.querySelector('[data-ld-stage]');
+  var sq = document.querySelectorAll('[data-ld-sq]');
+  function fit(){ stage.style.transform = 'scale(' + canvas.clientWidth / 1440 + ')'; stage.style.visibility = 'visible'; }
+  fit(); window.addEventListener('resize', fit);
+  var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
+  d.n = srcs.length || 1;
+  srcs.forEach(function(s){
+    var e = performance.getEntriesByName(s.src)[0];
+    if (e && e.responseEnd > 0) { d.done++; return; }
+    var f = function(){ d.done++; };
+    s.addEventListener('load', f, { once: true }); s.addEventListener('error', f, { once: true });
+  });
+  (function frame(){
+    if (d.react) return;
+    var now = (performance.now() - d.t0) / 1000;
+    var p = d.done / d.n * 0.75;
+    for (var i = 0; i < 4; i++) {
+      if (d.at[i] == null && p >= (i + 1) / 4 - 1e-6 && (i === 0 ? now > 0.4 : d.at[i-1] != null && now - d.at[i-1] > GAP)) d.at[i] = now;
+    }
+    for (var j = 0; j < 4; j++) {
+      var a = d.at[j], k = a == null ? 0 : Math.min(1, (now - a) / POP);
+      sq[j].style.transform = 'scaleX(' + (1 - Math.pow(1 - k, 3)) + ')';
+    }
+    requestAnimationFrame(frame);
+  })();
+})();`;
+
+type BootState = {
+  t0: number;
+  at: (number | null)[];
+  react: boolean;
+  done: number;
+  n: number;
+};
+declare global {
+  interface Window {
+    __ld?: BootState;
+  }
+}
+
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x: number) => {
+  x = clamp(x);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+const easeOut = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
+const seg = (t: number, a: number, d: number) => clamp((t - a) / d);
+
+// Descarga un archivo e informa el avance en bytes (0..1)
+async function fetchWithProgress(url: string, onFrac: (f: number) => void) {
+  const r = await fetch(url);
+  const len = Number(r.headers.get("content-length")) || 0;
+  if (!r.body || !len) {
+    await r.blob();
+    return;
+  }
+  const reader = r.body.getReader();
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    got += value.length;
+    onFrac(got / len);
+  }
+}
+
+export default function Landing() {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const spacerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const fixedRef = useRef<HTMLDivElement>(null);
+  const footRef = useRef<HTMLDivElement>(null);
+  const scaleRef = useRef(1);
+  const scrollRef = useRef(0); // scroll actual en px del lienzo
+
+  // ---------- escala + scroll ----------
+  useEffect(() => {
+    const frame = frameRef.current!;
+    const canvas = canvasRef.current!;
+    const stage = stageRef.current!;
+    const spacer = spacerRef.current!;
+    let raf = 0;
+
+    const apply = () => {
+      raf = 0;
+      const S = clamp(frame.scrollTop / scaleRef.current, 0, SCROLL_END);
+      scrollRef.current = S;
+      const page = -Math.max(0, S - PHASE1); // al final suben header, foto y talón
+      listRef.current!.style.transform = `translateY(${-S}px)`;
+      fixedRef.current!.style.transform = `translateY(${page}px)`;
+      footRef.current!.style.transform = `translateY(${page}px)`;
+    };
+    const fit = () => {
+      const k = canvas.clientWidth / 1440;
+      scaleRef.current = k;
+      stage.style.transform = `scale(${k})`;
+      stage.style.visibility = "visible";
+      spacer.style.height = `${SCROLL_END * k}px`;
+      frame.scrollTop = scrollRef.current * k; // al cambiar el tamaño, se queda en el mismo punto
+      apply();
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    frame.scrollTop = 0;
+    fit();
+    window.addEventListener("resize", fit);
+    frame.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("resize", fit);
+      frame.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // ---------- animación de entrada ----------
+  useEffect(() => {
+    const stage = stageRef.current!;
+    const frame = frameRef.current!;
+    const q = <E extends Element = HTMLElement>(sel: string) => [
+      ...stage.querySelectorAll<E & HTMLElement>(sel),
+    ];
+    const sq = q("[data-ld-sq]");
+    const nav = q("[data-ld-nav]");
+    const side = q("[data-ld-side]");
+    const [bar] = q(".bar-el");
+    const [word] = q(".word-el");
+    const [logoText] = q(".logotext-el");
+    const [logo] = q(".logo-el");
+    const [lang] = q(".lang-el");
+    const [photo] = q(".photo-el");
+    let raf = 0;
+    let cancelled = false;
+
+    // Progreso real: el JS lo midió el script de arranque (3/4 de la barra);
+    // la foto, las fuentes y la página completa son el último cuarto.
+    const fresh = window.__ld && !window.__ld.react ? window.__ld : null;
+    const boot: BootState = fresh ?? {
+      t0: performance.now(),
+      at: [null, null, null, null],
+      react: false,
+      done: 1,
+      n: 1,
+    };
+    boot.react = true;
+    const units = ASSETS.length + 1;
+    const fracs = new Array(units).fill(0);
+    const progress = () =>
+      0.75 + (0.25 * fracs.reduce((a, b) => a + b, 0)) / units;
+    const finish = (i: number) => () => (fracs[i] = 1);
+    ASSETS.forEach((url, i) =>
+      fetchWithProgress(url, (f) => (fracs[i] = f)).then(finish(i), finish(i)),
+    );
+    if (document.readyState === "complete") fracs[units - 1] = 1;
+    else window.addEventListener("load", finish(units - 1), { once: true });
+
+    const draw = (u: number) => {
+      sq.forEach((el) => (el.style.transform = "none"));
+      // barra -> "cuatrodos" al centro, y luego se desvanece
+      const x = ease(seg(u, T.hold, T.fade));
+      const o = 1 - ease(seg(u, C_OUT, T.out));
+      bar.style.opacity = String(1 - x);
+      word.style.opacity = String(x * o);
+      // "cuatrodos" aparece en la esquina y pasa al rectángulo 4:1
+      const li = easeOut(seg(u, C_IN, T.inLogo));
+      const r = ease(seg(u, C_RECT, T.toRect));
+      logoText.style.opacity = String(li * (1 - r));
+      logo.style.opacity = String(r);
+      // menú: izquierda -> derecha
+      nav.forEach((el, i) => {
+        const k = easeOut(seg(u, NAV0 + i * T.navStep, T.navDur));
+        el.style.opacity = String(k);
+        el.style.transform = `translateX(${(1 - k) * -14}px)`;
+      });
+      lang.style.opacity = String(
+        easeOut(seg(u, NAV0 + 5 * T.navStep, T.navDur)),
+      );
+      // lista: arriba -> abajo (fade in + drop down); las que no se ven entran con la última visible
+      side.forEach((el, i) => {
+        const j = Math.min(i, 13);
+        const k = easeOut(
+          seg(
+            u,
+            SIDE0 + Math.floor(j / 2) * T.sideStep + (j % 2) * 0.06,
+            T.sideDur,
+          ),
+        );
+        el.style.opacity = String(k);
+        el.style.transform = `translateY(${(1 - k) * -16}px)`;
+      });
+      const f = easeOut(seg(u, PHOTO0, 1.4));
+      photo.style.opacity = String(f);
+      photo.style.transform = `translateY(${(1 - f) * -10}px)`;
+      if (u >= UNLOCK) frame.style.overflowY = "auto";
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      draw(SETTLED + 1);
+      return;
+    }
+
+    const at = boot.at;
+    const t0 = boot.t0;
+    let doneAt: number | null = null;
+    const tick = () => {
+      if (cancelled) return;
+      const now = (performance.now() - t0) / 1000;
+      const p = progress();
+      for (let i = 0; i < 4; i++) {
+        if (
+          at[i] == null &&
+          p >= (i + 1) / 4 - 1e-6 &&
+          (i === 0
+            ? now > 0.4
+            : at[i - 1] != null && now - at[i - 1]! > MIN_GAP)
+        ) {
+          at[i] = now;
+        }
+      }
+      if (at[3] == null || now < at[3] + POP) {
+        sq.forEach((el, i) => {
+          const a = at[i];
+          el.style.transform = `scaleX(${a == null ? 0 : easeOut((now - a) / POP)})`;
+        });
+      } else {
+        if (doneAt == null) doneAt = now;
+        const u = now - doneAt;
+        draw(u);
+        if (u > SETTLED) return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const irAContacto = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const frame = frameRef.current!;
+    frame.scrollTo({ top: frame.scrollHeight, behavior: "smooth" });
+  };
+
+  const txt = (...c: string[]) => [s.text, ...c].join(" ");
+
+  return (
+    <div ref={frameRef} className={s.frame}>
+      <div className={s.sticky}>
+        <div ref={canvasRef} className={s.canvas} data-ld-canvas>
+          <div
+            ref={stageRef}
+            className={s.stage}
+            data-ld-stage
+            suppressHydrationWarning
+          >
+            {/* lista de sesiones (scrollea) */}
+            <div ref={listRef} className={s.list}>
+              <p
+                className={txt(s.s28)}
+                style={{ left: 35, top: 172 }}
+                data-ld-side
+              >
+                <a
+                  href="#"
+                  className={s.hover}
+                  onClick={(e) => e.preventDefault()}
+                >
+                  todo
+                </a>
+              </p>
+              {SESIONES.map((ses, i) => {
+                const y = topOf(i);
+                return (
+                  <a
+                    key={ses.titulo}
+                    href="#"
+                    className={`${s.session} ${s.hover}`}
+                    onClick={(e) => e.preventDefault()}
+                  >
+                    <span
+                      className={txt(s.s45)}
+                      style={{ left: 36, top: y - 1 }}
+                      data-ld-side
+                    >
+                      {ses.titulo}
+                    </span>
+                    <span
+                      className={txt(s.s28, s.sub)}
+                      style={{ left: 36, top: y + 50.6 }}
+                      data-ld-side
+                    >
+                      {ses.por && (
+                        <>
+                          por <b>{ses.por}</b>
+                        </>
+                      )}
+                      <span className={s.year}>{ses.year}</span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+
+            {/* página fija: header + foto */}
+            <div ref={fixedRef} className={s.fixed}>
+              <div className={s.band} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className={`${s.photo} photo-el`}
+                src={PHOTO_URL}
+                alt=""
+                width={1354}
+                height={1742}
+              />
+              <div
+                className={`${s.logo} logo-el`}
+                aria-label="cuatrodos"
+                role="img"
+              />
+              <p className={txt(s.s45, s.bold, s.logoText, "logotext-el")}>
+                cuatrodos
+              </p>
+              {NAV.map(([label, x]) => (
+                <p
+                  key={label}
+                  className={txt(s.s28)}
+                  style={{ left: x, top: 54 }}
+                  data-ld-nav
+                >
+                  <a
+                    href={label === "contacto" ? "#contacto" : "#"}
+                    className={s.hover}
+                    onClick={
+                      label === "contacto"
+                        ? irAContacto
+                        : (e) => e.preventDefault()
+                    }
+                  >
+                    {label}
+                  </a>
+                </p>
+              ))}
+              <div className={`${s.lang} lang-el`} />
+              <p
+                className={txt(s.s17)}
+                style={{ left: 1332.3, top: 66 }}
+                data-ld-nav
+              >
+                <a
+                  href="#"
+                  className={s.hover}
+                  onClick={(e) => e.preventDefault()}
+                >
+                  esp/eng
+                </a>
+              </p>
+            </div>
+
+            {/* talón */}
+            <div ref={footRef} className={s.foot} id="contacto">
+              <p style={{ top: 36, fontSize: 28, fontWeight: 700 }}>Contacto</p>
+              <a
+                className={s.hover}
+                style={{ top: 72 }}
+                href={CONTACTO.instagram.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {CONTACTO.instagram.label}
+              </a>
+              <a
+                className={s.hover}
+                style={{ top: 103 }}
+                href={CONTACTO.vimeo.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {CONTACTO.vimeo.label}
+              </a>
+              <a
+                className={s.hover}
+                style={{ top: 160 }}
+                href={CONTACTO.telefono.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {CONTACTO.telefono.label}
+              </a>
+              <a
+                className={s.hover}
+                style={{ top: 191 }}
+                href={CONTACTO.correo.href}
+              >
+                {CONTACTO.correo.label}
+              </a>
+            </div>
+
+            {/* carga: barra -> "cuatrodos" */}
+            <p className={txt(s.s45, s.bold, s.word, "word-el")}>cuatrodos</p>
+            <div
+              className={`${s.bar} bar-el`}
+              role="progressbar"
+              aria-label="Cargando"
+            >
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className={s.sq}
+                  style={{ left: i * 51 }}
+                  data-ld-sq
+                  suppressHydrationWarning
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div ref={spacerRef} aria-hidden />
+      <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+    </div>
+  );
+}
