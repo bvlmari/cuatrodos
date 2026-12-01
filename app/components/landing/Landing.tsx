@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
-import { SESIONES, topOf } from "./sesiones";
+import { FILTROS, SESIONES, topOf, type Categoria } from "./sesiones";
 
 /*
-  Página inicial nueva de cuatrodos.
+  Página inicial nueva de cuatrodos (opening_y_talón.pdf).
   1. Carga: 4 cuadros = barra de carga según lo que de verdad se descarga.
   2. Cross fade barra -> "cuatrodos" al centro.
   3. "cuatrodos" se desvanece del centro y aparece (fade in) en la esquina; ahí cross fade al rectángulo 4:1.
   4. Menú de arriba: fade in de izquierda a derecha.
-  5. Lista de sesiones: fade in + drop down de arriba hacia abajo; la foto aparece.
-  6. Scroll: el header y la foto se quedan quietos mientras pasa la lista. Al llegar al final,
-     suben juntos y aparece el talón con el contacto.
+  5. "Todo" aparece y de ahí se despliegan Vivienda, Comercial y Espacio Público (izquierda a derecha).
+  6. Lista de sesiones: fade in + drop down de arriba hacia abajo; la foto aparece.
+  7. Foto: si no tocas nada, van pasando las portadas; al poner el cursor en una sesión, pasa a la suya.
+  8. Scroll: el header y la foto se quedan quietos mientras pasa la lista. Al llegar al final,
+     suben juntos y aparece el talón.
 */
 
 // ---------- tiempos (segundos) ----------
@@ -29,6 +31,8 @@ const T = {
   toRect: 1.1, // "cuatrodos" -> rectángulo
   navStep: 0.16,
   navDur: 0.8,
+  filterStep: 0.2, // filtros que se despliegan desde "Todo"
+  filterDur: 0.9,
   sideStep: 0.16,
   sideDur: 0.8,
 };
@@ -36,34 +40,45 @@ const C_OUT = T.hold + T.fade + T.word;
 const C_IN = C_OUT + T.inDelay;
 const C_RECT = C_IN + T.inLogo + T.logoHold;
 const NAV0 = C_IN + 0.3;
-const SIDE0 = C_IN + 0.7;
+const TODO0 = C_IN + 0.6;
+const FILTER0 = TODO0 + 0.5;
+const SIDE0 = C_IN + 0.8;
 const PHOTO0 = C_IN + 0.9;
 const UNLOCK = SIDE0 + 0.4; // desde aquí ya se puede hacer scroll
 const SETTLED = Math.max(
   C_RECT + T.toRect,
+  FILTER0 + 3 * T.filterStep + T.filterDur,
   SIDE0 + 7 * T.sideStep + T.sideDur,
   PHOTO0 + 1.4,
 );
 
+// ---------- foto ----------
+const SLIDE_EVERY = 4.5; // segundos entre portadas cuando no tocas nada
+// el cross fade entre portadas dura 1.4 s (".photoLayer" en el CSS)
+
 // ---------- scroll (en px del lienzo de 1440x1080) ----------
 const FOOT_H = 273;
-const LAST_TOP = topOf(SESIONES.length - 1);
-const SCROLL_END = LAST_TOP - 620 + FOOT_H; // al final la última sesión queda como en bottom.pdf
-const PHASE1 = SCROLL_END - FOOT_H; // hasta aquí solo se mueve la lista
+const scrollEndFor = (n: number) =>
+  Math.max(0, topOf(Math.max(0, n - 1)) - 620) + FOOT_H;
 
 // ---------- contenido ----------
-const PHOTO_URL = "/media/landing/portada.jpg";
-const ASSETS = [
-  PHOTO_URL,
+const FONTS = [
   "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Regular.woff2",
   "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Bold.woff2",
 ];
 const NAV: [string, number][] = [
-  ["foto", 352.4],
-  ["video", 520.1],
-  ["registro", 675.6],
-  ["acerca de", 846.9],
-  ["contacto", 1044.8],
+  ["Foto", 348.5],
+  ["Video", 518.6],
+  ["Registro", 677.2],
+  ["Acerca", 863.4],
+  ["Contacto", 1034.2],
+];
+const FILTER_X = [35, 150, 288, 447];
+const FOOT_NAV: [string, number][] = [
+  ["Foto", 41],
+  ["Video", 88.2],
+  ["Registro", 135.5],
+  ["Acerca", 185],
 ];
 const CONTACTO = {
   instagram: {
@@ -152,6 +167,14 @@ async function fetchWithProgress(url: string, onFrac: (f: number) => void) {
   }
 }
 
+type SlideState = {
+  front: number;
+  current: string;
+  index: number;
+  hover: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+};
+
 export default function Landing() {
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -160,8 +183,30 @@ export default function Landing() {
   const listRef = useRef<HTMLDivElement>(null);
   const fixedRef = useRef<HTMLDivElement>(null);
   const footRef = useRef<HTMLDivElement>(null);
+  const photoRefs = useRef<(HTMLImageElement | null)[]>([null, null]);
   const scaleRef = useRef(1);
   const scrollRef = useRef(0); // scroll actual en px del lienzo
+  const fitRef = useRef<() => void>(() => {});
+  const [filtro, setFiltro] = useState<Categoria | "todo">("todo");
+  const [settled, setSettled] = useState(false);
+
+  const visibles = useMemo(
+    () =>
+      filtro === "todo"
+        ? SESIONES
+        : SESIONES.filter((x) => x.categoria === filtro),
+    [filtro],
+  );
+  const visiblesRef = useRef(visibles);
+  const scrollEnd = scrollEndFor(visibles.length);
+  const scrollEndRef = useRef(scrollEnd);
+  useEffect(() => {
+    visiblesRef.current = visibles;
+    scrollEndRef.current = scrollEnd;
+  });
+  // Un filtro solo se puede usar cuando ya hay sesiones con esa categoría
+  const filtroUsable = (id: Categoria | "todo") =>
+    id === "todo" || SESIONES.some((x) => x.categoria === id);
 
   // ---------- escala + scroll ----------
   useEffect(() => {
@@ -173,9 +218,10 @@ export default function Landing() {
 
     const apply = () => {
       raf = 0;
-      const S = clamp(frame.scrollTop / scaleRef.current, 0, SCROLL_END);
+      const end = scrollEndRef.current;
+      const S = clamp(frame.scrollTop / scaleRef.current, 0, end);
       scrollRef.current = S;
-      const page = -Math.max(0, S - PHASE1); // al final suben header, foto y talón
+      const page = -Math.max(0, S - (end - FOOT_H)); // al final suben header, foto y talón
       listRef.current!.style.transform = `translateY(${-S}px)`;
       fixedRef.current!.style.transform = `translateY(${page}px)`;
       footRef.current!.style.transform = `translateY(${page}px)`;
@@ -185,10 +231,11 @@ export default function Landing() {
       scaleRef.current = k;
       stage.style.transform = `scale(${k})`;
       stage.style.visibility = "visible";
-      spacer.style.height = `${SCROLL_END * k}px`;
+      spacer.style.height = `${scrollEndRef.current * k}px`;
       frame.scrollTop = scrollRef.current * k; // al cambiar el tamaño, se queda en el mismo punto
       apply();
     };
+    fitRef.current = fit;
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(apply);
     };
@@ -203,15 +250,97 @@ export default function Landing() {
     };
   }, []);
 
+  // Al cambiar de filtro cambia el largo de la lista: regresa arriba
+  useEffect(() => {
+    scrollRef.current = 0;
+    if (frameRef.current) frameRef.current.scrollTop = 0;
+    fitRef.current();
+  }, [scrollEnd]);
+
+  // ---------- foto: portadas que van pasando ----------
+  const slide = useRef<SlideState>({
+    front: 0,
+    current: "",
+    index: 0,
+    hover: false,
+  });
+  const showPhoto = useCallback((src: string) => {
+    const st = slide.current;
+    if (src === st.current) return;
+    st.current = src;
+    const back = photoRefs.current[1 - st.front]!;
+    const front = photoRefs.current[st.front]!;
+    // la capa de atrás se esconde al instante (sin transición) antes de cambiarle la foto
+    back.style.transition = "none";
+    back.style.opacity = "0";
+    void back.offsetWidth;
+    back.style.transition = "";
+    back.src = src;
+    const reveal = () => {
+      if (st.current !== src) return; // ya se pidió otra
+      back.style.zIndex = "2";
+      front.style.zIndex = "1";
+      back.style.opacity = "1";
+      st.front = 1 - st.front;
+    };
+    back.decode().then(reveal, reveal);
+  }, []);
+  const scheduleNext = useCallback(() => {
+    const st = slide.current;
+    const loop = () => {
+      clearTimeout(st.timer);
+      st.timer = setTimeout(() => {
+        if (st.hover) return;
+        const list = visiblesRef.current;
+        if (!list.length) return;
+        st.index = (st.index + 1) % list.length;
+        showPhoto(list[st.index].portada);
+        loop();
+      }, SLIDE_EVERY * 1000);
+    };
+    loop();
+  }, [showPhoto]);
+
+  useEffect(() => {
+    if (!settled) return;
+    // precarga las demás portadas, una por una, para que cada cambio sea inmediato
+    let cancelled = false;
+    (async () => {
+      for (const x of SESIONES) {
+        if (cancelled) return;
+        const img = new Image();
+        img.src = x.portada;
+        await img.decode().catch(() => {});
+      }
+    })();
+    scheduleNext();
+    const st = slide.current;
+    return () => {
+      cancelled = true;
+      clearTimeout(st.timer);
+    };
+  }, [settled, scheduleNext]);
+
+  const onHoverSesion = (i: number) => {
+    const st = slide.current;
+    st.hover = true;
+    st.index = i;
+    clearTimeout(st.timer);
+    showPhoto(visibles[i].portada);
+  };
+  const onLeaveLista = () => {
+    slide.current.hover = false;
+    if (settled) scheduleNext();
+  };
+
   // ---------- animación de entrada ----------
   useEffect(() => {
     const stage = stageRef.current!;
     const frame = frameRef.current!;
-    const q = <E extends Element = HTMLElement>(sel: string) => [
-      ...stage.querySelectorAll<E & HTMLElement>(sel),
-    ];
+    const q = (sel: string) => [...stage.querySelectorAll<HTMLElement>(sel)];
     const sq = q("[data-ld-sq]");
     const nav = q("[data-ld-nav]");
+    const filters = q("[data-ld-filter]");
     const side = q("[data-ld-side]");
     const [bar] = q(".bar-el");
     const [word] = q(".word-el");
@@ -222,8 +351,16 @@ export default function Landing() {
     let raf = 0;
     let cancelled = false;
 
+    // primera portada
+    const first = SESIONES[0].portada;
+    slide.current.current = first;
+    const img0 = photoRefs.current[0]!;
+    img0.src = first;
+    img0.style.opacity = "1";
+    img0.style.zIndex = "2";
+
     // Progreso real: el JS lo midió el script de arranque (3/4 de la barra);
-    // la foto, las fuentes y la página completa son el último cuarto.
+    // la primera foto, las fuentes y la página completa son el último cuarto.
     const fresh = window.__ld && !window.__ld.react ? window.__ld : null;
     const boot: BootState = fresh ?? {
       t0: performance.now(),
@@ -233,12 +370,13 @@ export default function Landing() {
       n: 1,
     };
     boot.react = true;
-    const units = ASSETS.length + 1;
+    const assets = [first, ...FONTS];
+    const units = assets.length + 1;
     const fracs = new Array(units).fill(0);
     const progress = () =>
       0.75 + (0.25 * fracs.reduce((a, b) => a + b, 0)) / units;
     const finish = (i: number) => () => (fracs[i] = 1);
-    ASSETS.forEach((url, i) =>
+    assets.forEach((url, i) =>
       fetchWithProgress(url, (f) => (fracs[i] = f)).then(finish(i), finish(i)),
     );
     if (document.readyState === "complete") fracs[units - 1] = 1;
@@ -265,6 +403,18 @@ export default function Landing() {
       lang.style.opacity = String(
         easeOut(seg(u, NAV0 + 5 * T.navStep, T.navDur)),
       );
+      // "Todo" aparece y de él se despliegan los demás filtros
+      filters.forEach((el, i) => {
+        if (i === 0) {
+          const k = easeOut(seg(u, TODO0, T.sideDur));
+          el.style.opacity = String(k);
+          el.style.transform = `translateY(${(1 - k) * -16}px)`;
+          return;
+        }
+        const k = ease(seg(u, FILTER0 + (i - 1) * T.filterStep, T.filterDur));
+        el.style.opacity = String(k);
+        el.style.transform = `translateX(${(1 - k) * (FILTER_X[0] - FILTER_X[i])}px)`;
+      });
       // lista: arriba -> abajo (fade in + drop down); las que no se ven entran con la última visible
       side.forEach((el, i) => {
         const j = Math.min(i, 13);
@@ -286,7 +436,8 @@ export default function Landing() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       draw(SETTLED + 1);
-      return;
+      const id = requestAnimationFrame(() => setSettled(true));
+      return () => cancelAnimationFrame(id);
     }
 
     const at = boot.at;
@@ -316,7 +467,10 @@ export default function Landing() {
         if (doneAt == null) doneAt = now;
         const u = now - doneAt;
         draw(u);
-        if (u > SETTLED) return;
+        if (u > SETTLED) {
+          setSettled(true);
+          return;
+        }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -332,7 +486,7 @@ export default function Landing() {
     const frame = frameRef.current!;
     frame.scrollTo({ top: frame.scrollHeight, behavior: "smooth" });
   };
-
+  const noLink = (e: React.MouseEvent) => e.preventDefault();
   const txt = (...c: string[]) => [s.text, ...c].join(" ");
 
   return (
@@ -341,33 +495,44 @@ export default function Landing() {
         <div ref={canvasRef} className={s.canvas} data-ld-canvas>
           <div
             ref={stageRef}
-            className={s.stage}
+            className={`${s.stage} ${settled ? s.settled : ""}`}
             data-ld-stage
             suppressHydrationWarning
           >
-            {/* lista de sesiones (scrollea) */}
-            <div ref={listRef} className={s.list}>
-              <p
-                className={txt(s.s28)}
-                style={{ left: 35, top: 172 }}
-                data-ld-side
-              >
-                <a
-                  href="#"
-                  className={s.hover}
-                  onClick={(e) => e.preventDefault()}
-                >
-                  todo
-                </a>
-              </p>
-              {SESIONES.map((ses, i) => {
+            {/* filtros + lista de sesiones (scrollea) */}
+            <div ref={listRef} className={s.list} onMouseLeave={onLeaveLista}>
+              {FILTROS.map((f, i) => {
+                const usable = filtroUsable(f.id);
+                return (
+                  <p
+                    key={f.id}
+                    className={txt(s.s28)}
+                    style={{ left: FILTER_X[i], top: 163 }}
+                    data-ld-filter
+                  >
+                    <a
+                      href="#"
+                      className={`${usable ? s.hover : s.inert} ${filtro === f.id && filtro !== "todo" ? s.activo : ""}`}
+                      aria-disabled={!usable}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (usable) setFiltro(f.id);
+                      }}
+                    >
+                      {f.label}
+                    </a>
+                  </p>
+                );
+              })}
+              {visibles.map((ses, i) => {
                 const y = topOf(i);
                 return (
                   <a
                     key={ses.titulo}
                     href="#"
                     className={`${s.session} ${s.hover}`}
-                    onClick={(e) => e.preventDefault()}
+                    onClick={noLink}
+                    onMouseEnter={() => onHoverSesion(i)}
                   >
                     <span
                       className={txt(s.s45)}
@@ -396,14 +561,21 @@ export default function Landing() {
             {/* página fija: header + foto */}
             <div ref={fixedRef} className={s.fixed}>
               <div className={s.band} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                className={`${s.photo} photo-el`}
-                src={PHOTO_URL}
-                alt=""
-                width={1354}
-                height={1742}
-              />
+              <div className={`${s.photo} photo-el`}>
+                {[0, 1].map((i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={i}
+                    ref={(el) => {
+                      photoRefs.current[i] = el;
+                    }}
+                    className={s.photoLayer}
+                    alt=""
+                    width={1354}
+                    height={1742}
+                  />
+                ))}
+              </div>
               <div
                 className={`${s.logo} logo-el`}
                 aria-label="cuatrodos"
@@ -420,29 +592,23 @@ export default function Landing() {
                   data-ld-nav
                 >
                   <a
-                    href={label === "contacto" ? "#contacto" : "#"}
+                    href={label === "Contacto" ? "#contacto" : "#"}
                     className={s.hover}
-                    onClick={
-                      label === "contacto"
-                        ? irAContacto
-                        : (e) => e.preventDefault()
-                    }
+                    onClick={label === "Contacto" ? irAContacto : noLink}
                   >
                     {label}
                   </a>
                 </p>
               ))}
+              {/* (después) este recuadro va a invertir los colores */}
               <div className={`${s.lang} lang-el`} />
               <p
                 className={txt(s.s17)}
                 style={{ left: 1332.3, top: 66 }}
                 data-ld-nav
               >
-                <a
-                  href="#"
-                  className={s.hover}
-                  onClick={(e) => e.preventDefault()}
-                >
+                {/* (después) versión en inglés */}
+                <a href="#" className={s.hover} onClick={noLink}>
                   esp/eng
                 </a>
               </p>
@@ -450,10 +616,23 @@ export default function Landing() {
 
             {/* talón */}
             <div ref={footRef} className={s.foot} id="contacto">
-              <p style={{ top: 36, fontSize: 28, fontWeight: 700 }}>Contacto</p>
+              {FOOT_NAV.map(([label, top]) => (
+                <a
+                  key={label}
+                  href="#"
+                  className={`${s.footNav} ${s.hover}`}
+                  style={{ top }}
+                  onClick={noLink}
+                >
+                  {label}
+                </a>
+              ))}
+              <p className={s.footTitle} style={{ top: 41 }}>
+                Contacto
+              </p>
               <a
-                className={s.hover}
-                style={{ top: 72 }}
+                className={`${s.footInfo} ${s.hover}`}
+                style={{ top: 86 }}
                 href={CONTACTO.instagram.href}
                 target="_blank"
                 rel="noreferrer"
@@ -461,8 +640,8 @@ export default function Landing() {
                 {CONTACTO.instagram.label}
               </a>
               <a
-                className={s.hover}
-                style={{ top: 103 }}
+                className={`${s.footInfo} ${s.hover}`}
+                style={{ top: 117 }}
                 href={CONTACTO.vimeo.href}
                 target="_blank"
                 rel="noreferrer"
@@ -470,8 +649,8 @@ export default function Landing() {
                 {CONTACTO.vimeo.label}
               </a>
               <a
-                className={s.hover}
-                style={{ top: 160 }}
+                className={`${s.footInfo} ${s.hover}`}
+                style={{ top: 174 }}
                 href={CONTACTO.telefono.href}
                 target="_blank"
                 rel="noreferrer"
@@ -479,12 +658,15 @@ export default function Landing() {
                 {CONTACTO.telefono.label}
               </a>
               <a
-                className={s.hover}
-                style={{ top: 191 }}
+                className={`${s.footInfo} ${s.hover}`}
+                style={{ top: 205 }}
                 href={CONTACTO.correo.href}
               >
                 {CONTACTO.correo.label}
               </a>
+              <p className={s.footCredit} style={{ top: 217 }}>
+                Diseño por Rodolfo y Mariano
+              </p>
             </div>
 
             {/* carga: barra -> "cuatrodos" */}
