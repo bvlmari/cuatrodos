@@ -1,4 +1,3 @@
-import { unauthorized } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 
@@ -25,4 +24,11 @@ export async function POST(req: NextRequest) {
     } else {
         return NextResponse.json({ unauthorized: true });
     }
+}
+
+// Cerrar sesión
+export async function DELETE() {
+    const response = NextResponse.json({ success: true });
+    response.cookies.set("auth_token", "", { httpOnly: true, secure: true, sameSite: "strict", maxAge: 0 });
+    return response;
 }

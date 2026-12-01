@@ -1,22 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Header from "./components/Header";
-import AdminModal from "./components/AdminModal";
+import AdminBar from "./components/AdminBar";
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
-    const [showAdminModal, setShowAdminModal] = useState(false);
     const pathname = usePathname();
-    // La portada (intro) va a pantalla completa, sin header
-    if (pathname === "/") return <>{children}</>;
+    // La portada (intro) y la entrada del admin van a pantalla completa, sin header
+    if (pathname === "/" || pathname === "/entrar") return <>{children}</>;
+    // Todo lo demás solo lo ve el admin (lo protege proxy.ts)
     return (
         <>
-            <Header showSecret={pathname !== "/admin"} onSecretClick={() => setShowAdminModal(true)} />
-            {showAdminModal && (
-                <AdminModal onClose={() => setShowAdminModal(false)} />
-            )}
+            <Header />
             {children}
+            <AdminBar />
         </>
     );
 }
