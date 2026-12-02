@@ -12,6 +12,7 @@ const SECCIONES: { nombre: string; items: Item[] }[] = [
     nombre: "Sitio nuevo",
     items: [
       { titulo: "Página inicial", nota: "La nueva, en pruebas. Todavía no es pública.", href: "/boh/landing" },
+      { titulo: "Vista en pantallas", nota: "La página inicial en distintos tamaños de pantalla.", href: "/boh/pantallas" },
       { titulo: "Portada pública", nota: "Lo que ve todo el mundo: Estamos en Obra.", href: "/" },
     ],
   },
