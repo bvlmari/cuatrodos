@@ -1,0 +1,135 @@
+/*
+  Página inicial vertical (open_talon_vertical.pdf).
+  Formato real 9:16 con barras negras arriba y abajo; el contenido vive en el lienzo 3:4 de 1080x1440.
+  Lo compartido (textos, colores, logo, talón, etc.) viene de Landing.module.css.
+*/
+
+.canvas {
+  position: relative;
+  width: min(100vw, 75vh);
+  width: min(100vw, 75dvh);
+  aspect-ratio: 3 / 4;
+  background: var(--ld-fondo);
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1440px;
+  transform-origin: 0 0;
+  visibility: hidden; /* se muestra ya escalado */
+}
+
+/* toda la página (header, filtros, sesiones, foto y talón) sube junta con el scroll */
+.page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1440px;
+  color: var(--ld-tinta);
+  will-change: transform;
+}
+
+/* Filtros: una fila */
+.filtros {
+  position: absolute;
+  left: 55.7px;
+  top: 142px;
+  display: flex;
+  gap: 22px;
+}
+.filtroWrap {
+  display: block;
+  opacity: 0;
+}
+.filtro {
+  font-family: "Alte Haas Grotesk", sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: normal;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--ld-tinta);
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+/* Sesiones: fila que se desliza en horizontal */
+.fila {
+  position: absolute;
+  left: 0;
+  top: 228px;
+  width: 1080px;
+  display: flex;
+  gap: 46px;
+  padding: 0 55.7px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.fila::-webkit-scrollbar {
+  display: none;
+}
+.fila::after {
+  content: "";
+  flex: 0 0 10px; /* aire al final de la fila */
+}
+.sesion {
+  flex: none;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.item {
+  display: block;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.titulo,
+.subtitulo {
+  display: block;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.titulo {
+  font-size: 45px;
+  color: var(--ld-tinta);
+}
+.subtitulo {
+  font-size: 28px;
+  color: var(--ld-sub);
+  margin-top: -1px;
+}
+
+.photo {
+  position: absolute;
+  left: 165.5px;
+  top: 370px;
+  width: 749px;
+  height: 962.5px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* carga, al centro del lienzo */
+.bar {
+  position: absolute;
+  left: 438px;
+  top: 694.5px;
+  width: 204px;
+  height: 51px;
+}
+.word {
+  left: 436.5px;
+  top: 693px;
+}
