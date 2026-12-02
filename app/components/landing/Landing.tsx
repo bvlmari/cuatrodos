@@ -81,8 +81,22 @@ const yDe = (i: number) => topOf(i) + DY;
 // alto = alto visible del lienzo (1080 en 16:9)
 const scrollEndFor = (n: number, alto = 1080) =>
   Math.max(0, yDe(Math.max(0, n - 1)) - (alto - 460)) + FOOT_H;
-// fotos: dos lado a lado, de y = 164 hasta 36 antes del borde de abajo
-const FOTOS = { left: 529.2, top: 164, ancho: 1354.8, margen: 36 };
+// fotos: dos lado a lado, SIEMPRE 3:4, pegadas al margen derecho (1884), de y = 164 hasta 36 antes del borde
+// de abajo. Si la ventana cambia de alto, cambian de tamaño y se recorren de izquierda a derecha.
+// El menú de arriba (menos el recuadro y esp/eng) se recorre junto con ellas.
+const FOTOS = {
+  right: 1884,
+  top: 164,
+  margen: 36,
+  minLeft: 529.2, // nunca más a la izquierda que en el diseño (si sobra alto, queda aire abajo)
+};
+const NAV_MAX_DX = 354; // tope: "Contacto" nunca llega al recuadro de colores
+function fotosPara(alto: number) {
+  const maxH = ((FOTOS.right - FOTOS.minLeft) / 2) * (4 / 3);
+  const h = Math.min(maxH, alto - FOTOS.top - FOTOS.margen);
+  const w = h * 0.75; // cada foto 3:4
+  return { left: FOTOS.right - 2 * w, top: FOTOS.top, width: 2 * w, height: h };
+}
 
 // ---------- contenido ----------
 const NAV_X = [538.5, 759.3, 920.5, 1115.2, 1292.7]; // Fotografía, Video, Registro, Acerca, Contacto
@@ -252,7 +266,21 @@ export default function Landing() {
       stage.style.height = `${alto}px`;
       fixedRef.current!.style.height = `${alto}px`;
       footRef.current!.style.top = `${alto}px`;
-      q(".photo-el").style.height = `${alto - FOTOS.top - FOTOS.margen}px`;
+      const f = fotosPara(alto);
+      const photo = q(".photo-el");
+      photo.style.left = `${f.left}px`;
+      photo.style.width = `${f.width}px`;
+      photo.style.height = `${f.height}px`;
+      // el menú de arriba se recorre con las fotos
+      const dx = Math.min(NAV_MAX_DX, Math.max(0, f.left - FOTOS.minLeft));
+      stage
+        .querySelectorAll<HTMLElement>(".navitem-el")
+        .forEach((el, i) => (el.style.left = `${NAV_X[i] + dx}px`));
+      // los títulos que le estorbarían a las fotos se hacen de dos renglones
+      listRef.current!.style.setProperty(
+        "--titulo-max",
+        `${f.left - 36 - 30}px`,
+      );
       // la carga siempre al centro
       q(".bar-el").style.top = `${(alto - 51) / 2}px`;
       q(".word-el").style.top = `${(alto - 51) / 2 - 1.5}px`;
@@ -639,24 +667,18 @@ export default function Landing() {
                     onClick={noLink}
                     onMouseEnter={() => onHoverSesion(i)}
                   >
-                    <span
-                      className={txt(s.s45)}
-                      style={{ left: 36, top: y - 1 }}
-                      data-ld-side
-                    >
-                      {ses.titulo}
-                    </span>
-                    <span
-                      className={txt(s.s28, s.sub)}
-                      style={{ left: 36, top: y + 50.6 }}
-                      data-ld-side
-                    >
-                      {ses.por && (
-                        <>
-                          {T_(tx.por)} <b>{ses.por}</b>
-                        </>
-                      )}
-                      <span className={s.year}>{ses.year}</span>
+                    <span className={s.bloque} style={{ top: y - 1 }}>
+                      <span className={txt(s.s45)} data-ld-side>
+                        {ses.titulo}
+                      </span>
+                      <span className={txt(s.s28, s.sub)} data-ld-side>
+                        {ses.por && (
+                          <>
+                            {T_(tx.por)} <b>{ses.por}</b>
+                          </>
+                        )}
+                        <span className={s.year}>{ses.year}</span>
+                      </span>
                     </span>
                   </a>
                 );
@@ -708,7 +730,7 @@ export default function Landing() {
                 return (
                   <p
                     key={x}
-                    className={txt(s.s28, s.bold)}
+                    className={txt(s.s28, s.bold, "navitem-el")}
                     style={{ left: x, top: 45 }}
                     data-ld-nav
                   >

@@ -160,6 +160,20 @@
   width: 1920px;
   will-change: transform;
 }
+/* Cada sesión: título + "por …". Si el título no cabe antes de las fotos, se hace de dos renglones */
+.bloque {
+  position: absolute;
+  left: 36px;
+  max-width: var(--titulo-max, 9999px);
+}
+.bloque > .text {
+  position: relative;
+  display: block;
+  white-space: normal;
+}
+.bloque > .sub {
+  margin-top: 0;
+}
 .session {
   display: block;
   color: inherit;
