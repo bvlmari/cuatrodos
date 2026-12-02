@@ -68,19 +68,14 @@ const scrollEndFor = (n: number, alto = 1080) =>
   En 16:9 (o más angosta) todo es exactamente el diseño: lienzo 4:3.
   En ventanas más anchas que 16:9 (p. ej. el navegador sin pantalla completa) las franjas negras
   se quedan en 240 de cada 1920 (12.5% por lado) y el lienzo queda más chaparro (ver el CSS).
-  La foto entonces se ancla abajo a la derecha con 37 de margen y llega arriba hasta la línea de "Todo":
-  cuadrada mientras quepa sin chocar con la lista; si hay más alto, va regresando a 677 x 871.
+  La foto entonces se ancla abajo a la derecha con 37 de margen, llega arriba hasta la línea de "Todo"
+  y conserva la proporción de las portadas (677 : 871): se recorta del lado izquierdo.
+  En 16:9 queda exacto en 677 x 871, como el diseño.
 */
 const FOTO = { top: 171.8, right: 1403, margen: 36.8, ancho: 677, alto: 871.2 };
-const FOTO_MAX_ANCHO = 740; // la lista llega hasta x = 620; así siempre queda aire entre la lista y la foto
 function fotoPara(altoLienzo: number) {
   const h = Math.min(FOTO.alto, altoLienzo - FOTO.top - FOTO.margen);
-  const w =
-    h <= FOTO_MAX_ANCHO
-      ? h
-      : FOTO_MAX_ANCHO -
-        ((h - FOTO_MAX_ANCHO) * (FOTO_MAX_ANCHO - FOTO.ancho)) /
-          (FOTO.alto - FOTO_MAX_ANCHO);
+  const w = (h * FOTO.ancho) / FOTO.alto;
   return { left: FOTO.right - w, top: FOTO.top, width: w, height: h };
 }
 
