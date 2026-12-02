@@ -1,0 +1,671 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import s from "./Landing.module.css";
+import v from "./LandingVertical.module.css";
+import { FILTROS, SESIONES, type Categoria } from "./sesiones";
+import {
+  CONTACTO,
+  FONTS,
+  LS_IDIOMA,
+  LS_INVERTIDO,
+  MIN_GAP,
+  POP,
+  SLIDE_EVERY,
+  T,
+  TEXTOS,
+  VERTICAL,
+  ease,
+  easeOut,
+  fetchWithProgress,
+  guardar,
+  leer,
+  seg,
+  useMedia,
+  type BootState,
+  type Idioma,
+  type SlideState,
+} from "./comun";
+
+/*
+  Página inicial VERTICAL (celular): open_talon_vertical.pdf.
+  Formato real 9:16 con barras negras arriba y abajo; el contenido vive en el lienzo 3:4 de 1080 x 1440.
+  - Misma entrada que la horizontal: 4 cuadros de carga -> "cuatrodos" -> esquina -> rectángulo 4:1.
+  - Filtros en una fila (Todo, Vivienda, Comercial, Oficinas, Espacio Público, Obra).
+  - Las sesiones van en una fila que se desliza en HORIZONTAL.
+  - El scroll VERTICAL sube toda la página y aparece el talón.
+  - La foto: van pasando las portadas; al tocar una sesión pasa a la suya.
+*/
+
+const W = 1080;
+const H = 1440;
+const FOOT_H = 273;
+
+// tiempos de la entrada (los mismos de la horizontal)
+const C_OUT = T.hold + T.fade + T.word;
+const C_IN = C_OUT + T.inDelay;
+const C_RECT = C_IN + T.inLogo + T.logoHold;
+const NAV0 = C_IN + 0.3;
+const FILTER0 = C_IN + 0.5;
+const SIDE0 = C_IN + 0.8;
+const PHOTO0 = C_IN + 0.9;
+const UNLOCK = SIDE0 + 0.4;
+const SETTLED = Math.max(
+  C_RECT + T.toRect,
+  FILTER0 + 6 * 0.12 + T.navDur,
+  SIDE0 + 5 * T.sideStep + T.sideDur,
+  PHOTO0 + 1.4,
+);
+const RESUME_AFTER = 8; // s: después de tocar una sesión, vuelven a pasar las portadas solas
+
+// posiciones de open_talon_vertical.pdf (unidades del lienzo 1080 x 1440)
+const NAV_X = [294.6, 407.5, 522.3, 677.7, 815.5];
+const FOOT_NAV_TOP = [42, 89.2, 136.5, 186];
+// orden de la fila de filtros del diseño (+ Obra al final)
+const ORDEN_FILTROS: (Categoria | "todo")[] = [
+  "todo",
+  "vivienda",
+  "comercial",
+  "oficinas",
+  "espacio-publico",
+  "obra",
+];
+
+const BOOT = `(function(){
+  var d = window.__lv = { t0: performance.now(), at: [null,null,null,null], react: false, done: 0, n: 1 };
+  try { if (localStorage.getItem('${LS_INVERTIDO}') === '1') document.querySelector('[data-lv-frame]').classList.add('${s.invertido}'); } catch (e) {}
+  var POP = ${POP}, GAP = ${MIN_GAP};
+  var canvas = document.querySelector('[data-lv-canvas]');
+  var stage = document.querySelector('[data-lv-stage]');
+  var sq = document.querySelectorAll('[data-lv-sq]');
+  function fit(){ stage.style.transform = 'scale(' + canvas.clientWidth / ${W} + ')'; stage.style.visibility = 'visible'; }
+  fit(); window.addEventListener('resize', fit);
+  var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
+  d.n = srcs.length || 1;
+  srcs.forEach(function(s){
+    var e = performance.getEntriesByName(s.src)[0];
+    if (e && e.responseEnd > 0) { d.done++; return; }
+    var f = function(){ d.done++; };
+    s.addEventListener('load', f, { once: true }); s.addEventListener('error', f, { once: true });
+  });
+  (function frame(){
+    if (d.react) return;
+    var now = (performance.now() - d.t0) / 1000;
+    var p = d.done / d.n * 0.75;
+    for (var i = 0; i < 4; i++) {
+      if (d.at[i] == null && p >= (i + 1) / 4 - 1e-6 && (i === 0 ? now > 0.4 : d.at[i-1] != null && now - d.at[i-1] > GAP)) d.at[i] = now;
+    }
+    for (var j = 0; j < 4; j++) {
+      var a = d.at[j], k = a == null ? 0 : Math.min(1, (now - a) / POP);
+      sq[j].style.transform = 'scaleX(' + (1 - Math.pow(1 - k, 3)) + ')';
+    }
+    requestAnimationFrame(frame);
+  })();
+})();`;
+
+export default function LandingVertical() {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const spacerRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const filaRef = useRef<HTMLDivElement>(null);
+  const photoRefs = useRef<(HTMLImageElement | null)[]>([null, null]);
+  const scaleRef = useRef(1);
+  const [filtro, setFiltro] = useState<Categoria | "todo">("todo");
+  const [settled, setSettled] = useState(false);
+  const [idioma, setIdioma] = useState<Idioma>("es");
+  const [invertido, setInvertido] = useState(false);
+  const activo = useMedia(VERTICAL) === true;
+  const tx = TEXTOS[idioma];
+
+  const visibles = useMemo(
+    () =>
+      filtro === "todo"
+        ? SESIONES
+        : SESIONES.filter((x) => x.categoria === filtro),
+    [filtro],
+  );
+  const visiblesRef = useRef(visibles);
+  useEffect(() => {
+    visiblesRef.current = visibles;
+  });
+  const filtros = ORDEN_FILTROS.map((id) =>
+    FILTROS.find((f) => f.id === id)!,
+  ).filter(
+    (f) => f.id === "todo" || SESIONES.some((x) => x.categoria === f.id),
+  );
+
+  // ---------- idioma y colores (los mismos que la horizontal) ----------
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const i = leer(LS_IDIOMA);
+      setIdioma(
+        i === "en" || i === "es"
+          ? i
+          : navigator.language.toLowerCase().startsWith("es")
+            ? "es"
+            : "en",
+      );
+      setInvertido(leer(LS_INVERTIDO) === "1");
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const cambiarIdioma = (i: Idioma) => {
+    setIdioma(i);
+    guardar(LS_IDIOMA, i);
+  };
+  const invertir = () => {
+    setInvertido((x) => {
+      guardar(LS_INVERTIDO, x ? "0" : "1");
+      return !x;
+    });
+  };
+  const T_ = (str: string) => (
+    <span key={idioma} className={s.t}>
+      {str}
+    </span>
+  );
+
+  // ---------- escala + scroll vertical (solo lleva al talón) ----------
+  useEffect(() => {
+    const frame = frameRef.current!;
+    const canvas = canvasRef.current!;
+    const stage = stageRef.current!;
+    const spacer = spacerRef.current!;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const S = Math.min(
+        FOOT_H,
+        Math.max(0, frame.scrollTop / scaleRef.current),
+      );
+      pageRef.current!.style.transform = `translateY(${-S}px)`;
+    };
+    const fit = () => {
+      const k = canvas.clientWidth / W;
+      if (!k) return; // escondida (ventana horizontal)
+      const S = frame.scrollTop / scaleRef.current;
+      scaleRef.current = k;
+      stage.style.transform = `scale(${k})`;
+      stage.style.visibility = "visible";
+      spacer.style.height = `${FOOT_H * k}px`;
+      frame.scrollTop = S * k;
+      apply();
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    frame.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("resize", fit);
+      frame.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // ---------- foto: portadas que van pasando ----------
+  const slide = useRef<SlideState>({
+    front: 0,
+    current: "",
+    index: 0,
+    hover: false,
+  });
+  const showPhoto = useCallback((src: string) => {
+    const st = slide.current;
+    if (src === st.current) return;
+    st.current = src;
+    const back = photoRefs.current[1 - st.front]!;
+    const front = photoRefs.current[st.front]!;
+    back.style.transition = "none";
+    back.style.opacity = "0";
+    void back.offsetWidth;
+    back.style.transition = "";
+    back.src = src;
+    const reveal = () => {
+      if (st.current !== src) return;
+      back.style.zIndex = "2";
+      front.style.zIndex = "1";
+      back.style.opacity = "1";
+      st.front = 1 - st.front;
+    };
+    back.decode().then(reveal, reveal);
+  }, []);
+  const scheduleNext = useCallback(
+    (primeraEspera = SLIDE_EVERY) => {
+      const st = slide.current;
+      const loop = (espera: number) => {
+        clearTimeout(st.timer);
+        st.timer = setTimeout(() => {
+          const list = visiblesRef.current;
+          if (!list.length) return;
+          st.index = (st.index + 1) % list.length;
+          showPhoto(list[st.index].portada);
+          loop(SLIDE_EVERY);
+        }, espera * 1000);
+      };
+      loop(primeraEspera);
+    },
+    [showPhoto],
+  );
+  useEffect(() => {
+    if (!settled) return;
+    let cancelled = false;
+    (async () => {
+      for (const x of SESIONES) {
+        if (cancelled) return;
+        const img = new Image();
+        img.src = x.portada;
+        await img.decode().catch(() => {});
+      }
+    })();
+    scheduleNext();
+    const st = slide.current;
+    return () => {
+      cancelled = true;
+      clearTimeout(st.timer);
+    };
+  }, [settled, scheduleNext]);
+
+  // tocar (o pasar el cursor por) una sesión: su portada; luego siguen pasando solas
+  const elegirSesion = (i: number) => {
+    const st = slide.current;
+    st.index = i;
+    showPhoto(visibles[i].portada);
+    if (settled) scheduleNext(RESUME_AFTER);
+  };
+  const elegirFiltro = (id: Categoria | "todo") => {
+    if (id === filtro) return;
+    setFiltro(id);
+    filaRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+    const lista =
+      id === "todo" ? SESIONES : SESIONES.filter((x) => x.categoria === id);
+    slide.current.index = 0;
+    if (lista.length) showPhoto(lista[0].portada);
+    if (settled) scheduleNext();
+  };
+
+  // ---------- animación de entrada ----------
+  useEffect(() => {
+    if (!activo) return;
+    const stage = stageRef.current!;
+    const frame = frameRef.current!;
+    const q = (sel: string) => [...stage.querySelectorAll<HTMLElement>(sel)];
+    const sq = q("[data-lv-sq]");
+    const nav = q("[data-ld-nav]");
+    const filters = q("[data-ld-filter]");
+    const side = q("[data-ld-side]");
+    const [bar] = q(".bar-el");
+    const [word] = q(".word-el");
+    const [logoText] = q(".logotext-el");
+    const [logo] = q(".logo-el");
+    const [lang] = q(".lang-el");
+    const [photo] = q(".photo-el");
+    let raf = 0;
+    let cancelled = false;
+
+    const first = SESIONES[0].portada;
+    slide.current.current = first;
+    const img0 = photoRefs.current[0]!;
+    img0.src = first;
+    img0.style.opacity = "1";
+    img0.style.zIndex = "2";
+
+    const fresh = window.__lv && !window.__lv.react ? window.__lv : null;
+    const boot: BootState = fresh ?? {
+      t0: performance.now(),
+      at: [null, null, null, null],
+      react: false,
+      done: 1,
+      n: 1,
+    };
+    boot.react = true;
+    const assets = [first, ...FONTS];
+    const units = assets.length + 1;
+    const fracs = new Array(units).fill(0);
+    const progress = () =>
+      0.75 + (0.25 * fracs.reduce((a, b) => a + b, 0)) / units;
+    const finish = (i: number) => () => (fracs[i] = 1);
+    assets.forEach((url, i) =>
+      fetchWithProgress(url, (f) => (fracs[i] = f)).then(finish(i), finish(i)),
+    );
+    if (document.readyState === "complete") fracs[units - 1] = 1;
+    else window.addEventListener("load", finish(units - 1), { once: true });
+
+    const draw = (u: number) => {
+      sq.forEach((el) => (el.style.transform = "none"));
+      const x = ease(seg(u, T.hold, T.fade));
+      const o = 1 - ease(seg(u, C_OUT, T.out));
+      bar.style.opacity = String(1 - x);
+      word.style.opacity = String(x * o);
+      const li = easeOut(seg(u, C_IN, T.inLogo));
+      const r = ease(seg(u, C_RECT, T.toRect));
+      logoText.style.opacity = String(li * (1 - r));
+      logo.style.opacity = String(r);
+      // menú y filtros: izquierda -> derecha
+      nav.forEach((el, i) => {
+        const k = easeOut(seg(u, NAV0 + i * T.navStep, T.navDur));
+        el.style.opacity = String(k);
+        el.style.transform = `translateX(${(1 - k) * -14}px)`;
+      });
+      lang.style.opacity = String(
+        easeOut(seg(u, NAV0 + 5 * T.navStep, T.navDur)),
+      );
+      filters.forEach((el, i) => {
+        const k = easeOut(seg(u, FILTER0 + i * 0.12, T.navDur));
+        el.style.opacity = String(k);
+        el.style.transform = `translateX(${(1 - k) * -14}px)`;
+      });
+      // sesiones: fade in + drop down, de izquierda a derecha
+      side.forEach((el, i) => {
+        const j = Math.min(i, 9);
+        const k = easeOut(
+          seg(
+            u,
+            SIDE0 + Math.floor(j / 2) * T.sideStep + (j % 2) * 0.06,
+            T.sideDur,
+          ),
+        );
+        el.style.opacity = String(k);
+        el.style.transform = `translateY(${(1 - k) * -16}px)`;
+      });
+      const f = easeOut(seg(u, PHOTO0, 1.4));
+      photo.style.opacity = String(f);
+      photo.style.transform = `translateY(${(1 - f) * -10}px)`;
+      if (u >= UNLOCK) frame.style.overflowY = "auto";
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      draw(SETTLED + 1);
+      const id = requestAnimationFrame(() => setSettled(true));
+      return () => cancelAnimationFrame(id);
+    }
+
+    const at = boot.at;
+    const t0 = boot.t0;
+    let doneAt: number | null = null;
+    const tick = () => {
+      if (cancelled) return;
+      const now = (performance.now() - t0) / 1000;
+      const p = progress();
+      for (let i = 0; i < 4; i++) {
+        if (
+          at[i] == null &&
+          p >= (i + 1) / 4 - 1e-6 &&
+          (i === 0
+            ? now > 0.4
+            : at[i - 1] != null && now - at[i - 1]! > MIN_GAP)
+        ) {
+          at[i] = now;
+        }
+      }
+      if (at[3] == null || now < at[3] + POP) {
+        sq.forEach((el, i) => {
+          const a = at[i];
+          el.style.transform = `scaleX(${a == null ? 0 : easeOut((now - a) / POP)})`;
+        });
+      } else {
+        if (doneAt == null) doneAt = now;
+        const u = now - doneAt;
+        draw(u);
+        if (u > SETTLED) {
+          setSettled(true);
+          return;
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [activo]);
+
+  const irAContacto = (e: React.MouseEvent) => {
+    e.preventDefault();
+    frameRef.current?.scrollTo({
+      top: frameRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  };
+  const noLink = (e: React.MouseEvent) => e.preventDefault();
+  const txt = (...c: string[]) => [s.text, ...c].join(" ");
+
+  return (
+    <div
+      ref={frameRef}
+      className={`${s.frame} ${invertido ? s.invertido : ""}`}
+      data-lv-frame
+      suppressHydrationWarning
+    >
+      <div className={s.sticky}>
+        <div ref={canvasRef} className={v.canvas} data-lv-canvas>
+          <div
+            ref={stageRef}
+            className={`${v.stage} ${settled ? s.settled : ""}`}
+            data-lv-stage
+            suppressHydrationWarning
+          >
+            {/* toda la página sube junta con el scroll vertical */}
+            <div ref={pageRef} className={v.page}>
+              {/* header */}
+              <a
+                href="#inicio"
+                className={s.logoLink}
+                aria-label={tx.inicio}
+                onClick={(e) => {
+                  e.preventDefault();
+                  frameRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              />
+              <div
+                className={`${s.logo} logo-el`}
+                aria-label="cuatrodos"
+                role="img"
+              />
+              <p className={txt(s.s45, s.bold, s.logoText, "logotext-el")}>
+                cuatrodos
+              </p>
+              {NAV_X.map((x, i) => {
+                const contacto = i === NAV_X.length - 1;
+                return (
+                  <p
+                    key={x}
+                    className={txt(s.s28)}
+                    style={{ left: x, top: 54 }}
+                    data-ld-nav
+                  >
+                    <a
+                      href={contacto ? "#contacto" : "#"}
+                      className={s.hover}
+                      onClick={contacto ? irAContacto : noLink}
+                    >
+                      {T_(tx.nav[i])}
+                    </a>
+                  </p>
+                );
+              })}
+              <button
+                type="button"
+                className={`${s.lang} lang-el`}
+                style={{ left: 962 }}
+                aria-label={tx.invertir}
+                aria-pressed={invertido}
+                title={tx.invertir}
+                onClick={invertir}
+              />
+              <p
+                className={txt(s.s17)}
+                style={{ left: 973.3, top: 67 }}
+                data-ld-nav
+              >
+                <button
+                  type="button"
+                  className={`${s.idioma} ${idioma === "es" ? "" : s.idiomaApagado}`}
+                  aria-pressed={idioma === "es"}
+                  lang="es"
+                  onClick={() => cambiarIdioma("es")}
+                >
+                  esp
+                </button>
+                /
+                <button
+                  type="button"
+                  className={`${s.idioma} ${idioma === "en" ? "" : s.idiomaApagado}`}
+                  aria-pressed={idioma === "en"}
+                  lang="en"
+                  onClick={() => cambiarIdioma("en")}
+                >
+                  eng
+                </button>
+              </p>
+
+              {/* filtros en una fila */}
+              <div className={v.filtros}>
+                {filtros.map((f) => (
+                  <span key={f.id} className={v.filtroWrap} data-ld-filter>
+                    <button
+                      type="button"
+                      className={`${v.filtro} ${s.hover} ${filtro === f.id ? s.activo : ""}`}
+                      aria-pressed={filtro === f.id}
+                      onClick={() => elegirFiltro(f.id)}
+                    >
+                      {T_(idioma === "en" ? f.en : f.label)}
+                    </button>
+                  </span>
+                ))}
+              </div>
+
+              {/* sesiones: fila que se desliza en horizontal */}
+              <div ref={filaRef} className={v.fila}>
+                {visibles.map((ses, i) => (
+                  <a
+                    key={ses.titulo}
+                    href="#"
+                    className={`${v.sesion} ${s.hover}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      elegirSesion(i);
+                    }}
+                    onMouseEnter={() => elegirSesion(i)}
+                  >
+                    <span className={v.item} data-ld-side>
+                      <span className={v.titulo}>{ses.titulo}</span>
+                      <span className={v.subtitulo}>
+                        {ses.por && (
+                          <>
+                            {T_(tx.por)} <b>{ses.por}</b>
+                          </>
+                        )}
+                        <span className={s.year}>{ses.year}</span>
+                      </span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+
+              {/* foto */}
+              <div className={`${v.photo} photo-el`}>
+                {[0, 1].map((i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={i}
+                    ref={(el) => {
+                      photoRefs.current[i] = el;
+                    }}
+                    className={s.photoLayer}
+                    alt=""
+                    width={1354}
+                    height={1742}
+                  />
+                ))}
+              </div>
+
+              {/* talón */}
+              <div
+                className={s.foot}
+                style={{ top: H, width: W }}
+                id="contacto"
+              >
+                {FOOT_NAV_TOP.map((top, i) => (
+                  <a
+                    key={top}
+                    href="#"
+                    className={`${s.footNav} ${s.hover}`}
+                    style={{ top }}
+                    onClick={noLink}
+                  >
+                    {T_(tx.nav[i])}
+                  </a>
+                ))}
+                <p className={s.footTitle} style={{ top: 42 }}>
+                  {T_(tx.contacto)}
+                </p>
+                <a
+                  className={`${s.footInfo} ${s.hover}`}
+                  style={{ top: 87 }}
+                  href={CONTACTO.instagram.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {CONTACTO.instagram.label}
+                </a>
+                <a
+                  className={`${s.footInfo} ${s.hover}`}
+                  style={{ top: 118 }}
+                  href={CONTACTO.vimeo.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {CONTACTO.vimeo.label}
+                </a>
+                <a
+                  className={`${s.footInfo} ${s.hover}`}
+                  style={{ top: 175 }}
+                  href={CONTACTO.telefono.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {CONTACTO.telefono.label}
+                </a>
+                <a
+                  className={`${s.footInfo} ${s.hover}`}
+                  style={{ top: 206 }}
+                  href={CONTACTO.correo.href}
+                >
+                  {CONTACTO.correo.label}
+                </a>
+                <p className={s.footCredit} style={{ top: 217, width: W }}>
+                  {T_(tx.credito)}
+                </p>
+              </div>
+            </div>
+
+            {/* carga: barra -> "cuatrodos" */}
+            <p className={txt(s.s45, s.bold, v.word, "word-el")}>cuatrodos</p>
+            <div
+              className={`${v.bar} bar-el`}
+              role="progressbar"
+              aria-label={tx.cargando}
+            >
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className={s.sq}
+                  style={{ left: i * 51 }}
+                  data-lv-sq
+                  suppressHydrationWarning
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div ref={spacerRef} aria-hidden />
+      <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+    </div>
+  );
+}

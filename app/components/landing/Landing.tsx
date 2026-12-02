@@ -3,6 +3,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
 import { FILTROS, SESIONES, topOf, type Categoria } from "./sesiones";
+import {
+  CONTACTO,
+  FONTS,
+  LS_IDIOMA,
+  LS_INVERTIDO,
+  MIN_GAP,
+  POP,
+  SLIDE_EVERY,
+  T,
+  TEXTOS,
+  clamp,
+  ease,
+  easeOut,
+  fetchWithProgress,
+  guardar,
+  leer,
+  seg,
+  type BootState,
+  type Idioma,
+  type SlideState,
+  VERTICAL,
+  useMedia,
+} from "./comun";
 
 /*
   Página inicial nueva de cuatrodos (opening_y_talón.pdf).
@@ -22,22 +45,6 @@ import { FILTROS, SESIONES, topOf, type Categoria } from "./sesiones";
 */
 
 // ---------- tiempos (segundos) ----------
-const POP = 0.45; // lo que tarda en aparecer cada cuadro
-const MIN_GAP = 0.45; // mínimo entre cuadros, para que con internet rápido no salgan de golpe
-const T = {
-  hold: 0.6,
-  fade: 1.1, // barra -> "cuatrodos"
-  word: 1.5, // "cuatrodos" se queda al centro
-  out: 0.9, // se desvanece del centro...
-  inDelay: 0.35,
-  inLogo: 1.0, // ...y aparece en la esquina
-  logoHold: 0.8,
-  toRect: 1.1, // "cuatrodos" -> rectángulo
-  navStep: 0.16,
-  navDur: 0.8,
-  sideStep: 0.16,
-  sideDur: 0.8,
-};
 const C_OUT = T.hold + T.fade + T.word;
 const C_IN = C_OUT + T.inDelay;
 const C_RECT = C_IN + T.inLogo + T.logoHold;
@@ -54,7 +61,6 @@ const SETTLED = Math.max(
 );
 
 // ---------- foto ----------
-const SLIDE_EVERY = 4.5; // segundos entre portadas cuando no tocas nada
 // el cross fade entre portadas dura 1.4 s (".photoLayer" en el CSS)
 
 // ---------- scroll (en px del lienzo de 1440x1080) ----------
@@ -80,10 +86,6 @@ function fotoPara(altoLienzo: number) {
 }
 
 // ---------- contenido ----------
-const FONTS = [
-  "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Regular.woff2",
-  "/fonts/AlteHaasGrotesk/AlteHaasGrotesk-Bold.woff2",
-];
 const NAV_X = [348.5, 518.6, 677.2, 863.4, 1034.2]; // Foto, Video, Registro, Acerca, Contacto
 // menú de filtros: el botón en (35, 163) y las opciones se despliegan hacia abajo
 const FILTER_TOP = 163;
@@ -91,53 +93,6 @@ const FILTER_STEP = 44;
 const FOOT_NAV_TOP = [41, 88.2, 135.5, 185]; // Foto, Video, Registro, Acerca
 
 // ---------- idiomas ----------
-type Idioma = "es" | "en";
-const TEXTOS = {
-  es: {
-    nav: ["Foto", "Video", "Registro", "Acerca", "Contacto"],
-    por: "por",
-    contacto: "Contacto",
-    credito: "Diseño por Rodolfo y Mariano",
-    invertir: "Invertir colores",
-    cargando: "Cargando",
-    inicio: "cuatrodos, ir al inicio",
-  },
-  en: {
-    nav: ["Photo", "Video", "Registro", "About", "Contact"], // "Registro" no se traduce (es nombre del proyecto)
-    por: "by",
-    contacto: "Contact",
-    credito: "Design by Rodolfo and Mariano",
-    invertir: "Invert colors",
-    cargando: "Loading",
-    inicio: "cuatrodos, back to top",
-  },
-} as const;
-const LS_IDIOMA = "cd-idioma";
-const LS_INVERTIDO = "cd-invertido";
-const leer = (k: string) => {
-  try {
-    return localStorage.getItem(k);
-  } catch {
-    return null;
-  }
-};
-const guardar = (k: string, v: string) => {
-  try {
-    localStorage.setItem(k, v);
-  } catch {}
-};
-const CONTACTO = {
-  instagram: {
-    label: "ig: @cuatro__dos",
-    href: "https://instagram.com/cuatro__dos",
-  },
-  vimeo: { label: "vimeo: cuatrodos", href: "https://vimeo.com/cuatrodos" },
-  telefono: { label: "+52 664 438 3753", href: "https://wa.me/526644383753" }, // abre WhatsApp
-  correo: {
-    label: "rodolfo@cuatrodos.casa",
-    href: "mailto:rodolfo@cuatrodos.casa",
-  },
-};
 
 /*
   Script que corre ANTES de React: así los cuadros ya reflejan la descarga del JavaScript
@@ -180,52 +135,7 @@ const BOOT = `(function(){
   })();
 })();`;
 
-type BootState = {
-  t0: number;
-  at: (number | null)[];
-  react: boolean;
-  done: number;
-  n: number;
-};
-declare global {
-  interface Window {
-    __ld?: BootState;
-  }
-}
-
-const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const ease = (x: number) => {
-  x = clamp(x);
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-};
-const easeOut = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
-const seg = (t: number, a: number, d: number) => clamp((t - a) / d);
-
 // Descarga un archivo e informa el avance en bytes (0..1)
-async function fetchWithProgress(url: string, onFrac: (f: number) => void) {
-  const r = await fetch(url);
-  const len = Number(r.headers.get("content-length")) || 0;
-  if (!r.body || !len) {
-    await r.blob();
-    return;
-  }
-  const reader = r.body.getReader();
-  let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    got += value.length;
-    onFrac(got / len);
-  }
-}
-
-type SlideState = {
-  front: number;
-  current: string;
-  index: number;
-  hover: boolean;
-  timer?: ReturnType<typeof setTimeout>;
-};
 
 export default function Landing() {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -241,6 +151,8 @@ export default function Landing() {
   const fitRef = useRef<() => void>(() => {});
   const [filtro, setFiltro] = useState<Categoria | "todo">("todo");
   const [settled, setSettled] = useState(false);
+  // solo anima cuando la ventana es horizontal (en vertical se ve LandingVertical)
+  const activo = useMedia(VERTICAL) === false;
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [idioma, setIdioma] = useState<Idioma>("es");
   const [invertido, setInvertido] = useState(false);
@@ -473,6 +385,7 @@ export default function Landing() {
 
   // ---------- animación de entrada ----------
   useEffect(() => {
+    if (!activo) return;
     const stage = stageRef.current!;
     const frame = frameRef.current!;
     const q = (sel: string) => [...stage.querySelectorAll<HTMLElement>(sel)];
@@ -611,7 +524,7 @@ export default function Landing() {
       cancelled = true;
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [activo]);
 
   const irAContacto = (e: React.MouseEvent) => {
     e.preventDefault();

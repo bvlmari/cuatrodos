@@ -420,3 +420,15 @@
     opacity: 0;
   }
 }
+
+/* Cuál de las dos páginas se ve: horizontal (Landing) o vertical (LandingVertical) */
+@media (orientation: portrait) {
+  .soloHorizontal {
+    display: none;
+  }
+}
+@media (orientation: landscape) {
+  .soloVertical {
+    display: none;
+  }
+}
