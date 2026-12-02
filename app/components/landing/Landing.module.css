@@ -1,6 +1,6 @@
 /*
   Página inicial nueva (opening.pdf / titulos.pdf / bottom.pdf).
-  Formato real 16:9 con barras negras; el contenido vive en el lienzo 4:3 de 1440x1080.
+  PANTALLA COMPLETA (sin franjas negras): diseño de 1920x1080 escalado al ancho de la ventana.
 */
 
 /*
@@ -43,7 +43,7 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: var(--cd-negro);
+  background: var(--ld-fondo); /* pantalla completa: ya no hay franjas negras */
   overflow-x: hidden;
   overflow-y: hidden; /* se libera cuando termina la animación de entrada */
   scrollbar-width: none;
@@ -71,31 +71,18 @@
 
 .canvas {
   position: relative;
-  width: min(100vw, 133.3333vh);
-  width: min(100vw, 133.3333dvh);
-  aspect-ratio: 4 / 3;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   background: var(--ld-fondo);
   overflow: hidden;
-}
-/*
-  Ventanas más anchas que 16:9 (navegador sin pantalla completa): franjas negras fijas de
-  240 por cada 1920 (12.5% por lado) y el lienzo usa todo el alto. Si la ventana es MUY
-  chaparra (más ancha que 12:5) se regresa al 4:3 de siempre, para que nada se aplaste.
-*/
-@media (min-aspect-ratio: 16/9) and (max-aspect-ratio: 12/5) {
-  .canvas {
-    width: 75vw;
-    height: 100vh;
-    height: 100dvh;
-    aspect-ratio: auto;
-  }
 }
 
 .stage {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1440px;
+  width: 1920px;
   height: 1080px;
   transform-origin: 0 0;
   visibility: hidden; /* se muestra ya escalado */
@@ -170,7 +157,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 1440px;
+  width: 1920px;
   will-change: transform;
 }
 .session {
@@ -204,6 +191,16 @@
 .menuBoton {
   display: inline-grid;
   justify-items: start;
+  font-weight: 700;
+}
+/* "Todo" va justo después de "Proyectos"; las opciones cuelgan debajo de él */
+.menuAncla {
+  position: relative;
+  display: inline-block;
+  margin-left: 22px;
+}
+.list .menuOpcion {
+  font-weight: 700;
 }
 .menuEtiqueta {
   grid-area: 1 / 1;
@@ -231,7 +228,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 1440px;
+  width: 1920px;
   height: 1080px;
   will-change: transform;
   pointer-events: none;
@@ -245,18 +242,25 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 1440px;
+  width: 1920px;
   height: 140px;
   background: linear-gradient(var(--ld-fondo) 118px, transparent 140px);
 }
 .photo {
   position: absolute;
-  left: 726px;
-  top: 171.8px;
-  width: 677px;
-  height: 871.2px;
-  overflow: hidden;
+  left: 529.2px;
+  top: 164px;
+  width: 1354.8px;
+  height: 880px; /* el alto se ajusta a la ventana (ver fit en Landing.tsx) */
+  display: flex;
   opacity: 0;
+}
+/* las dos fotos lado a lado */
+.photoPanel {
+  position: relative;
+  flex: 1 1 0;
+  height: 100%;
+  overflow: hidden;
 }
 /* Dos capas para el cross fade entre portadas */
 .photoLayer {
@@ -276,7 +280,7 @@
   pointer-events: auto;
   transition: opacity 0.2s ease;
   position: absolute;
-  left: 1322px;
+  left: 1802px;
   top: 36px;
   width: 82px;
   height: 31px;
@@ -319,8 +323,8 @@
 }
 .bar {
   position: absolute;
-  left: 617px;
-  top: 515px;
+  left: 858px;
+  top: 514.5px;
   width: 204px;
   height: 51px;
 }
@@ -337,8 +341,8 @@
   width: 51px;
 }
 .word {
-  left: 615.5px;
-  top: 513.5px;
+  left: 856.5px;
+  top: 513px;
 }
 
 /* Talón */
@@ -346,7 +350,7 @@
   position: absolute;
   left: 0;
   top: 1080px;
-  width: 1440px;
+  width: 1920px;
   height: 273px;
   background: var(--ld-tinta);
   will-change: transform;
@@ -380,7 +384,7 @@
 }
 .footCredit {
   left: 0;
-  width: 1440px;
+  width: 1920px;
   text-align: center;
   font-size: 17.5px;
 }

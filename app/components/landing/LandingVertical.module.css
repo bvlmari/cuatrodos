@@ -1,14 +1,14 @@
 /*
   Página inicial vertical (open_talon_vertical.pdf).
-  Formato real 9:16 con barras negras arriba y abajo; el contenido vive en el lienzo 3:4 de 1080x1440.
+  Pantalla completa (sin franjas negras): diseño de 1080 de ancho escalado a la pantalla.
   Lo compartido (textos, colores, logo, talón, etc.) viene de Landing.module.css.
 */
 
 .canvas {
   position: relative;
-  width: min(100vw, 75vh);
-  width: min(100vw, 75dvh);
-  aspect-ratio: 3 / 4;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   background: var(--ld-fondo);
   overflow: hidden;
 }

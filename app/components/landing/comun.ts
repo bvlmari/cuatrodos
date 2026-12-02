@@ -35,6 +35,8 @@ export type Idioma = "es" | "en";
 export const TEXTOS = {
   es: {
     nav: ["Foto", "Video", "Registro", "Acerca", "Contacto"],
+    navHeader: ["Fotografía", "Video", "Registro", "Acerca", "Contacto"], // menú de arriba (horizontal)
+    proyectos: "Proyectos",
     por: "por",
     contacto: "Contacto",
     credito: "Diseño por Rodolfo y Mariano",
@@ -44,6 +46,8 @@ export const TEXTOS = {
   },
   en: {
     nav: ["Photo", "Video", "Registro", "About", "Contact"], // "Registro" no se traduce (es nombre del proyecto)
+    navHeader: ["Photography", "Video", "Registro", "About", "Contact"],
+    proyectos: "Projects",
     por: "by",
     contacto: "Contact",
     credito: "Design by Rodolfo and Mariano",

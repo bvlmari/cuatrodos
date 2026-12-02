@@ -31,7 +31,7 @@ export default function Entrar() {
 
   const font = { fontFamily: '"Alte Haas Grotesk", sans-serif', fontWeight: 700, letterSpacing: "-0.04em" };
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center" style={{ background: "var(--cd-negro)" }}>
+    <div className="fixed inset-0 z-50 grid place-items-center" style={{ background: "var(--cd-crema)" }}>
       <div
         className="grid place-items-center"
         style={{ width: "min(100vw, 133.3333vh)", aspectRatio: "4 / 3", background: "var(--cd-crema)" }}
