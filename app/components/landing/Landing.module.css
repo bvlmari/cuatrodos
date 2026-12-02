@@ -77,6 +77,19 @@
   background: var(--ld-fondo);
   overflow: hidden;
 }
+/*
+  Ventanas más anchas que 16:9 (navegador sin pantalla completa): franjas negras fijas de
+  240 por cada 1920 (12.5% por lado) y el lienzo usa todo el alto. Si la ventana es MUY
+  chaparra (más ancha que 12:5) se regresa al 4:3 de siempre, para que nada se aplaste.
+*/
+@media (min-aspect-ratio: 16/9) and (max-aspect-ratio: 12/5) {
+  .canvas {
+    width: 75vw;
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto;
+  }
+}
 
 .stage {
   position: absolute;
