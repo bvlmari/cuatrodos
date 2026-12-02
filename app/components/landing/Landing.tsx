@@ -35,8 +35,8 @@ import {
 
 /*
   Página inicial nueva de cuatrodos (opening_y_talón_pantalla_completa.pdf).
-  PANTALLA COMPLETA: sin franjas negras. El diseño es de 1920 x 1080 y se escala al ancho de la
-  ventana; si la ventana es más alta o más chaparra, lo que cambia es el alto de las fotos.
+  El layout es SIEMPRE el de 16:9 (1920 x 1080, como se ve en pantalla completa). Si la ventana no es 16:9
+  (p. ej. el navegador sin pantalla completa), se agregan barras negras para compensar.
   1. Carga: 4 cuadros = barra de carga según lo que de verdad se descarga.
   2. Cross fade barra -> "cuatrodos" al centro.
   3. "cuatrodos" se desvanece del centro y aparece (fade in) en la esquina; ahí cross fade al rectángulo 4:1.
@@ -74,29 +74,20 @@ const SETTLED = Math.max(
 
 // ---------- lienzo (unidades del diseño de 1920 x 1080) ----------
 const W = 1920;
-const ALTO_MIN = 800; // si la ventana es más chaparra que esto, se escala por el alto (y sobra crema a los lados)
+const ALTO = 1080; // el lienzo siempre es 16:9 (1920 x 1080); si la ventana no es 16:9, barras negras
+const LINEA = 52.5; // alto de un renglón de título (45 px)
 const FOOT_H = 273;
 const DY = -17; // la lista arranca 17 más arriba que en el diseño anterior
 const yDe = (i: number) => topOf(i) + DY;
 // alto = alto visible del lienzo (1080 en 16:9)
 const scrollEndFor = (n: number, alto = 1080) =>
   Math.max(0, yDe(Math.max(0, n - 1)) - (alto - 460)) + FOOT_H;
-// fotos: dos lado a lado, SIEMPRE 3:4, pegadas al margen derecho (1884), de y = 164 hasta 36 antes del borde
-// de abajo. Si la ventana cambia de alto, cambian de tamaño y se recorren de izquierda a derecha.
-// El menú de arriba (menos el recuadro y esp/eng) se recorre junto con ellas.
-const FOTOS = {
-  right: 1884,
-  top: 164,
-  margen: 36,
-  minLeft: 529.2, // nunca más a la izquierda que en el diseño (si sobra alto, queda aire abajo)
-};
-const NAV_MAX_DX = 354; // tope: "Contacto" nunca llega al recuadro de colores
-function fotosPara(alto: number) {
-  const maxH = ((FOTOS.right - FOTOS.minLeft) / 2) * (4 / 3);
-  const h = Math.min(maxH, alto - FOTOS.top - FOTOS.margen);
-  const w = h * 0.75; // cada foto 3:4
-  return { left: FOTOS.right - 2 * w, top: FOTOS.top, width: 2 * w, height: h };
-}
+// fotos: dos lado a lado, cada una 3:4 (660 x 880), pegadas al margen derecho (1884), de y = 164 a 1044.
+// El menú de arriba (menos el recuadro y esp/eng) arranca donde empiezan las fotos.
+const FOTOS = { left: 564, top: 164, width: 1320, height: 880 };
+const NAV_DX = FOTOS.left - 529.2; // el diseño tenía las fotos en 529.2
+// los títulos que no caben antes de las fotos se hacen de dos renglones
+const TITULO_MAX = FOTOS.left - 36 - 30;
 
 // ---------- contenido ----------
 const NAV_X = [538.5, 759.3, 920.5, 1115.2, 1292.7]; // Fotografía, Video, Registro, Acerca, Contacto
@@ -120,9 +111,8 @@ const BOOT = `(function(){
   var sq = document.querySelectorAll('[data-ld-sq]');
   var bar = document.querySelector('.bar-el');
   function fit(){
-    var k = Math.min(canvas.clientWidth / ${W}, canvas.clientHeight / ${ALTO_MIN}), alto = canvas.clientHeight / k;
-    stage.style.transform = 'translateX(' + (canvas.clientWidth - ${W} * k) / 2 + 'px) scale(' + k + ')'; stage.style.visibility = 'visible';
-    if (bar) bar.style.top = (alto - 51) / 2 + 'px';
+    var k = canvas.clientWidth / ${W};
+    stage.style.transform = 'scale(' + k + ')'; stage.style.visibility = 'visible';
   }
   fit(); window.addEventListener('resize', fit);
   var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
@@ -221,9 +211,13 @@ export default function Landing() {
     [filtro],
   );
   const visiblesRef = useRef(visibles);
-  const altoRef = useRef(1080); // alto visible del lienzo en unidades de 1440
-  const endNow = () =>
-    scrollEndFor(visiblesRef.current.length, altoRef.current);
+  // renglones de más (títulos largos en dos renglones): cuánto se recorre cada sesión hacia abajo
+  const [extra, setExtra] = useState<number[]>([]);
+  const extraTotalRef = useRef(0);
+  const endNow = () => {
+    const n = visiblesRef.current.length;
+    return scrollEndFor(n, ALTO) + extraTotalRef.current;
+  };
   useEffect(() => {
     visiblesRef.current = visibles;
   });
@@ -250,40 +244,12 @@ export default function Landing() {
       fixedRef.current!.style.transform = `translateY(${page}px)`;
       footRef.current!.style.transform = `translateY(${page}px)`;
     };
-    const q = (sel: string) => stage.querySelector<HTMLElement>(sel)!;
     const fit = () => {
       if (!canvas.clientWidth) return; // escondida (ventana vertical)
-      const k = Math.min(
-        canvas.clientWidth / W,
-        canvas.clientHeight / ALTO_MIN,
-      );
+      const k = canvas.clientWidth / W; // el lienzo siempre es 16:9; lo que sobra son barras negras
       scaleRef.current = k;
-      stage.style.transform = `translateX(${(canvas.clientWidth - W * k) / 2}px) scale(${k})`;
+      stage.style.transform = `scale(${k})`;
       stage.style.visibility = "visible";
-      // acomoda lo que depende del alto (en 16:9 alto = 1080 y todo queda como el diseño)
-      const alto = canvas.clientHeight / k;
-      altoRef.current = alto;
-      stage.style.height = `${alto}px`;
-      fixedRef.current!.style.height = `${alto}px`;
-      footRef.current!.style.top = `${alto}px`;
-      const f = fotosPara(alto);
-      const photo = q(".photo-el");
-      photo.style.left = `${f.left}px`;
-      photo.style.width = `${f.width}px`;
-      photo.style.height = `${f.height}px`;
-      // el menú de arriba se recorre con las fotos
-      const dx = Math.min(NAV_MAX_DX, Math.max(0, f.left - FOTOS.minLeft));
-      stage
-        .querySelectorAll<HTMLElement>(".navitem-el")
-        .forEach((el, i) => (el.style.left = `${NAV_X[i] + dx}px`));
-      // los títulos que le estorbarían a las fotos se hacen de dos renglones
-      listRef.current!.style.setProperty(
-        "--titulo-max",
-        `${f.left - 36 - 30}px`,
-      );
-      // la carga siempre al centro
-      q(".bar-el").style.top = `${(alto - 51) / 2}px`;
-      q(".word-el").style.top = `${(alto - 51) / 2 - 1.5}px`;
       spacer.style.height = `${endNow() * k}px`;
       frame.scrollTop = scrollRef.current * k; // al cambiar el tamaño, se queda en el mismo punto
       apply();
@@ -302,6 +268,41 @@ export default function Landing() {
       cancelAnimationFrame(raf);
     };
   }, []);
+
+  // Títulos de dos renglones: las sesiones de abajo se recorren ese renglón,
+  // así todas quedan con el mismo espacio entre una y otra
+  useEffect(() => {
+    let vivo = true;
+    const medir = () => {
+      if (!vivo || !listRef.current) return;
+      const titulos = [
+        ...listRef.current.querySelectorAll<HTMLElement>("[data-ld-titulo]"),
+      ];
+      // un renglón = el título más bajito; lo que mida de más un título largo es lo que se recorre lo de abajo
+      const alturas = titulos.map((el) => el.offsetHeight);
+      const renglon = Math.min(...alturas, LINEA * 2);
+      let acum = 0;
+      // arr[i] = alto de más que hay ANTES de la sesión i
+      const arr = alturas.map((h) => {
+        const antes = acum;
+        acum += Math.max(0, h - renglon);
+        return antes;
+      });
+      extraTotalRef.current = acum;
+      setExtra((prev) =>
+        prev.length === arr.length && prev.every((v, i) => v === arr[i])
+          ? prev
+          : arr,
+      );
+      fitRef.current();
+    };
+    const id = requestAnimationFrame(medir);
+    document.fonts?.ready.then(medir);
+    return () => {
+      vivo = false;
+      cancelAnimationFrame(id);
+    };
+  }, [visibles]);
 
   // Al cambiar de filtro cambia el largo de la lista: regresa arriba
   useEffect(() => {
@@ -585,7 +586,7 @@ export default function Landing() {
   return (
     <div
       ref={frameRef}
-      className={`${s.frame} ${invertido ? s.invertido : ""}`}
+      className={`${s.frame} ${s.barras} ${invertido ? s.invertido : ""}`}
       data-ld-frame
       suppressHydrationWarning
     >
@@ -598,7 +599,12 @@ export default function Landing() {
             suppressHydrationWarning
           >
             {/* filtros + lista de sesiones (scrollea) */}
-            <div ref={listRef} className={s.list} onMouseLeave={onLeaveLista}>
+            <div
+              ref={listRef}
+              className={s.list}
+              style={{ ["--titulo-max" as string]: `${TITULO_MAX}px` }}
+              onMouseLeave={onLeaveLista}
+            >
               {/* menú de filtros: muestra el que está elegido; al darle clic se despliegan los demás */}
               <div ref={menuRef}>
                 <p
@@ -658,7 +664,7 @@ export default function Landing() {
                 </p>
               </div>
               {visibles.map((ses, i) => {
-                const y = yDe(i);
+                const y = yDe(i) + (extra[i] ?? 0);
                 return (
                   <a
                     key={ses.titulo}
@@ -668,7 +674,7 @@ export default function Landing() {
                     onMouseEnter={() => onHoverSesion(i)}
                   >
                     <span className={s.bloque} style={{ top: y - 1 }}>
-                      <span className={txt(s.s45)} data-ld-side>
+                      <span className={txt(s.s45)} data-ld-side data-ld-titulo>
                         {ses.titulo}
                       </span>
                       <span className={txt(s.s28, s.sub)} data-ld-side>
@@ -731,7 +737,7 @@ export default function Landing() {
                   <p
                     key={x}
                     className={txt(s.s28, s.bold, "navitem-el")}
-                    style={{ left: x, top: 45 }}
+                    style={{ left: x + NAV_DX, top: 45 }}
                     data-ld-nav
                   >
                     <a
