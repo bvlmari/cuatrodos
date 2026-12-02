@@ -1,6 +1,6 @@
 /*
   Página inicial nueva (opening.pdf / titulos.pdf / bottom.pdf).
-  PANTALLA COMPLETA (sin franjas negras): diseño de 1920x1080 escalado al ancho de la ventana.
+  Horizontal: lienzo 16:9 de 1920x1080; si la ventana no es 16:9, barras negras.
 */
 
 /*
@@ -71,11 +71,15 @@
 
 .canvas {
   position: relative;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  width: min(100vw, 177.7778vh);
+  width: min(100vw, 177.7778dvh);
+  aspect-ratio: 16 / 9;
   background: var(--ld-fondo);
   overflow: hidden;
+}
+/* Horizontal: si la ventana no es 16:9, barras negras alrededor del lienzo */
+.barras {
+  background: var(--cd-negro);
 }
 
 .stage {
@@ -262,10 +266,10 @@
 }
 .photo {
   position: absolute;
-  left: 529.2px;
+  left: 564px; /* dos fotos 3:4 de 660 x 880, pegadas al margen derecho */
   top: 164px;
-  width: 1354.8px;
-  height: 880px; /* el alto se ajusta a la ventana (ver fit en Landing.tsx) */
+  width: 1320px;
+  height: 880px;
   display: flex;
   opacity: 0;
 }
