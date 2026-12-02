@@ -28,19 +28,18 @@ import {
 } from "./comun";
 
 /*
-  Página inicial VERTICAL (celular): open_talon_vertical.pdf (versión 2: menú en su propia fila).
-  PANTALLA COMPLETA (sin franjas negras): el diseño mide 1080 de ancho y se escala al ancho de la pantalla;
-  el alto que sobra (o falta) lo absorbe la foto.
+  Página inicial VERTICAL (celular): open_talon_vertical.pdf (versión 3: 1080 x 1920).
+  El layout es SIEMPRE el de 9:16 (1080 x 1920). Si la pantalla no es 9:16, barras negras para compensar.
   - Misma entrada que la horizontal: 4 cuadros de carga -> "cuatrodos" -> esquina -> rectángulo 4:1.
-  - Filtros en una fila (Todo, Vivienda, Comercial, Oficinas, Espacio Público, Obra).
+  - "Proyectos" + "Todo": menú desplegable de filtros (igual que en la horizontal).
   - Las sesiones van en una fila que se desliza en HORIZONTAL.
   - El scroll VERTICAL sube toda la página y aparece el talón.
   - La foto: van pasando las portadas; al tocar una sesión pasa a la suya.
 */
 
 const W = 1080;
-const H = 1440;
-const FOOT_H = 344; // talón vertical (más alto que en horizontal)
+const H = 1920; // el lienzo vertical siempre es 9:16 (1080 x 1920); si la pantalla no es 9:16, barras negras
+const FOOT_H = 345; // talón vertical (más alto que en horizontal)
 
 // tiempos de la entrada (los mismos de la horizontal)
 const C_OUT = T.hold + T.fade + T.word;
@@ -80,12 +79,10 @@ const BOOT = `(function(){
   var canvas = document.querySelector('[data-lv-canvas]');
   var stage = document.querySelector('[data-lv-stage]');
   var sq = document.querySelectorAll('[data-lv-sq]');
-  var bar = document.querySelector('[data-lv-stage] .bar-el');
   function fit(){
-    var k = Math.min(canvas.clientWidth / ${W}, canvas.clientHeight / ${H}), alto = canvas.clientHeight / k;
+    var k = canvas.clientWidth / ${W};
     if (!k) return;
-    stage.style.transform = 'translateX(' + (canvas.clientWidth - ${W} * k) / 2 + 'px) scale(' + k + ')'; stage.style.visibility = 'visible';
-    if (bar) bar.style.top = (alto - 51) / 2 + 'px';
+    stage.style.transform = 'scale(' + k + ')'; stage.style.visibility = 'visible';
   }
   fit(); window.addEventListener('resize', fit);
   var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
@@ -124,6 +121,24 @@ export default function LandingVertical() {
   const [settled, setSettled] = useState(false);
   const [idioma, setIdioma] = useState<Idioma>("es");
   const [invertido, setInvertido] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // el menú se cierra al tocar afuera o con Esc
+  useEffect(() => {
+    if (!menuAbierto) return;
+    const onDown = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuAbierto(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuAbierto(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuAbierto]);
   const activo = useMedia(VERTICAL) === true;
   const tx = TEXTOS[idioma];
 
@@ -190,28 +205,13 @@ export default function LandingVertical() {
       );
       pageRef.current!.style.transform = `translateY(${-S}px)`;
     };
-    const q = (sel: string) => stage.querySelector<HTMLElement>(sel)!;
     const fit = () => {
       if (!canvas.clientWidth) return; // escondida (ventana horizontal)
-      // pantalla completa: se escala al ancho; si la ventana es más ancha que 3:4, al alto (sobra crema a los lados)
-      const k = Math.min(canvas.clientWidth / W, canvas.clientHeight / H);
-      const alto = canvas.clientHeight / k;
+      const k = canvas.clientWidth / W; // siempre 9:16; lo que sobra son barras negras
       const S = frame.scrollTop / scaleRef.current;
       scaleRef.current = k;
-      stage.style.transform = `translateX(${(canvas.clientWidth - W * k) / 2}px) scale(${k})`;
+      stage.style.transform = `scale(${k})`;
       stage.style.visibility = "visible";
-      stage.style.height = `${alto}px`;
-      pageRef.current!.style.height = `${alto}px`;
-      q("#contacto-vertical").style.top = `${alto}px`;
-      // la foto llena el alto que sobra; en pantallas muy altas también se ensancha (hasta los márgenes)
-      const ancho =
-        749 + (1008 - 749) * Math.min(1, Math.max(0, (alto - H) / 480));
-      const photo = q(".photo-el");
-      photo.style.width = `${ancho}px`;
-      photo.style.left = `${(W - ancho) / 2}px`;
-      photo.style.height = `${alto - 424.2 - 53}px`;
-      q(".bar-el").style.top = `${(alto - 51) / 2}px`;
-      q(".word-el").style.top = `${(alto - 51) / 2 - 1.5}px`;
       spacer.style.height = `${FOOT_H * k}px`;
       frame.scrollTop = S * k;
       apply();
@@ -300,6 +300,7 @@ export default function LandingVertical() {
     if (settled) scheduleNext(RESUME_AFTER);
   };
   const elegirFiltro = (id: Categoria | "todo") => {
+    setMenuAbierto(false);
     if (id === filtro) return;
     setFiltro(id);
     filaRef.current?.scrollTo({ left: 0, behavior: "smooth" });
@@ -460,7 +461,7 @@ export default function LandingVertical() {
   return (
     <div
       ref={frameRef}
-      className={`${s.frame} ${invertido ? s.invertido : ""}`}
+      className={`${s.frame} ${s.barras} ${invertido ? s.invertido : ""}`}
       data-lv-frame
       suppressHydrationWarning
     >
@@ -543,24 +544,62 @@ export default function LandingVertical() {
                 </button>
               </p>
 
-              {/* filtros en una fila */}
-              <div className={v.filtros}>
-                {filtros.map((f) => (
-                  <span key={f.id} className={v.filtroWrap} data-ld-filter>
+              {/* "Proyectos" + menú de filtros ("Todo"): al darle clic se despliegan las categorías */}
+              <div ref={menuRef} className={v.filtros}>
+                <span className={v.filtroWrap} data-ld-filter>
+                  <span className={v.filtro}>{T_(tx.proyectos)}</span>
+                  <span className={v.ancla}>
                     <button
                       type="button"
-                      className={`${v.filtro} ${s.hover} ${filtro === f.id ? s.activo : ""}`}
-                      aria-pressed={filtro === f.id}
-                      onClick={() => elegirFiltro(f.id)}
+                      className={`${v.filtro} ${v.menuBoton} ${s.hover}`}
+                      aria-haspopup="listbox"
+                      aria-expanded={menuAbierto}
+                      onClick={() => setMenuAbierto((x) => !x)}
                     >
-                      {T_(idioma === "en" ? f.en : f.label)}
+                      {filtros.map((f) => (
+                        <span
+                          key={f.id}
+                          className={v.menuEtiqueta}
+                          style={{ opacity: f.id === filtro ? 1 : 0 }}
+                          aria-hidden={f.id !== filtro}
+                        >
+                          {idioma === "en" ? f.en : f.label}
+                        </span>
+                      ))}
                     </button>
+                    <span
+                      className={`${v.opciones} ${menuAbierto ? v.abierto : ""}`}
+                      role="listbox"
+                      aria-hidden={!menuAbierto}
+                    >
+                      {filtros
+                        .filter((f) => f.id !== filtro)
+                        .map((f, k, arr) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            role="option"
+                            aria-selected={false}
+                            tabIndex={menuAbierto ? 0 : -1}
+                            className={`${v.filtro} ${v.opcion} ${s.hover}`}
+                            style={{
+                              transitionDelay: `${(menuAbierto ? k : arr.length - 1 - k) * 0.07}s`,
+                            }}
+                            onClick={() => elegirFiltro(f.id)}
+                          >
+                            {T_(idioma === "en" ? f.en : f.label)}
+                          </button>
+                        ))}
+                    </span>
                   </span>
-                ))}
+                </span>
               </div>
 
               {/* sesiones: fila que se desliza en horizontal */}
-              <div ref={filaRef} className={v.fila}>
+              <div
+                ref={filaRef}
+                className={`${v.fila} ${menuAbierto ? v.atenuada : ""}`}
+              >
                 {visibles.map((ses, i) => (
                   <a
                     key={ses.titulo}

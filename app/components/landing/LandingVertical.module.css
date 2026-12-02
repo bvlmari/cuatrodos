@@ -6,9 +6,9 @@
 
 .canvas {
   position: relative;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  width: min(100vw, 56.25vh);
+  width: min(100vw, 56.25dvh);
+  aspect-ratio: 9 / 16;
   background: var(--ld-fondo);
   overflow: hidden;
 }
@@ -18,7 +18,7 @@
   left: 0;
   top: 0;
   width: 1080px;
-  height: 1440px;
+  height: 1920px;
   transform-origin: 0 0;
   visibility: hidden; /* se muestra ya escalado */
 }
@@ -29,7 +29,7 @@
   left: 0;
   top: 0;
   width: 1080px;
-  height: 1440px;
+  height: 1920px;
   color: var(--ld-tinta);
   will-change: transform;
 }
@@ -39,12 +39,13 @@
 .nav {
   position: absolute;
   left: 36px;
-  top: 133.5px;
+  top: 138.7px;
   width: 1008px;
   display: flex;
   justify-content: space-between;
   font-family: "Alte Haas Grotesk", sans-serif;
   font-size: 45px;
+  font-weight: 700;
   line-height: normal;
   letter-spacing: -0.04em;
   white-space: nowrap;
@@ -59,17 +60,15 @@
 .filtros {
   position: absolute;
   left: 36px;
-  top: 238px;
-  display: flex;
-  gap: 22px;
+  top: 241.5px;
+  z-index: 3;
 }
 .filtroWrap {
-  display: block;
   opacity: 0;
 }
 .filtro {
   font-family: "Alte Haas Grotesk", sans-serif;
-  font-weight: 400;
+  font-weight: 700;
   font-size: 28px;
   line-height: normal;
   letter-spacing: -0.04em;
@@ -85,10 +84,10 @@
 .fila {
   position: absolute;
   left: 0;
-  top: 288px;
+  top: 289px;
   width: 1080px;
   display: flex;
-  gap: 46px;
+  gap: 40px;
   padding: 0 36px 12px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -134,10 +133,10 @@
 
 .photo {
   position: absolute;
-  left: 165.5px;
-  top: 424.2px;
-  width: 749px;
-  height: 962.5px;
+  left: 36px; /* de margen a margen */
+  top: 428px;
+  width: 1008px;
+  height: 1296.9px; /* misma proporción que las portadas */
   overflow: hidden;
   opacity: 0;
 }
@@ -146,11 +145,74 @@
 .bar {
   position: absolute;
   left: 438px;
-  top: 694.5px;
+  top: 934.5px;
   width: 204px;
   height: 51px;
 }
 .word {
   left: 436.5px;
-  top: 693px;
+  top: 933px;
+}
+
+/* Menú de filtros ("Todo"): las opciones cuelgan debajo, sobre un fondo crema */
+.filtroWrap {
+  display: flex;
+  gap: 22px;
+}
+.ancla {
+  position: relative;
+  display: inline-block;
+}
+.menuBoton {
+  display: inline-grid;
+  justify-items: start;
+  cursor: pointer;
+}
+.menuEtiqueta {
+  grid-area: 1 / 1;
+  transition: opacity 0.6s ease;
+}
+.opciones {
+  position: absolute;
+  left: -16px;
+  top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 16px 14px;
+  background: var(--ld-fondo);
+  pointer-events: none;
+}
+.opcion {
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-16px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+.opciones:not(.abierto) {
+  background: transparent;
+  transition: background 0s 0.5s;
+}
+.abierto {
+  pointer-events: auto;
+}
+.abierto .opcion {
+  opacity: 1;
+  transform: none;
+}
+.abierto .opcion:hover {
+  opacity: 0.75;
+  transition-delay: 0s !important;
+  transition-duration: 0.2s;
+}
+/* mientras el menú está abierto, la fila de sesiones se desvanece */
+.fila {
+  transition: opacity 0.5s ease;
+}
+.atenuada {
+  opacity: 0;
+  pointer-events: none;
 }
