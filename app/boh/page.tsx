@@ -29,7 +29,7 @@ const SECCIONES: { nombre: string; items: Item[] }[] = [
 
 export default function Boh() {
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center overflow-auto" style={{ background: "var(--cd-negro)" }}>
+    <div className="fixed inset-0 z-40 grid place-items-center overflow-auto" style={{ background: "var(--cd-crema)" }}>
       <div
         className="relative flex flex-col justify-center"
         style={{ width: "min(100vw, 133.3333vh)", aspectRatio: "4 / 3", background: "var(--cd-crema)", color: "var(--cd-marino)", ...font }}

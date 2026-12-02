@@ -12,6 +12,7 @@ export type Sesion = {
   por?: string; // quién; si no hay, solo se muestra el año
   year: string;
   portada: string;
+  portada2?: string; // segunda foto (la de la derecha); si no hay, se repite la portada
   categoria?: Categoria;
 };
 

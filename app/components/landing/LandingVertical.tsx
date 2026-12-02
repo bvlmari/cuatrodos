@@ -29,7 +29,8 @@ import {
 
 /*
   Página inicial VERTICAL (celular): open_talon_vertical.pdf (versión 2: menú en su propia fila).
-  Formato real 9:16 con barras negras arriba y abajo; el contenido vive en el lienzo 3:4 de 1080 x 1440.
+  PANTALLA COMPLETA (sin franjas negras): el diseño mide 1080 de ancho y se escala al ancho de la pantalla;
+  el alto que sobra (o falta) lo absorbe la foto.
   - Misma entrada que la horizontal: 4 cuadros de carga -> "cuatrodos" -> esquina -> rectángulo 4:1.
   - Filtros en una fila (Todo, Vivienda, Comercial, Oficinas, Espacio Público, Obra).
   - Las sesiones van en una fila que se desliza en HORIZONTAL.
@@ -79,7 +80,13 @@ const BOOT = `(function(){
   var canvas = document.querySelector('[data-lv-canvas]');
   var stage = document.querySelector('[data-lv-stage]');
   var sq = document.querySelectorAll('[data-lv-sq]');
-  function fit(){ stage.style.transform = 'scale(' + canvas.clientWidth / ${W} + ')'; stage.style.visibility = 'visible'; }
+  var bar = document.querySelector('[data-lv-stage] .bar-el');
+  function fit(){
+    var k = Math.min(canvas.clientWidth / ${W}, canvas.clientHeight / ${H}), alto = canvas.clientHeight / k;
+    if (!k) return;
+    stage.style.transform = 'translateX(' + (canvas.clientWidth - ${W} * k) / 2 + 'px) scale(' + k + ')'; stage.style.visibility = 'visible';
+    if (bar) bar.style.top = (alto - 51) / 2 + 'px';
+  }
   fit(); window.addEventListener('resize', fit);
   var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
   d.n = srcs.length || 1;
@@ -183,13 +190,28 @@ export default function LandingVertical() {
       );
       pageRef.current!.style.transform = `translateY(${-S}px)`;
     };
+    const q = (sel: string) => stage.querySelector<HTMLElement>(sel)!;
     const fit = () => {
-      const k = canvas.clientWidth / W;
-      if (!k) return; // escondida (ventana horizontal)
+      if (!canvas.clientWidth) return; // escondida (ventana horizontal)
+      // pantalla completa: se escala al ancho; si la ventana es más ancha que 3:4, al alto (sobra crema a los lados)
+      const k = Math.min(canvas.clientWidth / W, canvas.clientHeight / H);
+      const alto = canvas.clientHeight / k;
       const S = frame.scrollTop / scaleRef.current;
       scaleRef.current = k;
-      stage.style.transform = `scale(${k})`;
+      stage.style.transform = `translateX(${(canvas.clientWidth - W * k) / 2}px) scale(${k})`;
       stage.style.visibility = "visible";
+      stage.style.height = `${alto}px`;
+      pageRef.current!.style.height = `${alto}px`;
+      q("#contacto-vertical").style.top = `${alto}px`;
+      // la foto llena el alto que sobra; en pantallas muy altas también se ensancha (hasta los márgenes)
+      const ancho =
+        749 + (1008 - 749) * Math.min(1, Math.max(0, (alto - H) / 480));
+      const photo = q(".photo-el");
+      photo.style.width = `${ancho}px`;
+      photo.style.left = `${(W - ancho) / 2}px`;
+      photo.style.height = `${alto - 424.2 - 53}px`;
+      q(".bar-el").style.top = `${(alto - 51) / 2}px`;
+      q(".word-el").style.top = `${(alto - 51) / 2 - 1.5}px`;
       spacer.style.height = `${FOOT_H * k}px`;
       frame.scrollTop = S * k;
       apply();
@@ -586,7 +608,7 @@ export default function LandingVertical() {
               <div
                 className={s.foot}
                 style={{ top: H, width: W, height: FOOT_H }}
-                id="contacto"
+                id="contacto-vertical"
               >
                 {FOOT_NAV_TOP.map((top, i) => (
                   <a
