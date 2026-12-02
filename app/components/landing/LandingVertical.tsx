@@ -28,7 +28,7 @@ import {
 } from "./comun";
 
 /*
-  Página inicial VERTICAL (celular): open_talon_vertical.pdf.
+  Página inicial VERTICAL (celular): open_talon_vertical.pdf (versión 2: menú en su propia fila).
   Formato real 9:16 con barras negras arriba y abajo; el contenido vive en el lienzo 3:4 de 1080 x 1440.
   - Misma entrada que la horizontal: 4 cuadros de carga -> "cuatrodos" -> esquina -> rectángulo 4:1.
   - Filtros en una fila (Todo, Vivienda, Comercial, Oficinas, Espacio Público, Obra).
@@ -39,7 +39,7 @@ import {
 
 const W = 1080;
 const H = 1440;
-const FOOT_H = 273;
+const FOOT_H = 344; // talón vertical (más alto que en horizontal)
 
 // tiempos de la entrada (los mismos de la horizontal)
 const C_OUT = T.hold + T.fade + T.word;
@@ -59,8 +59,9 @@ const SETTLED = Math.max(
 const RESUME_AFTER = 8; // s: después de tocar una sesión, vuelven a pasar las portadas solas
 
 // posiciones de open_talon_vertical.pdf (unidades del lienzo 1080 x 1440)
-const NAV_X = [294.6, 407.5, 522.3, 677.7, 815.5];
-const FOOT_NAV_TOP = [42, 89.2, 136.5, 186];
+// menú: su propia fila debajo del logo, de margen a margen (36 a 1044)
+const FOOT_NAV_TOP = [37.5, 110, 179, 248];
+const FOOT_INFO_TOP = [97.5, 128.5, 226, 257];
 // orden de la fila de filtros del diseño (+ Obra al final)
 const ORDEN_FILTROS: (Categoria | "todo")[] = [
   "todo",
@@ -469,25 +470,22 @@ export default function LandingVertical() {
               <p className={txt(s.s45, s.bold, s.logoText, "logotext-el")}>
                 cuatrodos
               </p>
-              {NAV_X.map((x, i) => {
-                const contacto = i === NAV_X.length - 1;
-                return (
-                  <p
-                    key={x}
-                    className={txt(s.s28)}
-                    style={{ left: x, top: 54 }}
-                    data-ld-nav
-                  >
-                    <a
-                      href={contacto ? "#contacto" : "#"}
-                      className={s.hover}
-                      onClick={contacto ? irAContacto : noLink}
-                    >
-                      {T_(tx.nav[i])}
-                    </a>
-                  </p>
-                );
-              })}
+              <nav className={v.nav}>
+                {tx.nav.map((label, i) => {
+                  const contacto = i === tx.nav.length - 1;
+                  return (
+                    <span key={i} className={v.navItem} data-ld-nav>
+                      <a
+                        href={contacto ? "#contacto" : "#"}
+                        className={s.hover}
+                        onClick={contacto ? irAContacto : noLink}
+                      >
+                        {T_(label)}
+                      </a>
+                    </span>
+                  );
+                })}
+              </nav>
               <button
                 type="button"
                 className={`${s.lang} lang-el`}
@@ -587,7 +585,7 @@ export default function LandingVertical() {
               {/* talón */}
               <div
                 className={s.foot}
-                style={{ top: H, width: W }}
+                style={{ top: H, width: W, height: FOOT_H }}
                 id="contacto"
               >
                 {FOOT_NAV_TOP.map((top, i) => (
@@ -595,18 +593,21 @@ export default function LandingVertical() {
                     key={top}
                     href="#"
                     className={`${s.footNav} ${s.hover}`}
-                    style={{ top }}
+                    style={{ top, fontSize: 45 }}
                     onClick={noLink}
                   >
                     {T_(tx.nav[i])}
                   </a>
                 ))}
-                <p className={s.footTitle} style={{ top: 42 }}>
+                <p
+                  className={s.footTitle}
+                  style={{ top: FOOT_NAV_TOP[0], fontSize: 45 }}
+                >
                   {T_(tx.contacto)}
                 </p>
                 <a
                   className={`${s.footInfo} ${s.hover}`}
-                  style={{ top: 87 }}
+                  style={{ top: FOOT_INFO_TOP[0], fontSize: 28 }}
                   href={CONTACTO.instagram.href}
                   target="_blank"
                   rel="noreferrer"
@@ -615,7 +616,7 @@ export default function LandingVertical() {
                 </a>
                 <a
                   className={`${s.footInfo} ${s.hover}`}
-                  style={{ top: 118 }}
+                  style={{ top: FOOT_INFO_TOP[1], fontSize: 28 }}
                   href={CONTACTO.vimeo.href}
                   target="_blank"
                   rel="noreferrer"
@@ -624,7 +625,7 @@ export default function LandingVertical() {
                 </a>
                 <a
                   className={`${s.footInfo} ${s.hover}`}
-                  style={{ top: 175 }}
+                  style={{ top: FOOT_INFO_TOP[2], fontSize: 28 }}
                   href={CONTACTO.telefono.href}
                   target="_blank"
                   rel="noreferrer"
@@ -633,12 +634,12 @@ export default function LandingVertical() {
                 </a>
                 <a
                   className={`${s.footInfo} ${s.hover}`}
-                  style={{ top: 206 }}
+                  style={{ top: FOOT_INFO_TOP[3], fontSize: 28 }}
                   href={CONTACTO.correo.href}
                 >
                   {CONTACTO.correo.label}
                 </a>
-                <p className={s.footCredit} style={{ top: 217, width: W }}>
+                <p className={s.footCredit} style={{ top: 288, width: W }}>
                   {T_(tx.credito)}
                 </p>
               </div>

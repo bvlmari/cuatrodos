@@ -35,10 +35,31 @@
 }
 
 /* Filtros: una fila */
+/* Menú: su propia fila, de margen a margen */
+.nav {
+  position: absolute;
+  left: 36px;
+  top: 133.5px;
+  width: 1008px;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  font-size: 45px;
+  line-height: normal;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--ld-tinta);
+}
+.navItem {
+  display: block;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
 .filtros {
   position: absolute;
-  left: 55.7px;
-  top: 142px;
+  left: 36px;
+  top: 238px;
   display: flex;
   gap: 22px;
 }
@@ -64,11 +85,11 @@
 .fila {
   position: absolute;
   left: 0;
-  top: 228px;
+  top: 288px;
   width: 1080px;
   display: flex;
   gap: 46px;
-  padding: 0 55.7px 12px;
+  padding: 0 36px 12px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -114,7 +135,7 @@
 .photo {
   position: absolute;
   left: 165.5px;
-  top: 370px;
+  top: 424.2px;
   width: 749px;
   height: 962.5px;
   overflow: hidden;
