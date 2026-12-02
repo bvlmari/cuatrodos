@@ -11,8 +11,8 @@ const SECCIONES: { nombre: string; items: Item[] }[] = [
   {
     nombre: "Sitio nuevo",
     items: [
-      { titulo: "Portada pública", nota: "Lo que ve todo el mundo: la página inicial.", href: "/" },
-      { titulo: "Página inicial (pruebas)", nota: "Copia para probar cambios antes de publicarlos.", href: "/boh/landing" },
+      { titulo: "Página inicial", nota: "La nueva, en pruebas. Todavía no es pública.", href: "/boh/landing" },
+      { titulo: "Portada pública", nota: "Lo que ve todo el mundo: Estamos en Obra.", href: "/" },
     ],
   },
   {
@@ -22,7 +22,6 @@ const SECCIONES: { nombre: string; items: Item[] }[] = [
   {
     nombre: "Archivo",
     items: [
-      { titulo: "Estamos en Obra", nota: "La portada mientras construíamos el sitio.", href: "/boh/obra" },
       { titulo: "Sitio viejo", nota: "Recuerdo. Lo vamos a ir retirando.", href: "/boh/archivo" },
     ],
   },

@@ -59,8 +59,30 @@ const SLIDE_EVERY = 4.5; // segundos entre portadas cuando no tocas nada
 
 // ---------- scroll (en px del lienzo de 1440x1080) ----------
 const FOOT_H = 273;
-const scrollEndFor = (n: number) =>
-  Math.max(0, topOf(Math.max(0, n - 1)) - 620) + FOOT_H;
+// alto = alto visible del lienzo (1080 en 16:9; menos en ventanas más anchas, ver "pantallas")
+const scrollEndFor = (n: number, alto = 1080) =>
+  Math.max(0, topOf(Math.max(0, n - 1)) - (alto - 460)) + FOOT_H;
+
+// ---------- pantallas que no son 16:9 ----------
+/*
+  En 16:9 (o más angosta) todo es exactamente el diseño: lienzo 4:3.
+  En ventanas más anchas que 16:9 (p. ej. el navegador sin pantalla completa) las franjas negras
+  se quedan en 240 de cada 1920 (12.5% por lado) y el lienzo queda más chaparro (ver el CSS).
+  La foto entonces se ancla abajo a la derecha con 37 de margen y llega arriba hasta la línea de "Todo":
+  cuadrada mientras quepa sin chocar con la lista; si hay más alto, va regresando a 677 x 871.
+*/
+const FOTO = { top: 171.8, right: 1403, margen: 36.8, ancho: 677, alto: 871.2 };
+const FOTO_MAX_ANCHO = 740; // la lista llega hasta x = 620; así siempre queda aire entre la lista y la foto
+function fotoPara(altoLienzo: number) {
+  const h = Math.min(FOTO.alto, altoLienzo - FOTO.top - FOTO.margen);
+  const w =
+    h <= FOTO_MAX_ANCHO
+      ? h
+      : FOTO_MAX_ANCHO -
+        ((h - FOTO_MAX_ANCHO) * (FOTO_MAX_ANCHO - FOTO.ancho)) /
+          (FOTO.alto - FOTO_MAX_ANCHO);
+  return { left: FOTO.right - w, top: FOTO.top, width: w, height: h };
+}
 
 // ---------- contenido ----------
 const FONTS = [
@@ -86,7 +108,7 @@ const TEXTOS = {
     inicio: "cuatrodos, ir al inicio",
   },
   en: {
-    nav: ["Photo", "Video", "Record", "About", "Contact"],
+    nav: ["Photo", "Video", "Registro", "About", "Contact"], // "Registro" no se traduce (es nombre del proyecto)
     por: "by",
     contacto: "Contact",
     credito: "Design by Rodolfo and Mariano",
@@ -133,7 +155,12 @@ const BOOT = `(function(){
   var canvas = document.querySelector('[data-ld-canvas]');
   var stage = document.querySelector('[data-ld-stage]');
   var sq = document.querySelectorAll('[data-ld-sq]');
-  function fit(){ stage.style.transform = 'scale(' + canvas.clientWidth / 1440 + ')'; stage.style.visibility = 'visible'; }
+  var bar = document.querySelector('.bar-el');
+  function fit(){
+    var k = canvas.clientWidth / 1440, alto = Math.min(1080, canvas.clientHeight / k);
+    stage.style.transform = 'scale(' + k + ')'; stage.style.visibility = 'visible';
+    if (bar) bar.style.top = (515 + (alto - 1080) / 2) + 'px';
+  }
   fit(); window.addEventListener('resize', fit);
   var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
   d.n = srcs.length || 1;
@@ -268,11 +295,11 @@ export default function Landing() {
     [filtro],
   );
   const visiblesRef = useRef(visibles);
-  const scrollEnd = scrollEndFor(visibles.length);
-  const scrollEndRef = useRef(scrollEnd);
+  const altoRef = useRef(1080); // alto visible del lienzo en unidades de 1440
+  const endNow = () =>
+    scrollEndFor(visiblesRef.current.length, altoRef.current);
   useEffect(() => {
     visiblesRef.current = visibles;
-    scrollEndRef.current = scrollEnd;
   });
   // Solo salen en el menú las categorías que ya tienen sesiones
   const filtrosUsables = FILTROS.filter(
@@ -289,7 +316,7 @@ export default function Landing() {
 
     const apply = () => {
       raf = 0;
-      const end = scrollEndRef.current;
+      const end = endNow();
       const S = clamp(frame.scrollTop / scaleRef.current, 0, end);
       scrollRef.current = S;
       const page = -Math.max(0, S - (end - FOOT_H)); // al final suben header, foto y talón
@@ -297,12 +324,28 @@ export default function Landing() {
       fixedRef.current!.style.transform = `translateY(${page}px)`;
       footRef.current!.style.transform = `translateY(${page}px)`;
     };
+    const q = (sel: string) => stage.querySelector<HTMLElement>(sel)!;
     const fit = () => {
       const k = canvas.clientWidth / 1440;
       scaleRef.current = k;
       stage.style.transform = `scale(${k})`;
       stage.style.visibility = "visible";
-      spacer.style.height = `${scrollEndRef.current * k}px`;
+      // acomoda lo que depende del alto (en 16:9 alto = 1080 y todo queda como el diseño)
+      const alto = Math.min(1080, canvas.clientHeight / k);
+      altoRef.current = alto;
+      stage.style.height = `${alto}px`;
+      fixedRef.current!.style.height = `${alto}px`;
+      footRef.current!.style.top = `${alto}px`;
+      const f = fotoPara(alto);
+      const photo = q(".photo-el");
+      photo.style.left = `${f.left}px`;
+      photo.style.top = `${f.top}px`;
+      photo.style.width = `${f.width}px`;
+      photo.style.height = `${f.height}px`;
+      const dy = (alto - 1080) / 2; // la carga siempre al centro
+      q(".bar-el").style.top = `${515 + dy}px`;
+      q(".word-el").style.top = `${513.5 + dy}px`;
+      spacer.style.height = `${endNow() * k}px`;
       frame.scrollTop = scrollRef.current * k; // al cambiar el tamaño, se queda en el mismo punto
       apply();
     };
@@ -326,7 +369,7 @@ export default function Landing() {
     scrollRef.current = 0;
     if (frameRef.current) frameRef.current.scrollTop = 0;
     fitRef.current();
-  }, [scrollEnd]);
+  }, [visibles.length]);
 
   // El menú se cierra al hacer clic afuera o con Esc
   useEffect(() => {

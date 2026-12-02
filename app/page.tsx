@@ -1,16 +1,7 @@
-import { cookies } from "next/headers";
-import Landing from "./components/landing/Landing";
-import BohBar from "./components/BohBar";
-import { AUTH_COOKIE, isAdminToken } from "./utils/auth";
+import Intro from "./components/Intro";
 
-// Portada pública: la página inicial con todas las sesiones.
-// Si entraste al BOH (admin), además ves la barrita del BOH.
-export default async function Home() {
-  const isAdmin = isAdminToken((await cookies()).get(AUTH_COOKIE)?.value);
-  return (
-    <>
-      <Landing />
-      {isAdmin && <BohBar />}
-    </>
-  );
+// Portada pública: "Estamos en Obra" mientras terminamos el sitio.
+// La página inicial nueva se revisa en el BOH (/boh/landing). La barrita del BOH ya no sale aquí.
+export default function Home() {
+  return <Intro />;
 }
