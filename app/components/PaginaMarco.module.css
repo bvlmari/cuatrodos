@@ -20,14 +20,6 @@
 .navItem {
   display: block;
 }
-.actual {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 1.5px;
-}
-.visible {
-  opacity: 1;
-}
 
 .titulo {
   position: absolute;
