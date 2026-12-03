@@ -5,7 +5,7 @@ import { AUTH_COOKIE, isAdminToken } from "./app/utils/auth";
   Sitio en obra: el público solo ve la portada ("Estamos en Obra").
   Todo lo demás (páginas y APIs) es el BOH (Back of House): solo para el admin con sesión iniciada.
 */
-const PUBLIC_PATHS = new Set(["/", "/entrar", "/api/auth"]);
+const PUBLIC_PATHS = new Set(["/", "/video", "/entrar", "/api/auth"]);
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
