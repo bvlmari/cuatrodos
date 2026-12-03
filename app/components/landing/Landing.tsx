@@ -703,17 +703,14 @@ export default function Landing() {
                         href={
                           contacto
                             ? "#contacto"
-                            : i === 1
-                              ? "/video"
-                              : i === 3
-                                ? "/acerca"
-                                : "#"
+                            : (["#", "/video", "/registro", "/acerca"][i] ??
+                              "#")
                         }
                         className={s.hover}
                         onClick={
                           contacto
                             ? irAContacto
-                            : i === 1 || i === 3
+                            : i === 1 || i === 2 || i === 3
                               ? undefined
                               : noLink
                         }
@@ -767,10 +764,10 @@ export default function Landing() {
               {FOOT_NAV_TOP.map((top, i) => (
                 <a
                   key={top}
-                  href={i === 1 ? "/video" : i === 3 ? "/acerca" : "#"}
+                  href={["#", "/video", "/registro", "/acerca"][i]}
                   className={`${s.footNav} ${s.hover}`}
                   style={{ top }}
-                  onClick={i === 1 || i === 3 ? undefined : noLink}
+                  onClick={i === 1 || i === 2 || i === 3 ? undefined : noLink}
                 >
                   {T_(tx.nav[i])}
                 </a>
