@@ -1,14 +1,16 @@
+import { cookies } from "next/headers";
 import LandingResponsive from "./components/landing/LandingResponsive";
 import EnProceso from "./components/landing/EnProceso";
+import { AUTH_COOKIE, isAdminToken } from "./utils/auth";
 
 // Portada pública mientras terminamos el sitio: la página inicial nueva, viva pero borrosa,
-// con un recuadro nítido y "Seguimos trabajando. ¡Nos vemos pronto!".
-// La página sin blur se revisa en el BOH (/boh/landing).
-export default function Home() {
+// con "Seguimos trabajando. ¡Nos vemos pronto!". El admin (sesión del BOH) la ve sin blur.
+export default async function Home() {
+  const isAdmin = isAdminToken((await cookies()).get(AUTH_COOKIE)?.value);
   return (
     <>
       <LandingResponsive />
-      <EnProceso />
+      {!isAdmin && <EnProceso />}
     </>
   );
 }

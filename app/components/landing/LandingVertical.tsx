@@ -499,9 +499,11 @@ export default function LandingVertical() {
                   return (
                     <span key={i} className={v.navItem} data-ld-nav>
                       <a
-                        href={contacto ? "#contacto" : "#"}
+                        href={contacto ? "#contacto" : i === 1 ? "/video" : "#"}
                         className={s.hover}
-                        onClick={contacto ? irAContacto : noLink}
+                        onClick={
+                          contacto ? irAContacto : i === 1 ? undefined : noLink
+                        }
                       >
                         {T_(label)}
                       </a>
@@ -652,10 +654,10 @@ export default function LandingVertical() {
                 {FOOT_NAV_TOP.map((top, i) => (
                   <a
                     key={top}
-                    href="#"
+                    href={i === 1 ? "/video" : "#"}
                     className={`${s.footNav} ${s.hover}`}
                     style={{ top, fontSize: 45, fontWeight: 700 }}
-                    onClick={noLink}
+                    onClick={i === 1 ? undefined : noLink}
                   >
                     {T_(tx.nav[i])}
                   </a>

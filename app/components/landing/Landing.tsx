@@ -694,9 +694,11 @@ export default function Landing() {
                   return (
                     <span key={i} className={s.navItem} data-ld-nav>
                       <a
-                        href={contacto ? "#contacto" : "#"}
+                        href={contacto ? "#contacto" : i === 1 ? "/video" : "#"}
                         className={s.hover}
-                        onClick={contacto ? irAContacto : noLink}
+                        onClick={
+                          contacto ? irAContacto : i === 1 ? undefined : noLink
+                        }
                       >
                         {T_(label)}
                       </a>
@@ -747,10 +749,10 @@ export default function Landing() {
               {FOOT_NAV_TOP.map((top, i) => (
                 <a
                   key={top}
-                  href="#"
+                  href={i === 1 ? "/video" : "#"}
                   className={`${s.footNav} ${s.hover}`}
                   style={{ top }}
-                  onClick={noLink}
+                  onClick={i === 1 ? undefined : noLink}
                 >
                   {T_(tx.nav[i])}
                 </a>
