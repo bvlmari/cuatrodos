@@ -80,7 +80,10 @@ export const CONTACTO = {
     label: "ig: @cuatro__dos",
     href: "https://instagram.com/cuatro__dos",
   },
-  vimeo: { label: "vimeo: cuatrodos", href: "https://vimeo.com/cuatrodos" },
+  vimeo: {
+    label: "vimeo: cuatrodos",
+    href: "https://vimeo.com/user261701365",
+  },
   telefono: { label: "+52 664 438 3753", href: "https://wa.me/526644383753" }, // abre WhatsApp
   correo: {
     label: "rodolfo@cuatrodos.casa",

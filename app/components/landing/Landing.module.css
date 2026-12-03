@@ -71,9 +71,9 @@
 
 .canvas {
   position: relative;
-  width: min(100vw, 177.7778vh);
-  width: min(100vw, 177.7778dvh);
-  aspect-ratio: 16 / 9;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   background: var(--ld-fondo);
   overflow: hidden;
 }
@@ -161,22 +161,8 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 1920px;
+  width: var(--sw, 1920px);
   will-change: transform;
-}
-/* Cada sesión: título + "por …". Si el título no cabe antes de las fotos, se hace de dos renglones */
-.bloque {
-  position: absolute;
-  left: 36px;
-  max-width: var(--titulo-max, 9999px);
-}
-.bloque > .text {
-  position: relative;
-  display: block;
-  white-space: normal;
-}
-.bloque > .sub {
-  margin-top: 0;
 }
 .session {
   display: block;
@@ -209,7 +195,7 @@
 .menuBoton {
   display: inline-grid;
   justify-items: start;
-  font-weight: 700;
+  font-weight: 400;
 }
 /* "Todo" va justo después de "Proyectos"; las opciones cuelgan debajo de él */
 .menuAncla {
@@ -218,7 +204,7 @@
   margin-left: 22px;
 }
 .list .menuOpcion {
-  font-weight: 700;
+  font-weight: 400;
 }
 .menuEtiqueta {
   grid-area: 1 / 1;
@@ -246,7 +232,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 1920px;
+  width: var(--sw, 1920px);
   height: 1080px;
   will-change: transform;
   pointer-events: none;
@@ -260,25 +246,18 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 1920px;
+  width: var(--sw, 1920px);
   height: 140px;
   background: linear-gradient(var(--ld-fondo) 118px, transparent 140px);
 }
 .photo {
   position: absolute;
-  left: 564px; /* dos fotos 3:4 de 660 x 880, pegadas al margen derecho */
-  top: 164px;
-  width: 1320px;
-  height: 880px;
-  display: flex;
-  opacity: 0;
-}
-/* las dos fotos lado a lado */
-.photoPanel {
-  position: relative;
-  flex: 1 1 0;
-  height: 100%;
+  left: calc(601.9px + var(--dxc, 0px)); /* al centro */
+  top: 113.5px;
+  width: 716.2px;
+  height: 930.5px;
   overflow: hidden;
+  opacity: 0;
 }
 /* Dos capas para el cross fade entre portadas */
 .photoLayer {
@@ -298,10 +277,9 @@
   pointer-events: auto;
   transition: opacity 0.2s ease;
   position: absolute;
-  left: 1802px;
-  top: 36px;
-  width: 82px;
-  height: 31px;
+  top: 45.1px;
+  width: 32px;
+  height: 32.8px;
   background: var(--ld-tinta);
   opacity: 0;
 }
@@ -341,8 +319,8 @@
 }
 .bar {
   position: absolute;
-  left: 858px;
-  top: 514.5px;
+  left: calc(858px + var(--dxc, 0px));
+  top: calc(514.5px + var(--dy, 0px));
   width: 204px;
   height: 51px;
 }
@@ -359,8 +337,8 @@
   width: 51px;
 }
 .word {
-  left: 856.5px;
-  top: 513px;
+  left: calc(856.5px + var(--dxc, 0px));
+  top: calc(513px + var(--dy, 0px));
 }
 
 /* Talón */
@@ -368,7 +346,7 @@
   position: absolute;
   left: 0;
   top: 1080px;
-  width: 1920px;
+  width: var(--sw, 1920px);
   height: 273px;
   background: var(--ld-tinta);
   will-change: transform;
@@ -387,14 +365,14 @@
   text-decoration: none;
 }
 .footNav {
-  left: 35px;
+  left: 36px;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 400;
 }
 .footTitle {
   right: 36px;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 400;
 }
 .footInfo {
   right: 36px;
@@ -453,4 +431,59 @@
   .soloVertical {
     display: none;
   }
+}
+
+/* Menú de arriba: al centro, del ancho de la foto (601.9 -> 1318.1) */
+.nav {
+  position: absolute;
+  top: 45.5px;
+  width: 716.2px;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  font-size: 28px;
+  line-height: normal;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--ld-tinta);
+}
+.navItem {
+  display: block;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* Datos de la sesión que está en la foto: a la derecha de la foto, pegados abajo */
+.info {
+  position: absolute;
+  left: calc(1343px + var(--dxc, 0px));
+  top: 819px;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  font-size: 28px;
+  line-height: normal;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  opacity: 0;
+}
+.infoCambio {
+  animation: aparecer 1.2s ease both;
+}
+.info p {
+  margin: 0;
+}
+.infoTitulo {
+  color: var(--ld-tinta);
+  height: 30.9px;
+}
+.infoPor {
+  color: var(--ld-sub);
+  height: 30.9px;
+}
+.infoDato {
+  color: var(--ld-anio);
+  height: 35px;
+}
+.infoPor + .infoDato,
+.infoTitulo + .infoDato {
+  margin-top: 16.2px;
 }

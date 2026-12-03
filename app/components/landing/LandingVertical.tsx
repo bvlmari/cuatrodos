@@ -512,7 +512,7 @@ export default function LandingVertical() {
               <button
                 type="button"
                 className={`${s.lang} lang-el`}
-                style={{ left: 962 }}
+                style={{ left: 962, top: 36, width: 82, height: 31 }}
                 aria-label={tx.invertir}
                 aria-pressed={invertido}
                 title={tx.invertir}
@@ -654,7 +654,7 @@ export default function LandingVertical() {
                     key={top}
                     href="#"
                     className={`${s.footNav} ${s.hover}`}
-                    style={{ top, fontSize: 45 }}
+                    style={{ top, fontSize: 45, fontWeight: 700 }}
                     onClick={noLink}
                   >
                     {T_(tx.nav[i])}
@@ -662,7 +662,11 @@ export default function LandingVertical() {
                 ))}
                 <p
                   className={s.footTitle}
-                  style={{ top: FOOT_NAV_TOP[0], fontSize: 45 }}
+                  style={{
+                    top: FOOT_NAV_TOP[0],
+                    fontSize: 45,
+                    fontWeight: 700,
+                  }}
                 >
                   {T_(tx.contacto)}
                 </p>

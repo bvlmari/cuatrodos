@@ -14,7 +14,9 @@ export type Sesion = {
   portada: string;
   portada2?: string; // segunda foto (la de la derecha); si no hay, se repite la portada
   categoria?: Categoria;
+  ciudad?: string; // si no se pone, es Tijuana, BC
 };
+export const CIUDAD_DEFAULT = "Tijuana, BC";
 
 const p = (archivo: string) => `/media/portadas/${archivo}.jpg`;
 
@@ -105,6 +107,7 @@ export const SESIONES: Sesion[] = [
   },
   {
     titulo: "El Mayab",
+    ciudad: "Tecate, BC",
     por: "Miguel Montor",
     year: "2026",
     portada: p("el-mayab"),
@@ -140,6 +143,7 @@ export const SESIONES: Sesion[] = [
   },
   {
     titulo: "Cineteca Nacional Chapultepec",
+    ciudad: "Ciudad de México",
     por: "Taller Mauricio Rocha",
     year: "2026",
     portada: p("cineteca-nacional-chapultepec"),
@@ -147,6 +151,7 @@ export const SESIONES: Sesion[] = [
   },
   {
     titulo: "Cineteca Nacional de México",
+    ciudad: "Ciudad de México",
     por: "Rojkind Arquitectos",
     year: "2026",
     portada: p("cineteca-nacional-de-mexico"),
@@ -161,6 +166,7 @@ export const SESIONES: Sesion[] = [
   },
   {
     titulo: "R.o.m.a Estudio",
+    ciudad: "Monterrey, NL",
     por: "R.o.m.a Estudio",
     year: "2026",
     portada: p("roma-estudio"),
