@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
 import {
+  CIUDAD_DEFAULT,
   FILTROS,
   SESIONES,
-  topOf,
   type Categoria,
   type Sesion,
 } from "./sesiones";
@@ -34,23 +34,24 @@ import {
 } from "./comun";
 
 /*
-  Página inicial nueva de cuatrodos (opening_y_talón_pantalla_completa.pdf).
-  El layout es SIEMPRE el de 16:9 (1920 x 1080, como se ve en pantalla completa). Si la ventana no es 16:9
-  (p. ej. el navegador sin pantalla completa), se agregan barras negras para compensar.
+  Página inicial de cuatrodos, versión de compu (opening_y_talón_pantalla_completa.pdf, diseño minimalista).
+  Diseño de 1920 x 1080. Se escala por el ALTO de la ventana. Si la ventana no es 16:9, lo del centro
+  (menú, foto y datos de la sesión) se queda al centro y lo de las orillas (logo, lista, esp/eng y el
+  recuadro de colores) se recorre a las orillas. Ya no hay barras negras.
   1. Carga: 4 cuadros = barra de carga según lo que de verdad se descarga.
   2. Cross fade barra -> "cuatrodos" al centro.
   3. "cuatrodos" se desvanece del centro y aparece (fade in) en la esquina; ahí cross fade al rectángulo 4:1.
   4. Menú de arriba: fade in de izquierda a derecha.
-  5. "Todo" aparece (fade in + drop down). Es un menú: al darle clic se despliegan las categorías
-     hacia abajo; al elegir una se filtra la lista y el menú se vuelve a cerrar.
+  5. "Proyectos  Todo" aparece (fade in + drop down). "Todo" es un menú: al darle clic se despliegan las
+     categorías hacia abajo; al elegir una se filtra la lista y el menú se vuelve a cerrar.
   6. Lista de sesiones: fade in + drop down de arriba hacia abajo; la foto aparece.
-  7. Fotos (dos, lado a lado): si no tocas nada, van pasando las portadas; al poner el cursor en una
-     sesión, pasan a las suyas (portada y portada2; mientras no haya segunda, se repite la portada).
+  7. Foto + datos (título, por, categoría, ciudad, año): si no tocas nada, van pasando las sesiones;
+     al poner el cursor en una sesión, pasa a la suya.
   8. Scroll: el header y la foto se quedan quietos mientras pasa la lista. Al llegar al final,
      suben juntos y aparece el talón.
   9. Logo: con el cursor encima hace cross fade a "cuatrodos"; al quitarlo regresa al rectángulo.
   10. El recuadro de arriba a la derecha invierte los colores (fondo azul, texto crema).
-  11. esp/eng cambia el idioma. Las dos opciones se recuerdan para la siguiente visita.
+  11. Esp/Eng cambia el idioma. Las dos opciones se recuerdan para la siguiente visita.
 */
 
 // ---------- tiempos (segundos) ----------
@@ -65,38 +66,30 @@ const UNLOCK = SIDE0 + 0.4; // desde aquí ya se puede hacer scroll
 const SETTLED = Math.max(
   C_RECT + T.toRect,
   TODO0 + T.sideDur,
-  SIDE0 + 7 * T.sideStep + T.sideDur,
+  SIDE0 + 6 * T.sideStep + T.sideDur,
   PHOTO0 + 1.4,
 );
 
-// ---------- foto ----------
-// el cross fade entre portadas dura 1.4 s (".photoLayer" en el CSS)
-
 // ---------- lienzo (unidades del diseño de 1920 x 1080) ----------
 const W = 1920;
-const ALTO = 1080; // el lienzo siempre es 16:9 (1920 x 1080); si la ventana no es 16:9, barras negras
-const LINEA = 52.5; // alto de un renglón de título (45 px)
+const H = 1080;
+const W_MIN = 1440; // ventanas más angostas que 4:3 se escalan por el ancho
 const FOOT_H = 273;
-const DY = -17; // la lista arranca 17 más arriba que en el diseño anterior
-const yDe = (i: number) => topOf(i) + DY;
-// alto = alto visible del lienzo (1080 en 16:9)
-const scrollEndFor = (n: number, alto = 1080) =>
-  Math.max(0, yDe(Math.max(0, n - 1)) - (alto - 460)) + FOOT_H;
-// fotos: dos lado a lado, cada una 3:4 (660 x 880), pegadas al margen derecho (1884), de y = 164 a 1044.
-// El menú de arriba (menos el recuadro y esp/eng) arranca donde empiezan las fotos.
-const FOTOS = { left: 564, top: 164, width: 1320, height: 880 };
-const NAV_DX = FOTOS.left - 529.2; // el diseño tenía las fotos en 529.2
-// los títulos que no caben antes de las fotos se hacen de dos renglones
-const TITULO_MAX = FOTOS.left - 36 - 30;
-
-// ---------- contenido ----------
-const NAV_X = [538.5, 759.3, 920.5, 1115.2, 1292.7]; // Fotografía, Video, Registro, Acerca, Contacto
-// menú de filtros: "Proyectos  Todo" en (36, 164); las opciones se despliegan hacia abajo
-const FILTER_TOP = 164;
+// lista: "Proyectos  Todo" en y = 540; las sesiones desde y = 595, una cada 54
+const FILTER_TOP = 540;
 const FILTER_STEP = 44;
-const FOOT_NAV_TOP = [41, 88.2, 135.5, 185]; // Foto, Video, Registro, Acerca
-
-// ---------- idiomas ----------
+const LIST_TOP = 595;
+const LIST_STEP = 54;
+const LIST_BOTTOM = 1027; // la última sesión se detiene aquí (36 de margen abajo)
+const yDe = (i: number) => LIST_TOP + i * LIST_STEP;
+const scrollEndFor = (n: number, alto = H) =>
+  Math.max(0, yDe(Math.max(0, n - 1)) - (LIST_BOTTOM + alto - H)) + FOOT_H;
+// foto al centro: 601.9 -> 1318.1, de y = 113.5 a 1044 (misma proporción que las portadas)
+const FOTO = { left: 601.9, top: 113.5, width: 716.2, height: 930.5 };
+const FOOT_NAV_TOP = [42, 89.2, 137.6, 186]; // Foto, Video, Registro, Acerca
+// lo del centro y lo de la derecha se recorren con estas variables (las pone fit)
+const centro = (x: number) => `calc(${x}px + var(--dxc, 0px))`;
+const derecha = (x: number) => `calc(${x}px + var(--dxr, 0px))`;
 
 /*
   Script que corre ANTES de React: así los cuadros ya reflejan la descarga del JavaScript
@@ -109,9 +102,15 @@ const BOOT = `(function(){
   var canvas = document.querySelector('[data-ld-canvas]');
   var stage = document.querySelector('[data-ld-stage]');
   var sq = document.querySelectorAll('[data-ld-sq]');
-  var bar = document.querySelector('.bar-el');
   function fit(){
-    var k = canvas.clientWidth / ${W};
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (!cw) return;
+    var k = Math.min(ch / ${H}, cw / ${W_MIN}), sw = cw / k, alto = ch / k;
+    stage.style.width = sw + 'px'; stage.style.height = alto + 'px';
+    stage.style.setProperty('--sw', sw + 'px');
+    stage.style.setProperty('--dxc', (sw - ${W}) / 2 + 'px');
+    stage.style.setProperty('--dxr', (sw - ${W}) + 'px');
+    stage.style.setProperty('--dy', (alto - ${H}) / 2 + 'px');
     stage.style.transform = 'scale(' + k + ')'; stage.style.visibility = 'visible';
   }
   fit(); window.addEventListener('resize', fit);
@@ -138,8 +137,6 @@ const BOOT = `(function(){
   })();
 })();`;
 
-// Descarga un archivo e informa el avance en bytes (0..1)
-
 export default function Landing() {
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -148,15 +145,11 @@ export default function Landing() {
   const listRef = useRef<HTMLDivElement>(null);
   const fixedRef = useRef<HTMLDivElement>(null);
   const footRef = useRef<HTMLDivElement>(null);
-  // dos fotos lado a lado, cada una con dos capas para el cross fade: [izq0, izq1, der0, der1]
-  const photoRefs = useRef<(HTMLImageElement | null)[]>([
-    null,
-    null,
-    null,
-    null,
-  ]);
+  // la foto tiene dos capas para el cross fade
+  const photoRefs = useRef<(HTMLImageElement | null)[]>([null, null]);
   const scaleRef = useRef(1);
-  const scrollRef = useRef(0); // scroll actual en px del lienzo
+  const altoRef = useRef(H);
+  const scrollRef = useRef(0); // scroll actual en unidades del diseño
   const fitRef = useRef<() => void>(() => {});
   const [filtro, setFiltro] = useState<Categoria | "todo">("todo");
   const [settled, setSettled] = useState(false);
@@ -165,6 +158,7 @@ export default function Landing() {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [idioma, setIdioma] = useState<Idioma>("es");
   const [invertido, setInvertido] = useState(false);
+  const [actual, setActual] = useState<Sesion>(SESIONES[0]); // la sesión de la foto
   const tx = TEXTOS[idioma];
 
   // Lo que el visitante eligió la vez pasada (si nunca eligió idioma, se usa el de su navegador)
@@ -211,13 +205,8 @@ export default function Landing() {
     [filtro],
   );
   const visiblesRef = useRef(visibles);
-  // renglones de más (títulos largos en dos renglones): cuánto se recorre cada sesión hacia abajo
-  const [extra, setExtra] = useState<number[]>([]);
-  const extraTotalRef = useRef(0);
-  const endNow = () => {
-    const n = visiblesRef.current.length;
-    return scrollEndFor(n, ALTO) + extraTotalRef.current;
-  };
+  const endNow = () =>
+    scrollEndFor(visiblesRef.current.length, altoRef.current);
   useEffect(() => {
     visiblesRef.current = visibles;
   });
@@ -225,6 +214,10 @@ export default function Landing() {
   const filtrosUsables = FILTROS.filter(
     (f) => f.id === "todo" || SESIONES.some((x) => x.categoria === f.id),
   );
+  const nombreCategoria = (c?: Categoria) => {
+    const f = FILTROS.find((x) => x.id === c);
+    return f ? (idioma === "en" ? f.en : f.label) : "";
+  };
 
   // ---------- escala + scroll ----------
   useEffect(() => {
@@ -245,11 +238,24 @@ export default function Landing() {
       footRef.current!.style.transform = `translateY(${page}px)`;
     };
     const fit = () => {
-      if (!canvas.clientWidth) return; // escondida (ventana vertical)
-      const k = canvas.clientWidth / W; // el lienzo siempre es 16:9; lo que sobra son barras negras
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      if (!cw) return; // escondida (ventana vertical)
+      // se escala por el alto; lo que sobra a los lados lo absorben las orillas
+      const k = Math.min(ch / H, cw / W_MIN);
+      const sw = cw / k;
+      const alto = ch / k;
       scaleRef.current = k;
+      altoRef.current = alto;
+      stage.style.width = `${sw}px`;
+      stage.style.height = `${alto}px`;
+      stage.style.setProperty("--sw", `${sw}px`);
+      stage.style.setProperty("--dxc", `${(sw - W) / 2}px`);
+      stage.style.setProperty("--dxr", `${sw - W}px`);
+      stage.style.setProperty("--dy", `${(alto - H) / 2}px`);
       stage.style.transform = `scale(${k})`;
       stage.style.visibility = "visible";
+      footRef.current!.style.top = `${alto}px`;
       spacer.style.height = `${endNow() * k}px`;
       frame.scrollTop = scrollRef.current * k; // al cambiar el tamaño, se queda en el mismo punto
       apply();
@@ -268,41 +274,6 @@ export default function Landing() {
       cancelAnimationFrame(raf);
     };
   }, []);
-
-  // Títulos de dos renglones: las sesiones de abajo se recorren ese renglón,
-  // así todas quedan con el mismo espacio entre una y otra
-  useEffect(() => {
-    let vivo = true;
-    const medir = () => {
-      if (!vivo || !listRef.current) return;
-      const titulos = [
-        ...listRef.current.querySelectorAll<HTMLElement>("[data-ld-titulo]"),
-      ];
-      // un renglón = el título más bajito; lo que mida de más un título largo es lo que se recorre lo de abajo
-      const alturas = titulos.map((el) => el.offsetHeight);
-      const renglon = Math.min(...alturas, LINEA * 2);
-      let acum = 0;
-      // arr[i] = alto de más que hay ANTES de la sesión i
-      const arr = alturas.map((h) => {
-        const antes = acum;
-        acum += Math.max(0, h - renglon);
-        return antes;
-      });
-      extraTotalRef.current = acum;
-      setExtra((prev) =>
-        prev.length === arr.length && prev.every((v, i) => v === arr[i])
-          ? prev
-          : arr,
-      );
-      fitRef.current();
-    };
-    const id = requestAnimationFrame(medir);
-    document.fonts?.ready.then(medir);
-    return () => {
-      vivo = false;
-      cancelAnimationFrame(id);
-    };
-  }, [visibles]);
 
   // Al cambiar de filtro cambia el largo de la lista: regresa arriba
   useEffect(() => {
@@ -335,37 +306,29 @@ export default function Landing() {
     index: 0,
     hover: false,
   });
-  // muestra las dos fotos de una sesión (cross fade); mientras no haya portada2 se repite la portada
+  // cross fade a la portada de una sesión; los datos de al lado cambian con ella
   const showPhoto = useCallback((ses: Sesion) => {
     const st = slide.current;
     const src = ses.portada;
     if (src === st.current) return;
     st.current = src;
-    const b = 1 - st.front;
-    const backs = [photoRefs.current[b]!, photoRefs.current[2 + b]!];
-    const fronts = [
-      photoRefs.current[st.front]!,
-      photoRefs.current[2 + st.front]!,
-    ];
-    const srcs = [src, ses.portada2 ?? src];
-    backs.forEach((back, i) => {
-      // la capa de atrás se esconde al instante (sin transición) antes de cambiarle la foto
-      back.style.transition = "none";
-      back.style.opacity = "0";
-      void back.offsetWidth;
-      back.style.transition = "";
-      back.src = srcs[i];
-    });
+    const back = photoRefs.current[1 - st.front]!;
+    const front = photoRefs.current[st.front]!;
+    // la capa de atrás se esconde al instante (sin transición) antes de cambiarle la foto
+    back.style.transition = "none";
+    back.style.opacity = "0";
+    void back.offsetWidth;
+    back.style.transition = "";
+    back.src = src;
     const reveal = () => {
       if (st.current !== src) return; // ya se pidió otra
-      backs.forEach((back, i) => {
-        back.style.zIndex = "2";
-        fronts[i].style.zIndex = "1";
-        back.style.opacity = "1";
-      });
-      st.front = b;
+      back.style.zIndex = "2";
+      front.style.zIndex = "1";
+      back.style.opacity = "1";
+      st.front = 1 - st.front;
+      setActual(ses);
     };
-    Promise.all(backs.map((x) => x.decode().catch(() => {}))).then(reveal);
+    back.decode().then(reveal, reveal);
   }, []);
   const scheduleNext = useCallback(() => {
     const st = slide.current;
@@ -389,13 +352,10 @@ export default function Landing() {
     let cancelled = false;
     (async () => {
       for (const x of SESIONES) {
-        for (const src of [x.portada, x.portada2]) {
-          if (cancelled) return;
-          if (!src) continue;
-          const img = new Image();
-          img.src = src;
-          await img.decode().catch(() => {});
-        }
+        if (cancelled) return;
+        const img = new Image();
+        img.src = x.portada;
+        await img.decode().catch(() => {});
       }
     })();
     scheduleNext();
@@ -446,18 +406,17 @@ export default function Landing() {
     const [logo] = q(".logo-el");
     const [lang] = q(".lang-el");
     const [photo] = q(".photo-el");
+    const [info] = q(".info-el");
     let raf = 0;
     let cancelled = false;
 
     // primera portada
     const first = SESIONES[0].portada;
     slide.current.current = first;
-    [0, 2].forEach((i) => {
-      const img = photoRefs.current[i]!;
-      img.src = i === 0 ? first : (SESIONES[0].portada2 ?? first);
-      img.style.opacity = "1";
-      img.style.zIndex = "2";
-    });
+    const img0 = photoRefs.current[0]!;
+    img0.src = first;
+    img0.style.opacity = "1";
+    img0.style.zIndex = "2";
 
     // Progreso real: el JS lo midió el script de arranque (3/4 de la barra);
     // la primera foto, las fuentes y la página completa son el último cuarto.
@@ -501,9 +460,9 @@ export default function Landing() {
         el.style.transform = `translateX(${(1 - k) * -14}px)`;
       });
       lang.style.opacity = String(
-        easeOut(seg(u, NAV0 + 5 * T.navStep, T.navDur)),
+        easeOut(seg(u, NAV0 + 6 * T.navStep, T.navDur)),
       );
-      // el menú ("Todo") aparece: fade in + drop down
+      // "Proyectos  Todo": fade in + drop down
       filters.forEach((el) => {
         const k = easeOut(seg(u, TODO0, T.sideDur));
         el.style.opacity = String(k);
@@ -511,20 +470,15 @@ export default function Landing() {
       });
       // lista: arriba -> abajo (fade in + drop down); las que no se ven entran con la última visible
       side.forEach((el, i) => {
-        const j = Math.min(i, 13);
-        const k = easeOut(
-          seg(
-            u,
-            SIDE0 + Math.floor(j / 2) * T.sideStep + (j % 2) * 0.06,
-            T.sideDur,
-          ),
-        );
+        const j = Math.min(i, 9);
+        const k = easeOut(seg(u, SIDE0 + j * 0.08, T.sideDur));
         el.style.opacity = String(k);
         el.style.transform = `translateY(${(1 - k) * -16}px)`;
       });
       const f = easeOut(seg(u, PHOTO0, 1.4));
       photo.style.opacity = String(f);
       photo.style.transform = `translateY(${(1 - f) * -10}px)`;
+      info.style.opacity = String(easeOut(seg(u, PHOTO0 + 0.4, 1.2)));
       if (u >= UNLOCK) frame.style.overflowY = "auto";
     };
 
@@ -586,7 +540,7 @@ export default function Landing() {
   return (
     <div
       ref={frameRef}
-      className={`${s.frame} ${s.barras} ${invertido ? s.invertido : ""}`}
+      className={`${s.frame} ${invertido ? s.invertido : ""}`}
       data-ld-frame
       suppressHydrationWarning
     >
@@ -599,20 +553,15 @@ export default function Landing() {
             suppressHydrationWarning
           >
             {/* filtros + lista de sesiones (scrollea) */}
-            <div
-              ref={listRef}
-              className={s.list}
-              style={{ ["--titulo-max" as string]: `${TITULO_MAX}px` }}
-              onMouseLeave={onLeaveLista}
-            >
-              {/* menú de filtros: muestra el que está elegido; al darle clic se despliegan los demás */}
+            <div ref={listRef} className={s.list} onMouseLeave={onLeaveLista}>
+              {/* "Proyectos  Todo": "Todo" es el menú de filtros; al darle clic se despliegan los demás */}
               <div ref={menuRef}>
                 <p
-                  className={txt(s.s28, s.bold)}
+                  className={txt(s.s28)}
                   style={{ left: 36, top: FILTER_TOP }}
                   data-ld-filter
                 >
-                  {T_(tx.proyectos)}
+                  <b>{T_(tx.proyectos)}</b>
                   <span className={s.menuAncla}>
                     <button
                       type="button"
@@ -663,56 +612,62 @@ export default function Landing() {
                   </span>
                 </p>
               </div>
-              {visibles.map((ses, i) => {
-                const y = yDe(i) + (extra[i] ?? 0);
-                return (
-                  <a
-                    key={ses.titulo}
-                    href="#"
-                    className={`${s.session} ${s.hover} ${menuAbierto ? s.sessionAtenuada : ""}`}
-                    onClick={noLink}
-                    onMouseEnter={() => onHoverSesion(i)}
+              {visibles.map((ses, i) => (
+                <a
+                  key={ses.titulo}
+                  href="#"
+                  className={`${s.session} ${s.hover} ${menuAbierto ? s.sessionAtenuada : ""}`}
+                  onClick={noLink}
+                  onMouseEnter={() => onHoverSesion(i)}
+                >
+                  <span
+                    className={txt(s.s28)}
+                    style={{ left: 36, top: yDe(i) }}
+                    data-ld-side
                   >
-                    <span className={s.bloque} style={{ top: y - 1 }}>
-                      <span className={txt(s.s45)} data-ld-side data-ld-titulo>
-                        {ses.titulo}
-                      </span>
-                      <span className={txt(s.s28, s.sub)} data-ld-side>
-                        {ses.por && (
-                          <>
-                            {T_(tx.por)} <b>{ses.por}</b>
-                          </>
-                        )}
-                        <span className={s.year}>{ses.year}</span>
-                      </span>
-                    </span>
-                  </a>
-                );
-              })}
+                    {ses.titulo}
+                  </span>
+                </a>
+              ))}
             </div>
 
-            {/* página fija: header + foto */}
+            {/* página fija: header + foto + datos */}
             <div ref={fixedRef} className={s.fixed}>
               <div className={s.band} />
               <div className={`${s.photo} photo-el`}>
-                {[0, 1].map((p) => (
-                  <div key={p} className={s.photoPanel}>
-                    {[0, 1].map((i) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={i}
-                        ref={(el) => {
-                          photoRefs.current[p * 2 + i] = el;
-                        }}
-                        className={s.photoLayer}
-                        alt=""
-                        width={1354}
-                        height={1742}
-                      />
-                    ))}
-                  </div>
+                {[0, 1].map((i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={i}
+                    ref={(el) => {
+                      photoRefs.current[i] = el;
+                    }}
+                    className={s.photoLayer}
+                    alt=""
+                    width={1354}
+                    height={1742}
+                  />
                 ))}
               </div>
+              {/* datos de la sesión que está en la foto */}
+              <div className={`${s.info} info-el`}>
+                <div key={actual.titulo} className={s.infoCambio}>
+                  <p className={s.infoTitulo}>{actual.titulo}</p>
+                  {actual.por && (
+                    <p className={s.infoPor}>
+                      {T_(tx.por)} {actual.por}
+                    </p>
+                  )}
+                  <p className={s.infoDato}>
+                    {nombreCategoria(actual.categoria)}
+                  </p>
+                  <p className={s.infoDato}>
+                    {actual.ciudad ?? CIUDAD_DEFAULT}
+                  </p>
+                  <p className={s.infoDato}>{actual.year}</p>
+                </div>
+              </div>
+
               {/* el área del logo: con el cursor encima pasa a "cuatrodos" (ver CSS) */}
               <a
                 href="#inicio"
@@ -731,37 +686,29 @@ export default function Landing() {
               <p className={txt(s.s45, s.bold, s.logoText, "logotext-el")}>
                 cuatrodos
               </p>
-              {NAV_X.map((x, i) => {
-                const contacto = i === NAV_X.length - 1;
-                return (
-                  <p
-                    key={x}
-                    className={txt(s.s28, s.bold, "navitem-el")}
-                    style={{ left: x + NAV_DX, top: 45 }}
-                    data-ld-nav
-                  >
-                    <a
-                      href={contacto ? "#contacto" : "#"}
-                      className={s.hover}
-                      onClick={contacto ? irAContacto : noLink}
-                    >
-                      {T_(tx.navHeader[i])}
-                    </a>
-                  </p>
-                );
-              })}
-              {/* invierte los colores: fondo azul y texto crema */}
-              <button
-                type="button"
-                className={`${s.lang} lang-el`}
-                aria-label={tx.invertir}
-                aria-pressed={invertido}
-                title={tx.invertir}
-                onClick={invertir}
-              />
+
+              {/* menú de arriba: al centro, del ancho de la foto */}
+              <nav className={s.nav} style={{ left: centro(FOTO.left) }}>
+                {tx.navHeader.map((label, i) => {
+                  const contacto = i === tx.navHeader.length - 1;
+                  return (
+                    <span key={i} className={s.navItem} data-ld-nav>
+                      <a
+                        href={contacto ? "#contacto" : "#"}
+                        className={s.hover}
+                        onClick={contacto ? irAContacto : noLink}
+                      >
+                        {T_(label)}
+                      </a>
+                    </span>
+                  );
+                })}
+              </nav>
+
+              {/* a la derecha: Esp/Eng y el recuadro que invierte los colores */}
               <p
-                className={txt(s.s17)}
-                style={{ left: 1813.3, top: 67 }}
+                className={txt(s.s28)}
+                style={{ left: derecha(1742.6), top: 45.5 }}
                 data-ld-nav
               >
                 <button
@@ -771,7 +718,7 @@ export default function Landing() {
                   lang="es"
                   onClick={() => cambiarIdioma("es")}
                 >
-                  esp
+                  Esp
                 </button>
                 /
                 <button
@@ -781,9 +728,18 @@ export default function Landing() {
                   lang="en"
                   onClick={() => cambiarIdioma("en")}
                 >
-                  eng
+                  Eng
                 </button>
               </p>
+              <button
+                type="button"
+                className={`${s.lang} lang-el`}
+                style={{ left: derecha(1852) }}
+                aria-label={tx.invertir}
+                aria-pressed={invertido}
+                title={tx.invertir}
+                onClick={invertir}
+              />
             </div>
 
             {/* talón */}
@@ -799,12 +755,12 @@ export default function Landing() {
                   {T_(tx.nav[i])}
                 </a>
               ))}
-              <p className={s.footTitle} style={{ top: 41 }}>
+              <p className={s.footTitle} style={{ top: 42 }}>
                 {T_(tx.contacto)}
               </p>
               <a
                 className={`${s.footInfo} ${s.hover}`}
-                style={{ top: 86 }}
+                style={{ top: 87 }}
                 href={CONTACTO.instagram.href}
                 target="_blank"
                 rel="noreferrer"
@@ -813,7 +769,7 @@ export default function Landing() {
               </a>
               <a
                 className={`${s.footInfo} ${s.hover}`}
-                style={{ top: 117 }}
+                style={{ top: 118 }}
                 href={CONTACTO.vimeo.href}
                 target="_blank"
                 rel="noreferrer"
@@ -822,7 +778,7 @@ export default function Landing() {
               </a>
               <a
                 className={`${s.footInfo} ${s.hover}`}
-                style={{ top: 174 }}
+                style={{ top: 175 }}
                 href={CONTACTO.telefono.href}
                 target="_blank"
                 rel="noreferrer"
@@ -831,17 +787,14 @@ export default function Landing() {
               </a>
               <a
                 className={`${s.footInfo} ${s.hover}`}
-                style={{ top: 205 }}
+                style={{ top: 206 }}
                 href={CONTACTO.correo.href}
               >
                 {CONTACTO.correo.label}
               </a>
-              <p className={s.footCredit} style={{ top: 217 }}>
-                {T_(tx.credito)}
-              </p>
             </div>
 
-            {/* carga: barra -> "cuatrodos" */}
+            {/* carga: barra -> "cuatrodos", siempre al centro */}
             <p className={txt(s.s45, s.bold, s.word, "word-el")}>cuatrodos</p>
             <div
               className={`${s.bar} bar-el`}
