@@ -1,4 +1,4 @@
-/* Portada pública "en proceso": la página viva detrás, borrosa, menos un recuadro */
+/* Portada pública "en proceso": la página viva detrás, borrosa, con el mensaje al centro */
 
 /* encima de todo y atrapa los clics/scroll: la página de atrás solo se ve, no se usa */
 .capa {
@@ -19,15 +19,10 @@
   ); /* velo crema ligero para que el texto se lea */
 }
 
-.ventana {
-  position: absolute;
-  box-shadow: inset 0 0 0 2px var(--cd-marino);
-}
-
 .texto {
   position: absolute;
   margin: 0;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   text-align: center;
   white-space: nowrap;
   font-family: "Alte Haas Grotesk", sans-serif;
@@ -43,7 +38,6 @@
 }
 
 /* el recuadro, el texto y el logo entran con un fade */
-.ventana,
 .texto,
 .logo {
   animation: entra 1.2s ease both;
