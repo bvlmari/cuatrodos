@@ -42,7 +42,8 @@ export default function RegistroPagina() {
                 fontSize: pos.texto.size,
               }}
             >
-              <p>Registro {TEXTO[idioma]}</p>
+              {/* el texto sigue al título grande: arranca con "es…" */}
+              <p>{TEXTO[idioma]}</p>
             </div>
           </>
         );

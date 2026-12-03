@@ -74,9 +74,8 @@ export default function AcercaPagina() {
                 fontSize: pos.texto.size,
               }}
             >
-              <p>
-                <b>cuatrodos</b> {TEXTO[idioma].p1}
-              </p>
+              {/* el texto sigue al título grande: arranca con "es…" */}
+              <p>{TEXTO[idioma].p1}</p>
               <p>{TEXTO[idioma].p2}</p>
             </div>
 
