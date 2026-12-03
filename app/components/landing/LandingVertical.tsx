@@ -455,6 +455,12 @@ export default function LandingVertical() {
       behavior: "smooth",
     });
   };
+  // si se llega con /#contacto (p. ej. desde Acerca), al terminar la entrada baja al talón
+  useEffect(() => {
+    if (!settled || window.location.hash !== "#contacto") return;
+    const frame = frameRef.current!;
+    frame.scrollTo({ top: frame.scrollHeight, behavior: "smooth" });
+  }, [settled]);
   const noLink = (e: React.MouseEvent) => e.preventDefault();
   const txt = (...c: string[]) => [s.text, ...c].join(" ");
 
@@ -510,7 +516,11 @@ export default function LandingVertical() {
                         }
                         className={s.hover}
                         onClick={
-                          contacto ? irAContacto : i === 1 ? undefined : noLink
+                          contacto
+                            ? irAContacto
+                            : i === 1 || i === 3
+                              ? undefined
+                              : noLink
                         }
                       >
                         {T_(label)}

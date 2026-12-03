@@ -109,7 +109,7 @@ export default function AcercaPagina() {
   const W = lienzo?.w ?? 1920;
   const dxc = (W - 1920) / 2; // corrimiento de lo del centro (compu)
   const dxr = W - 1920; // corrimiento de lo de la derecha (compu)
-  const hrefs = ["/", "/video", "#", "/acerca", "/"];
+  const hrefs = ["/", "/video", "#", "/acerca", "/#contacto"];
 
   // posiciones de cada cosa según el formato
   const pos = v
