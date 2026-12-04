@@ -20,8 +20,9 @@ export default function RegistroPagina() {
         // compu: bloque de 604 de ancho centrado en la pantalla (como la foto y el menú)
         const pos = vertical
           ? {
-              titulo: { left: 36, top: 760 },
-              texto: { left: 36, top: 830, width: 1008, size: 40 },
+              // celular (vertical_acerca_registro.pdf): bloque de 604 centrado
+              titulo: { left: 238 + dxc, top: 593 },
+              texto: { left: 238 + dxc, top: 644, width: 604, size: 28 },
             }
           : {
               titulo: { left: 656 + dxc, top: 483 },

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import s from "./landing/Landing.module.css";
 import a from "./PaginaMarco.module.css";
+import Talon, { TALON_H } from "./Talon";
 import {
   LS_IDIOMA,
   LS_INVERTIDO,
@@ -19,7 +20,8 @@ import {
   (logo, menú, Esp/Eng y recuadro de colores) y el mismo sistema de medidas.
   - Compu: diseño de 1920 x 1080 escalado por el alto; lo del centro se queda al centro
     (dxc) y lo de la derecha se va a la orilla (dxr).
-  - Celular: 1080 de ancho, header como el de la vertical.
+  - Celular: 1080 de ancho, llena toda la pantalla (sin barras); header como el de la vertical.
+  Todas llevan el talón: con scroll hacia abajo aparece.
   El contenido de cada página lo pinta `children` con esas medidas.
 */
 
@@ -27,6 +29,7 @@ export type Marco = {
   vertical: boolean;
   dxc: number; // corrimiento de lo del centro (compu)
   dxr: number; // corrimiento de lo de la derecha (compu)
+  alto: number; // alto visible del lienzo (1080 en compu 16:9, 1920 o más en celular)
   idioma: Idioma;
 };
 
@@ -52,8 +55,9 @@ export default function PaginaMarco({
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       if (window.matchMedia(VERTICAL).matches) {
-        const k = vw / 1080;
-        setLienzo({ k, w: 1080, h: Math.max(1920, vh / k), vertical: true });
+        // a lo ancho de la pantalla; si sobra alto, la página se alarga (sin barras)
+        const k = Math.min(vw / 1080, vh / 1920);
+        setLienzo({ k, w: vw / k, h: vh / k, vertical: true });
       } else {
         const k = Math.min(vh / 1080, vw / 1440);
         setLienzo({ k, w: vw / k, h: vh / k, vertical: false });
@@ -93,15 +97,18 @@ export default function PaginaMarco({
   };
 
   const v = lienzo?.vertical ?? false;
-  const W = lienzo?.w ?? 1920;
-  const dxc = (W - 1920) / 2;
-  const dxr = W - 1920;
+  const base = v ? 1080 : 1920;
+  const W = lienzo?.w ?? base;
+  const H = lienzo?.h ?? (v ? 1920 : 1080);
+  const dxc = (W - base) / 2;
+  const dxr = W - base;
+  const talonH = v ? TALON_H.celular : TALON_H.compu;
 
   const pos = v
     ? {
-        nav: { left: 36, top: 138.7, width: 1008 },
-        esp: { left: 832, top: 41, fontSize: 40 },
-        cuadro: { left: 1000, top: 42, width: 44, height: 44 },
+        nav: { left: 36 + dxc, top: 138.7, width: 1008 },
+        esp: { left: 901.2 + dxc, top: 46 },
+        cuadro: { left: 1013 + dxc, top: 46, width: 31, height: 31 },
       }
     : {
         nav: { left: 601.9 + dxc, top: 45.5, width: 716.2 },
@@ -110,13 +117,21 @@ export default function PaginaMarco({
       };
 
   return (
-    <div className={`${s.frame} ${a.frame} ${invertido ? s.invertido : ""}`}>
+    <div
+      className={`${s.frame} ${a.frame} ${invertido ? s.invertido : ""}`}
+      // en línea: el .frame de la landing (overflow hidden) le ganaba al de aquí
+      style={{ overflowY: "auto" }}
+    >
+      {lienzo && (
+        // el scroll lo da este alto; el lienzo de adentro va escalado
+        <div style={{ height: (H + talonH) * lienzo.k }} />
+      )}
       {lienzo && (
         <div
           className={`${a.stage} ${s.settled}`}
           style={{
             width: lienzo.w,
-            height: lienzo.h,
+            height: H + talonH,
             transform: `scale(${lienzo.k})`,
           }}
         >
@@ -142,7 +157,7 @@ export default function PaginaMarco({
               left: pos.nav.left,
               top: pos.nav.top,
               width: pos.nav.width,
-              ...(v ? { fontSize: 45, fontWeight: 700 } : {}),
+              ...(v ? { fontSize: 45 } : {}),
             }}
           >
             {tx.navHeader.map((label, i) => (
@@ -180,7 +195,7 @@ export default function PaginaMarco({
               lang="es"
               onClick={() => cambiarIdioma("es")}
             >
-              Esp
+              {v ? "esp" : "Esp"}
             </button>
             /
             <button
@@ -190,7 +205,7 @@ export default function PaginaMarco({
               lang="en"
               onClick={() => cambiarIdioma("en")}
             >
-              Eng
+              {v ? "eng" : "Eng"}
             </button>
           </p>
           <button
@@ -203,7 +218,9 @@ export default function PaginaMarco({
             onClick={invertir}
           />
 
-          {children({ vertical: v, dxc, dxr, idioma })}
+          {children({ vertical: v, dxc, dxr, alto: H, idioma })}
+
+          <Talon vertical={v} ancho={W} top={H} idioma={idioma} />
         </div>
       )}
     </div>

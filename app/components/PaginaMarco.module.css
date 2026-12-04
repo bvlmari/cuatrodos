@@ -1,7 +1,8 @@
 /* Página Acerca. Lo compartido (colores, logo, menú, Esp/Eng) viene de landing/Landing.module.css */
 
 .frame {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto; /* para bajar al talón */
 }
 
 .stage {

@@ -6,9 +6,9 @@
 
 .canvas {
   position: relative;
-  width: min(100vw, 56.25vh);
-  width: min(100vw, 56.25dvh);
-  aspect-ratio: 9 / 16;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh; /* toda la pantalla del celular, sin barras */
   background: var(--ld-fondo);
   overflow: hidden;
 }
@@ -45,7 +45,7 @@
   justify-content: space-between;
   font-family: "Alte Haas Grotesk", sans-serif;
   font-size: 45px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: normal;
   letter-spacing: -0.04em;
   white-space: nowrap;
@@ -87,7 +87,7 @@
   top: 289px;
   width: 1080px;
   display: flex;
-  gap: 40px;
+  gap: 36px;
   padding: 0 36px 12px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -134,9 +134,9 @@
 .photo {
   position: absolute;
   left: 36px; /* de margen a margen */
-  top: 428px;
+  top: 355.5px;
   width: 1008px;
-  height: 1296.9px; /* misma proporción que las portadas */
+  height: 1300.3px; /* en pantallas más alargadas crece (ver fit) */
   overflow: hidden;
   opacity: 0;
 }
@@ -215,4 +215,44 @@
 .atenuada {
   opacity: 0;
   pointer-events: none;
+}
+
+/* Datos de la sesión que está en la foto (debajo de la foto) */
+.info {
+  position: absolute;
+  left: 36px;
+  top: 1677.2px;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  font-size: 45px;
+  line-height: normal;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  opacity: 0;
+}
+.info p {
+  margin: 0;
+}
+.infoCambio {
+  animation: aparecerV 1.2s ease both;
+}
+@keyframes aparecerV {
+  from {
+    opacity: 0;
+  }
+}
+.infoTitulo {
+  color: var(--ld-tinta);
+  height: 51px;
+}
+.infoPor {
+  color: var(--ld-sub);
+  height: 51px;
+}
+.infoDato {
+  color: var(--ld-anio);
+  height: 45.8px;
+}
+.infoPor + .infoDato,
+.infoTitulo + .infoDato {
+  margin-top: 15px;
 }
