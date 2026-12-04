@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
 import v from "./LandingVertical.module.css";
-import { FILTROS, SESIONES, type Categoria } from "./sesiones";
+import {
+  CIUDAD_DEFAULT,
+  FILTROS,
+  SESIONES,
+  type Categoria,
+  type Sesion,
+} from "./sesiones";
 import {
   CONTACTO,
   FONTS,
@@ -38,8 +44,11 @@ import {
 */
 
 const W = 1080;
-const H = 1920; // el lienzo vertical siempre es 9:16 (1080 x 1920); si la pantalla no es 9:16, barras negras
+const H = 1920; // diseño de 1080 x 1920; en pantallas más alargadas (iPhone) la página se alarga, sin barras
 const FOOT_H = 345; // talón vertical (más alto que en horizontal)
+// foto de margen a margen, debajo de la fila de sesiones; abajo los datos de la sesión
+const FOTO_H = 1300.3;
+const INFO_TOP = 1677.2;
 
 // tiempos de la entrada (los mismos de la horizontal)
 const C_OUT = T.hold + T.fade + T.word;
@@ -79,10 +88,13 @@ const BOOT = `(function(){
   var canvas = document.querySelector('[data-lv-canvas]');
   var stage = document.querySelector('[data-lv-stage]');
   var sq = document.querySelectorAll('[data-lv-sq]');
+  var bar = document.querySelector('[data-lv-stage] .bar-el');
   function fit(){
-    var k = canvas.clientWidth / ${W};
-    if (!k) return;
-    stage.style.transform = 'scale(' + k + ')'; stage.style.visibility = 'visible';
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (!cw) return;
+    var k = Math.min(cw / ${W}, ch / ${H}), alto = ch / k;
+    stage.style.transform = 'translateX(' + (cw - ${W} * k) / 2 + 'px) scale(' + k + ')'; stage.style.visibility = 'visible';
+    if (bar) bar.style.top = (alto - 51) / 2 + 'px';
   }
   fit(); window.addEventListener('resize', fit);
   var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
@@ -122,6 +134,7 @@ export default function LandingVertical() {
   const [idioma, setIdioma] = useState<Idioma>("es");
   const [invertido, setInvertido] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [actual, setActual] = useState<Sesion>(SESIONES[0]); // la sesión de la foto
   const menuRef = useRef<HTMLDivElement>(null);
   // el menú se cierra al tocar afuera o con Esc
   useEffect(() => {
@@ -141,6 +154,10 @@ export default function LandingVertical() {
   }, [menuAbierto]);
   const activo = useMedia(VERTICAL) === true;
   const tx = TEXTOS[idioma];
+  const nombreCategoria = (c?: Categoria) => {
+    const f = FILTROS.find((x) => x.id === c);
+    return f ? (idioma === "en" ? f.en : f.label) : "";
+  };
 
   const visibles = useMemo(
     () =>
@@ -205,13 +222,26 @@ export default function LandingVertical() {
       );
       pageRef.current!.style.transform = `translateY(${-S}px)`;
     };
+    const q = (sel: string) => stage.querySelector<HTMLElement>(sel)!;
     const fit = () => {
-      if (!canvas.clientWidth) return; // escondida (ventana horizontal)
-      const k = canvas.clientWidth / W; // siempre 9:16; lo que sobra son barras negras
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      if (!cw) return; // escondida (ventana horizontal)
+      // llena toda la pantalla (sin barras): a lo ancho; el alto que sobra lo absorbe la foto
+      const k = Math.min(cw / W, ch / H);
+      const alto = ch / k;
+      const extra = alto - H;
       const S = frame.scrollTop / scaleRef.current;
       scaleRef.current = k;
-      stage.style.transform = `scale(${k})`;
+      stage.style.transform = `translateX(${(cw - W * k) / 2}px) scale(${k})`;
       stage.style.visibility = "visible";
+      stage.style.height = `${alto}px`;
+      pageRef.current!.style.height = `${alto}px`;
+      q("#contacto-vertical").style.top = `${alto}px`;
+      q(".photo-el").style.height = `${FOTO_H + extra}px`;
+      q(".info-v").style.top = `${INFO_TOP + extra}px`;
+      q(".bar-el").style.top = `${(alto - 51) / 2}px`;
+      q(".word-el").style.top = `${(alto - 51) / 2 - 1.5}px`;
       spacer.style.height = `${FOOT_H * k}px`;
       frame.scrollTop = S * k;
       apply();
@@ -236,7 +266,8 @@ export default function LandingVertical() {
     index: 0,
     hover: false,
   });
-  const showPhoto = useCallback((src: string) => {
+  const showPhoto = useCallback((ses: Sesion) => {
+    const src = ses.portada;
     const st = slide.current;
     if (src === st.current) return;
     st.current = src;
@@ -253,6 +284,7 @@ export default function LandingVertical() {
       front.style.zIndex = "1";
       back.style.opacity = "1";
       st.front = 1 - st.front;
+      setActual(ses);
     };
     back.decode().then(reveal, reveal);
   }, []);
@@ -265,7 +297,7 @@ export default function LandingVertical() {
           const list = visiblesRef.current;
           if (!list.length) return;
           st.index = (st.index + 1) % list.length;
-          showPhoto(list[st.index].portada);
+          showPhoto(list[st.index]);
           loop(SLIDE_EVERY);
         }, espera * 1000);
       };
@@ -296,7 +328,7 @@ export default function LandingVertical() {
   const elegirSesion = (i: number) => {
     const st = slide.current;
     st.index = i;
-    showPhoto(visibles[i].portada);
+    showPhoto(visibles[i]);
     if (settled) scheduleNext(RESUME_AFTER);
   };
   const elegirFiltro = (id: Categoria | "todo") => {
@@ -307,7 +339,7 @@ export default function LandingVertical() {
     const lista =
       id === "todo" ? SESIONES : SESIONES.filter((x) => x.categoria === id);
     slide.current.index = 0;
-    if (lista.length) showPhoto(lista[0].portada);
+    if (lista.length) showPhoto(lista[0]);
     if (settled) scheduleNext();
   };
 
@@ -327,6 +359,7 @@ export default function LandingVertical() {
     const [logo] = q(".logo-el");
     const [lang] = q(".lang-el");
     const [photo] = q(".photo-el");
+    const [info] = q(".info-v");
     let raf = 0;
     let cancelled = false;
 
@@ -398,6 +431,7 @@ export default function LandingVertical() {
       const f = easeOut(seg(u, PHOTO0, 1.4));
       photo.style.opacity = String(f);
       photo.style.transform = `translateY(${(1 - f) * -10}px)`;
+      info.style.opacity = String(easeOut(seg(u, PHOTO0 + 0.4, 1.2)));
       if (u >= UNLOCK) frame.style.overflowY = "auto";
     };
 
@@ -467,7 +501,7 @@ export default function LandingVertical() {
   return (
     <div
       ref={frameRef}
-      className={`${s.frame} ${s.barras} ${invertido ? s.invertido : ""}`}
+      className={`${s.frame} ${invertido ? s.invertido : ""}`}
       data-lv-frame
       suppressHydrationWarning
     >
@@ -529,15 +563,15 @@ export default function LandingVertical() {
               <button
                 type="button"
                 className={`${s.lang} lang-el`}
-                style={{ left: 962, top: 36, width: 82, height: 31 }}
+                style={{ left: 1013, top: 46, width: 31, height: 31 }}
                 aria-label={tx.invertir}
                 aria-pressed={invertido}
                 title={tx.invertir}
                 onClick={invertir}
               />
               <p
-                className={txt(s.s17)}
-                style={{ left: 973.3, top: 67 }}
+                className={txt(s.s28)}
+                style={{ left: 901.2, top: 46 }}
                 data-ld-nav
               >
                 <button
@@ -630,14 +664,6 @@ export default function LandingVertical() {
                   >
                     <span className={v.item} data-ld-side>
                       <span className={v.titulo}>{ses.titulo}</span>
-                      <span className={v.subtitulo}>
-                        {ses.por && (
-                          <>
-                            {T_(tx.por)} <b>{ses.por}</b>
-                          </>
-                        )}
-                        <span className={s.year}>{ses.year}</span>
-                      </span>
                     </span>
                   </a>
                 ))}
@@ -660,6 +686,24 @@ export default function LandingVertical() {
                 ))}
               </div>
 
+              {/* datos de la sesión que está en la foto */}
+              <div className={`${v.info} info-v`}>
+                <div key={actual.titulo} className={v.infoCambio}>
+                  <p className={v.infoTitulo}>{actual.titulo}</p>
+                  {actual.por && (
+                    <p className={v.infoPor}>
+                      {T_(tx.por)} {actual.por}
+                    </p>
+                  )}
+                  <p className={v.infoDato}>
+                    {nombreCategoria(actual.categoria)}
+                  </p>
+                  <p className={v.infoDato}>
+                    {actual.ciudad ?? CIUDAD_DEFAULT} {actual.year}
+                  </p>
+                </div>
+              </div>
+
               {/* talón */}
               <div
                 className={s.foot}
@@ -671,7 +715,7 @@ export default function LandingVertical() {
                     key={top}
                     href={["#", "/video", "/registro", "/acerca"][i]}
                     className={`${s.footNav} ${s.hover}`}
-                    style={{ top, fontSize: 45, fontWeight: 700 }}
+                    style={{ top, fontSize: 45 }}
                     onClick={i === 1 || i === 2 || i === 3 ? undefined : noLink}
                   >
                     {T_(tx.nav[i])}
@@ -682,7 +726,6 @@ export default function LandingVertical() {
                   style={{
                     top: FOOT_NAV_TOP[0],
                     fontSize: 45,
-                    fontWeight: 700,
                   }}
                 >
                   {T_(tx.contacto)}
@@ -721,9 +764,6 @@ export default function LandingVertical() {
                 >
                   {CONTACTO.correo.label}
                 </a>
-                <p className={s.footCredit} style={{ top: 288, width: W }}>
-                  {T_(tx.credito)}
-                </p>
               </div>
             </div>
 

@@ -8,7 +8,7 @@ import { LS_IDIOMA, VERTICAL, leer } from "./comun";
   Portada pública mientras terminamos el sitio: la página inicial de verdad (viva, con las fotos
   pasando) se ve borrosa detrás. Al centro: "Seguimos trabajando. ¡Nos vemos pronto!"; abajo el logo 4:1.
   - Compu: mismo sistema de la página (diseño 1920 x 1080 escalado por el alto, centrado).
-  - Celular: mismo sistema de la vertical (lienzo 9:16 de 1080 x 1920 con barras).
+  - Celular: mismo sistema de la vertical (1080 de ancho, toda la pantalla).
 */
 
 type Caja = { x: number; y: number; w: number; h: number };
@@ -26,16 +26,13 @@ function medir(): Medidas {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   if (window.matchMedia(VERTICAL).matches) {
-    // vertical: lienzo 9:16 centrado (con barras), unidades de 1080 x 1920
-    const cw = Math.min(vw, (vh * 9) / 16);
-    const k = cw / 1080;
-    const ox = (vw - cw) / 2;
-    const oy = (vh - cw * (16 / 9)) / 2;
+    // vertical: a lo ancho de la pantalla (sin barras), unidades de 1080
+    const k = Math.min(vw / 1080, vh / 1920);
     return {
-      texto: { x: ox + 540 * k, y: oy + 960 * k, size: 45 * k },
+      texto: { x: vw / 2, y: vh / 2, size: 45 * k },
       logo: {
-        x: ox + (540 - 102) * k,
-        y: oy + (1920 - 36 - 51) * k,
+        x: vw / 2 - 102 * k,
+        y: vh - (36 + 51) * k,
         w: 204 * k,
         h: 51 * k,
       },

@@ -7,7 +7,7 @@ import PaginaMarco from "./PaginaMarco";
 /*
   Página Acerca (acerca_horizontal.pdf).
   Compu: texto a la izquierda y foto cuadrada abajo a la derecha.
-  Celular (propuesta, no hay diseño todavía): foto arriba y texto abajo.
+  Celular (vertical_acerca_registro.pdf): texto arriba, foto cuadrada abajo a la derecha.
   Las fotos van pasando cada 4.5 s con cross fade, igual que las portadas.
 */
 
@@ -47,12 +47,13 @@ export default function AcercaPagina() {
 
   return (
     <PaginaMarco actual={3}>
-      {({ vertical, dxr, idioma }) => {
+      {({ vertical, dxc, dxr, alto, idioma }) => {
         const pos = vertical
           ? {
-              foto: { left: 36, top: 300, size: 1008 },
-              titulo: { left: 36, top: 1360 },
-              texto: { left: 36, top: 1430, width: 1008, size: 40 },
+              // celular (vertical_acerca_registro.pdf): texto arriba, foto abajo a la derecha
+              foto: { left: 546 + dxc, top: alto - 36 - 498, size: 498 },
+              titulo: { left: 36 + dxc, top: 593 },
+              texto: { left: 36 + dxc, top: 655.7, width: 604, size: 28 },
             }
           : {
               foto: { left: 1386 + dxr, top: 546, size: 498 },
