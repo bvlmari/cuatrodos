@@ -8,6 +8,7 @@ import Talon, { TALON_H } from "./Talon";
 import {
   LS_IDIOMA,
   LS_INVERTIDO,
+  SUBRAYADO,
   TEXTOS,
   VERTICAL,
   guardar,
@@ -36,7 +37,7 @@ export type Marco = {
 type Lienzo = { k: number; w: number; h: number; vertical: boolean };
 
 // a dónde lleva cada opción del menú: Fotografía, Video, Registro, Acerca, Contacto
-const HREFS = ["/", "/video", "/registro", "/acerca", "/#contacto"];
+const HREFS = ["/", "/video", "/registro", "/acerca", "/contacto"];
 
 export default function PaginaMarco({
   actual,
@@ -112,7 +113,7 @@ export default function PaginaMarco({
       }
     : {
         nav: { left: 601.9 + dxc, top: 45.5, width: 716.2 },
-        esp: { left: 1742.6 + dxr, top: 45.5 },
+        esp: { left: 1742.6 + dxr, top: 45.1 },
         cuadro: { left: 1852 + dxr, top: 45.1 },
       };
 
@@ -169,9 +170,13 @@ export default function PaginaMarco({
                   style={
                     i === actual
                       ? {
-                          textDecoration: "underline",
-                          textUnderlineOffset: v ? 8 : 6,
-                          textDecorationThickness: v ? 2.5 : 1.5,
+                          ...SUBRAYADO,
+                          ...(v
+                            ? {
+                                textUnderlineOffset: 8,
+                                textDecorationThickness: 2.5,
+                              }
+                            : {}),
                         }
                       : undefined
                   }

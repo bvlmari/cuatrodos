@@ -2,10 +2,15 @@
   Sesiones de la página inicial, en el orden de titulos.pdf (columna por columna).
   Para agregar, quitar o reordenar sesiones, edita esta lista.
   - portada: foto en public/media/portadas/ (recortada a 1354 x 1742)
-  - categoria: para el menú de filtros (Vivienda / Comercial / Espacio Público / Obra / Oficinas)
+  - categoria: para el menú de filtros (Vivienda / Interiores / Comercial / Espacio Público / Obra / Oficinas)
 */
 export type Categoria =
-  "vivienda" | "comercial" | "espacio-publico" | "obra" | "oficinas";
+  | "vivienda"
+  | "interiores"
+  | "comercial"
+  | "espacio-publico"
+  | "obra"
+  | "oficinas";
 
 export type Sesion = {
   titulo: string;
@@ -41,6 +46,13 @@ export const SESIONES: Sesion[] = [
     year: "2026",
     portada: p("coleccion-henry"),
     categoria: "vivienda",
+  },
+  {
+    titulo: "Piezas",
+    por: "cuatrodos",
+    year: "2026",
+    portada: p("piezas"),
+    categoria: "interiores",
   },
   {
     titulo: "Colaboratorio",
@@ -89,7 +101,7 @@ export const SESIONES: Sesion[] = [
     por: "MODD",
     year: "2026",
     portada: p("sala-phelts"),
-    categoria: "vivienda",
+    categoria: "interiores",
   },
   {
     titulo: "CRIA",
@@ -184,6 +196,7 @@ export const FILTROS: { id: Categoria | "todo"; label: string; en: string }[] =
   [
     { id: "todo", label: "Todo", en: "All" },
     { id: "vivienda", label: "Vivienda", en: "Residential" },
+    { id: "interiores", label: "Interiores", en: "Interiors" },
     { id: "comercial", label: "Comercial", en: "Commercial" },
     { id: "espacio-publico", label: "Espacio Público", en: "Public Space" },
     { id: "obra", label: "Obra", en: "Construction" },

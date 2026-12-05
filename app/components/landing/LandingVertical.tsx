@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
+import Talon from "../Talon";
 import v from "./LandingVertical.module.css";
 import {
   CIUDAD_DEFAULT,
@@ -11,7 +13,6 @@ import {
   type Sesion,
 } from "./sesiones";
 import {
-  CONTACTO,
   FONTS,
   LS_IDIOMA,
   LS_INVERTIDO,
@@ -25,7 +26,11 @@ import {
   easeOut,
   fetchWithProgress,
   guardar,
+  introVista,
   leer,
+  marcarIntroVista,
+  SS_INTRO,
+  SUBRAYADO,
   seg,
   useMedia,
   type BootState,
@@ -35,7 +40,7 @@ import {
 
 /*
   Página inicial VERTICAL (celular): open_talon_vertical.pdf (versión 3: 1080 x 1920).
-  El layout es SIEMPRE el de 9:16 (1080 x 1920). Si la pantalla no es 9:16, barras negras para compensar.
+  Diseño de 1080 x 1920 (vertical.pdf). Llena toda la pantalla: si es más alargada, la foto crece.
   - Misma entrada que la horizontal: 4 cuadros de carga -> "cuatrodos" -> esquina -> rectángulo 4:1.
   - "Proyectos" + "Todo": menú desplegable de filtros (igual que en la horizontal).
   - Las sesiones van en una fila que se desliza en HORIZONTAL.
@@ -47,8 +52,9 @@ const W = 1080;
 const H = 1920; // diseño de 1080 x 1920; en pantallas más alargadas (iPhone) la página se alarga, sin barras
 const FOOT_H = 345; // talón vertical (más alto que en horizontal)
 // foto de margen a margen, debajo de la fila de sesiones; abajo los datos de la sesión
-const FOTO_H = 1300.3;
-const INFO_TOP = 1677.2;
+const FOTO_H = 1302.5;
+const INFO_TOP = 1743.2;
+const NAV_HREFS = ["/", "/video", "/registro", "/acerca", "/contacto"];
 
 // tiempos de la entrada (los mismos de la horizontal)
 const C_OUT = T.hold + T.fade + T.word;
@@ -67,14 +73,11 @@ const SETTLED = Math.max(
 );
 const RESUME_AFTER = 8; // s: después de tocar una sesión, vuelven a pasar las portadas solas
 
-// posiciones de open_talon_vertical.pdf (unidades del lienzo 1080 x 1440)
-// menú: su propia fila debajo del logo, de margen a margen (36 a 1044)
-const FOOT_NAV_TOP = [37.5, 110, 179, 248];
-const FOOT_INFO_TOP = [97.5, 128.5, 226, 257];
 // orden de la fila de filtros del diseño (+ Obra al final)
 const ORDEN_FILTROS: (Categoria | "todo")[] = [
   "todo",
   "vivienda",
+  "interiores",
   "comercial",
   "oficinas",
   "espacio-publico",
@@ -97,6 +100,7 @@ const BOOT = `(function(){
     if (bar) bar.style.top = (alto - 51) / 2 + 'px';
   }
   fit(); window.addEventListener('resize', fit);
+  try { if (sessionStorage.getItem('${SS_INTRO}') === '1') { d.skip = true; if (bar) bar.style.opacity = '0'; return; } } catch (e) {}
   var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
   d.n = srcs.length || 1;
   srcs.forEach(function(s){
@@ -435,8 +439,15 @@ export default function LandingVertical() {
       if (u >= UNLOCK) frame.style.overflowY = "auto";
     };
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // ya se vio la entrada en esta visita (o no se quieren animaciones): todo aparece de una vez
+    const saltar = introVista();
+    if (
+      saltar ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      boot.react = true;
       draw(SETTLED + 1);
+      if (saltar) stage.animate([{ opacity: 0 }, { opacity: 1 }], 600);
       const id = requestAnimationFrame(() => setSettled(true));
       return () => cancelAnimationFrame(id);
     }
@@ -469,6 +480,7 @@ export default function LandingVertical() {
         const u = now - doneAt;
         draw(u);
         if (u > SETTLED) {
+          marcarIntroVista();
           setSettled(true);
           return;
         }
@@ -482,20 +494,14 @@ export default function LandingVertical() {
     };
   }, [activo]);
 
-  const irAContacto = (e: React.MouseEvent) => {
-    e.preventDefault();
-    frameRef.current?.scrollTo({
-      top: frameRef.current.scrollHeight,
-      behavior: "smooth",
-    });
-  };
+  const irArriba = () =>
+    frameRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   // si se llega con /#contacto (p. ej. desde Acerca), al terminar la entrada baja al talón
   useEffect(() => {
     if (!settled || window.location.hash !== "#contacto") return;
     const frame = frameRef.current!;
     frame.scrollTo({ top: frame.scrollHeight, behavior: "smooth" });
   }, [settled]);
-  const noLink = (e: React.MouseEvent) => e.preventDefault();
   const txt = (...c: string[]) => [s.text, ...c].join(" ");
 
   return (
@@ -534,44 +540,48 @@ export default function LandingVertical() {
                 cuatrodos
               </p>
               <nav className={v.nav}>
-                {tx.nav.map((label, i) => {
-                  const contacto = i === tx.nav.length - 1;
-                  return (
-                    <span key={i} className={v.navItem} data-ld-nav>
-                      <a
-                        href={
-                          contacto
-                            ? "#contacto"
-                            : (["#", "/video", "/registro", "/acerca"][i] ??
-                              "#")
-                        }
-                        className={s.hover}
-                        onClick={
-                          contacto
-                            ? irAContacto
-                            : i === 1 || i === 2 || i === 3
-                              ? undefined
-                              : noLink
-                        }
-                      >
-                        {T_(label)}
-                      </a>
-                    </span>
-                  );
-                })}
+                {tx.navHeader.map((label, i) => (
+                  <span key={i} className={v.navItem} data-ld-nav>
+                    <Link
+                      href={NAV_HREFS[i]}
+                      className={s.hover}
+                      // Fotografía es esta página: sale subrayada y solo sube al inicio
+                      style={
+                        i === 0
+                          ? {
+                              ...SUBRAYADO,
+                              textUnderlineOffset: 8,
+                              textDecorationThickness: 2.5,
+                            }
+                          : undefined
+                      }
+                      aria-current={i === 0 ? "page" : undefined}
+                      onClick={
+                        i === 0
+                          ? (e) => {
+                              e.preventDefault();
+                              irArriba();
+                            }
+                          : undefined
+                      }
+                    >
+                      {T_(label)}
+                    </Link>
+                  </span>
+                ))}
               </nav>
               <button
                 type="button"
                 className={`${s.lang} lang-el`}
-                style={{ left: 1013, top: 46, width: 31, height: 31 }}
+                style={{ left: 991.2, top: 36, width: 52.8, height: 51 }}
                 aria-label={tx.invertir}
                 aria-pressed={invertido}
                 title={tx.invertir}
                 onClick={invertir}
               />
               <p
-                className={txt(s.s28)}
-                style={{ left: 901.2, top: 46 }}
+                className={txt(s.s45)}
+                style={{ left: 821, top: 36 }}
                 data-ld-nav
               >
                 <button
@@ -689,12 +699,15 @@ export default function LandingVertical() {
               {/* datos de la sesión que está en la foto */}
               <div className={`${v.info} info-v`}>
                 <div key={actual.titulo} className={v.infoCambio}>
-                  <p className={v.infoTitulo}>{actual.titulo}</p>
-                  {actual.por && (
-                    <p className={v.infoPor}>
-                      {T_(tx.por)} {actual.por}
-                    </p>
-                  )}
+                  <p className={v.infoTitulo}>
+                    {actual.titulo}
+                    {actual.por && (
+                      <span className={v.infoPor}>
+                        {" "}
+                        {T_(tx.por)} {actual.por}
+                      </span>
+                    )}
+                  </p>
                   <p className={v.infoDato}>
                     {nombreCategoria(actual.categoria)}
                   </p>
@@ -705,66 +718,14 @@ export default function LandingVertical() {
               </div>
 
               {/* talón */}
-              <div
-                className={s.foot}
-                style={{ top: H, width: W, height: FOOT_H }}
+              <Talon
+                vertical
+                ancho={W}
+                top={H}
+                idioma={idioma}
                 id="contacto-vertical"
-              >
-                {FOOT_NAV_TOP.map((top, i) => (
-                  <a
-                    key={top}
-                    href={["#", "/video", "/registro", "/acerca"][i]}
-                    className={`${s.footNav} ${s.hover}`}
-                    style={{ top, fontSize: 45 }}
-                    onClick={i === 1 || i === 2 || i === 3 ? undefined : noLink}
-                  >
-                    {T_(tx.nav[i])}
-                  </a>
-                ))}
-                <p
-                  className={s.footTitle}
-                  style={{
-                    top: FOOT_NAV_TOP[0],
-                    fontSize: 45,
-                  }}
-                >
-                  {T_(tx.contacto)}
-                </p>
-                <a
-                  className={`${s.footInfo} ${s.hover}`}
-                  style={{ top: FOOT_INFO_TOP[0], fontSize: 28 }}
-                  href={CONTACTO.instagram.href}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {CONTACTO.instagram.label}
-                </a>
-                <a
-                  className={`${s.footInfo} ${s.hover}`}
-                  style={{ top: FOOT_INFO_TOP[1], fontSize: 28 }}
-                  href={CONTACTO.vimeo.href}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {CONTACTO.vimeo.label}
-                </a>
-                <a
-                  className={`${s.footInfo} ${s.hover}`}
-                  style={{ top: FOOT_INFO_TOP[2], fontSize: 28 }}
-                  href={CONTACTO.telefono.href}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {CONTACTO.telefono.label}
-                </a>
-                <a
-                  className={`${s.footInfo} ${s.hover}`}
-                  style={{ top: FOOT_INFO_TOP[3], fontSize: 28 }}
-                  href={CONTACTO.correo.href}
-                >
-                  {CONTACTO.correo.label}
-                </a>
-              </div>
+                alInicio={irArriba}
+              />
             </div>
 
             {/* carga: barra -> "cuatrodos" */}

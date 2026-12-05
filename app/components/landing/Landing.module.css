@@ -253,9 +253,9 @@
 .photo {
   position: absolute;
   left: calc(601.9px + var(--dxc, 0px)); /* al centro */
-  top: 113.5px;
+  top: 112.3px;
   width: 716.2px;
-  height: 930.5px;
+  height: 932.9px;
   overflow: hidden;
   opacity: 0;
 }
@@ -456,7 +456,7 @@
 /* Datos de la sesión que está en la foto: a la derecha de la foto, pegados abajo */
 .info {
   position: absolute;
-  left: calc(1343px + var(--dxc, 0px));
+  left: calc(1354.1px + var(--dxc, 0px));
   top: 819px;
   font-family: "Alte Haas Grotesk", sans-serif;
   font-size: 28px;
@@ -485,5 +485,5 @@
 }
 .infoPor + .infoDato,
 .infoTitulo + .infoDato {
-  margin-top: 16.2px;
+  margin-top: 62.2px;
 }

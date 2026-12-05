@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
+import Talon from "../Talon";
 import {
   CIUDAD_DEFAULT,
   FILTROS,
@@ -10,7 +12,6 @@ import {
   type Sesion,
 } from "./sesiones";
 import {
-  CONTACTO,
   FONTS,
   LS_IDIOMA,
   LS_INVERTIDO,
@@ -24,7 +25,11 @@ import {
   easeOut,
   fetchWithProgress,
   guardar,
+  introVista,
   leer,
+  marcarIntroVista,
+  SS_INTRO,
+  SUBRAYADO,
   seg,
   type BootState,
   type Idioma,
@@ -75,18 +80,19 @@ const W = 1920;
 const H = 1080;
 const W_MIN = 1440; // ventanas más angostas que 4:3 se escalan por el ancho
 const FOOT_H = 273;
-// lista: "Proyectos  Todo" en y = 540; las sesiones desde y = 595, una cada 54
-const FILTER_TOP = 540;
+// lista: "Proyectos  Todo" en y = 501; las sesiones desde y = 556, una cada 54
+const FILTER_TOP = 501;
 const FILTER_STEP = 44;
-const LIST_TOP = 595;
+const LIST_TOP = 556;
 const LIST_STEP = 54;
 const LIST_BOTTOM = 1027; // la última sesión se detiene aquí (36 de margen abajo)
 const yDe = (i: number) => LIST_TOP + i * LIST_STEP;
 const scrollEndFor = (n: number, alto = H) =>
   Math.max(0, yDe(Math.max(0, n - 1)) - (LIST_BOTTOM + alto - H)) + FOOT_H;
-// foto al centro: 601.9 -> 1318.1, de y = 113.5 a 1044 (misma proporción que las portadas)
-const FOTO = { left: 601.9, top: 113.5, width: 716.2, height: 930.5 };
-const FOOT_NAV_TOP = [42, 89.2, 137.6, 186]; // Foto, Video, Registro, Acerca
+// foto al centro: 601.9 -> 1318.1, de y = 112.3 a 1045.2 (horizontal.pdf)
+const FOTO = { left: 601.9, top: 112.3, width: 716.2, height: 932.9 };
+// a dónde lleva cada opción del menú de arriba: Fotografía, Video, Registro, Acerca, Contacto
+const NAV_HREFS = ["/", "/video", "/registro", "/acerca", "/contacto"];
 // lo del centro y lo de la derecha se recorren con estas variables (las pone fit)
 const centro = (x: number) => `calc(${x}px + var(--dxc, 0px))`;
 const derecha = (x: number) => `calc(${x}px + var(--dxr, 0px))`;
@@ -114,6 +120,7 @@ const BOOT = `(function(){
     stage.style.transform = 'scale(' + k + ')'; stage.style.visibility = 'visible';
   }
   fit(); window.addEventListener('resize', fit);
+  try { if (sessionStorage.getItem('${SS_INTRO}') === '1') { d.skip = true; document.querySelector('[data-ld-stage] .bar-el').style.opacity = '0'; return; } } catch (e) {}
   var srcs = [].slice.call(document.querySelectorAll('script[src]:not([nomodule])'));
   d.n = srcs.length || 1;
   srcs.forEach(function(s){
@@ -482,8 +489,15 @@ export default function Landing() {
       if (u >= UNLOCK) frame.style.overflowY = "auto";
     };
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // ya se vio la entrada en esta visita (o no se quieren animaciones): todo aparece de una vez
+    const saltar = introVista();
+    if (
+      saltar ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      boot.react = true;
       draw(SETTLED + 1);
+      if (saltar) stage.animate([{ opacity: 0 }, { opacity: 1 }], 600);
       const id = requestAnimationFrame(() => setSettled(true));
       return () => cancelAnimationFrame(id);
     }
@@ -516,6 +530,7 @@ export default function Landing() {
         const u = now - doneAt;
         draw(u);
         if (u > SETTLED) {
+          marcarIntroVista();
           setSettled(true);
           return;
         }
@@ -529,11 +544,8 @@ export default function Landing() {
     };
   }, [activo]);
 
-  const irAContacto = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const frame = frameRef.current!;
-    frame.scrollTo({ top: frame.scrollHeight, behavior: "smooth" });
-  };
+  const irArriba = () =>
+    frameRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   // si se llega con /#contacto (p. ej. desde Acerca), al terminar la entrada baja al talón
   useEffect(() => {
     if (!settled || window.location.hash !== "#contacto") return;
@@ -695,37 +707,33 @@ export default function Landing() {
 
               {/* menú de arriba: al centro, del ancho de la foto */}
               <nav className={s.nav} style={{ left: centro(FOTO.left) }}>
-                {tx.navHeader.map((label, i) => {
-                  const contacto = i === tx.navHeader.length - 1;
-                  return (
-                    <span key={i} className={s.navItem} data-ld-nav>
-                      <a
-                        href={
-                          contacto
-                            ? "#contacto"
-                            : (["#", "/video", "/registro", "/acerca"][i] ??
-                              "#")
-                        }
-                        className={s.hover}
-                        onClick={
-                          contacto
-                            ? irAContacto
-                            : i === 1 || i === 2 || i === 3
-                              ? undefined
-                              : noLink
-                        }
-                      >
-                        {T_(label)}
-                      </a>
-                    </span>
-                  );
-                })}
+                {tx.navHeader.map((label, i) => (
+                  <span key={i} className={s.navItem} data-ld-nav>
+                    <Link
+                      href={NAV_HREFS[i]}
+                      className={s.hover}
+                      // Fotografía es esta página: sale subrayada y solo sube al inicio
+                      style={i === 0 ? SUBRAYADO : undefined}
+                      aria-current={i === 0 ? "page" : undefined}
+                      onClick={
+                        i === 0
+                          ? (e) => {
+                              e.preventDefault();
+                              irArriba();
+                            }
+                          : undefined
+                      }
+                    >
+                      {T_(label)}
+                    </Link>
+                  </span>
+                ))}
               </nav>
 
               {/* a la derecha: Esp/Eng y el recuadro que invierte los colores */}
               <p
                 className={txt(s.s28)}
-                style={{ left: derecha(1742.6), top: 45.5 }}
+                style={{ left: derecha(1742.6), top: 45.1 }}
                 data-ld-nav
               >
                 <button
@@ -760,56 +768,13 @@ export default function Landing() {
             </div>
 
             {/* talón */}
-            <div ref={footRef} className={s.foot} id="contacto">
-              {FOOT_NAV_TOP.map((top, i) => (
-                <a
-                  key={top}
-                  href={["#", "/video", "/registro", "/acerca"][i]}
-                  className={`${s.footNav} ${s.hover}`}
-                  style={{ top }}
-                  onClick={i === 1 || i === 2 || i === 3 ? undefined : noLink}
-                >
-                  {T_(tx.nav[i])}
-                </a>
-              ))}
-              <p className={s.footTitle} style={{ top: 42 }}>
-                {T_(tx.contacto)}
-              </p>
-              <a
-                className={`${s.footInfo} ${s.hover}`}
-                style={{ top: 87 }}
-                href={CONTACTO.instagram.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {CONTACTO.instagram.label}
-              </a>
-              <a
-                className={`${s.footInfo} ${s.hover}`}
-                style={{ top: 118 }}
-                href={CONTACTO.vimeo.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {CONTACTO.vimeo.label}
-              </a>
-              <a
-                className={`${s.footInfo} ${s.hover}`}
-                style={{ top: 175 }}
-                href={CONTACTO.telefono.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {CONTACTO.telefono.label}
-              </a>
-              <a
-                className={`${s.footInfo} ${s.hover}`}
-                style={{ top: 206 }}
-                href={CONTACTO.correo.href}
-              >
-                {CONTACTO.correo.label}
-              </a>
-            </div>
+            <Talon
+              ref={footRef}
+              vertical={false}
+              top={H}
+              idioma={idioma}
+              alInicio={irArriba}
+            />
 
             {/* carga: barra -> "cuatrodos", siempre al centro */}
             <p className={txt(s.s45, s.bold, s.word, "word-el")}>cuatrodos</p>
