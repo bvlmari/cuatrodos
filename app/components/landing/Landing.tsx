@@ -505,6 +505,7 @@ export default function Landing() {
     const at = boot.at;
     const t0 = boot.t0;
     let doneAt: number | null = null;
+    let vista = false;
     const tick = () => {
       if (cancelled) return;
       const now = (performance.now() - t0) / 1000;
@@ -529,8 +530,12 @@ export default function Landing() {
         if (doneAt == null) doneAt = now;
         const u = now - doneAt;
         draw(u);
-        if (u > SETTLED) {
+        // ya se vio la entrada (el logo llegó a la esquina): no se repite en esta visita
+        if (u > C_IN && !vista) {
+          vista = true;
           marcarIntroVista();
+        }
+        if (u > SETTLED) {
           setSettled(true);
           return;
         }
