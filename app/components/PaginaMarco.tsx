@@ -108,8 +108,8 @@ export default function PaginaMarco({
   const pos = v
     ? {
         nav: { left: 36 + dxc, top: 138.7, width: 1008 },
-        esp: { left: 901.2 + dxc, top: 46 },
-        cuadro: { left: 1013 + dxc, top: 46, width: 31, height: 31 },
+        esp: { left: 821 + dxc, top: 36 },
+        cuadro: { left: 991.2 + dxc, top: 36, width: 52.8, height: 51 },
       }
     : {
         nav: { left: 601.9 + dxc, top: 45.5, width: 716.2 },
@@ -182,7 +182,7 @@ export default function PaginaMarco({
                   }
                   aria-current={i === actual ? "page" : undefined}
                 >
-                  {v ? tx.nav[i] : label}
+                  {label}
                 </Link>
               </span>
             ))}
@@ -190,7 +190,7 @@ export default function PaginaMarco({
 
           {/* Esp/Eng y el recuadro de colores */}
           <p
-            className={`${s.text} ${s.s28}`}
+            className={`${s.text} ${v ? s.s45 : s.s28}`}
             style={{ ...pos.esp, opacity: 1 }}
           >
             <button
