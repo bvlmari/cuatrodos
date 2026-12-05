@@ -60,7 +60,7 @@
 .filtros {
   position: absolute;
   left: 36px;
-  top: 241.5px;
+  top: 280.5px;
   z-index: 3;
 }
 .filtroWrap {
@@ -68,8 +68,8 @@
 }
 .filtro {
   font-family: "Alte Haas Grotesk", sans-serif;
-  font-weight: 700;
-  font-size: 28px;
+  font-weight: 400;
+  font-size: 45px;
   line-height: normal;
   letter-spacing: -0.04em;
   white-space: nowrap;
@@ -84,10 +84,10 @@
 .fila {
   position: absolute;
   left: 0;
-  top: 289px;
+  top: 349px;
   width: 1080px;
   display: flex;
-  gap: 36px;
+  gap: 90px; /* proyectos más separados (vertical.pdf) */
   padding: 0 36px 12px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -134,9 +134,9 @@
 .photo {
   position: absolute;
   left: 36px; /* de margen a margen */
-  top: 355.5px;
+  top: 420.4px;
   width: 1008px;
-  height: 1300.3px; /* en pantallas más alargadas crece (ver fit) */
+  height: 1302.5px; /* en pantallas más alargadas crece (ver fit) */
   overflow: hidden;
   opacity: 0;
 }
@@ -157,7 +157,10 @@
 /* Menú de filtros ("Todo"): las opciones cuelgan debajo, sobre un fondo crema */
 .filtroWrap {
   display: flex;
-  gap: 22px;
+  gap: 20px;
+}
+.filtroWrap > .filtro:first-child {
+  font-weight: 700; /* "Proyectos" en negritas; "Todo" normal */
 }
 .ancla {
   position: relative;
@@ -175,7 +178,7 @@
 .opciones {
   position: absolute;
   left: -16px;
-  top: 40px;
+  top: 58px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -221,7 +224,7 @@
 .info {
   position: absolute;
   left: 36px;
-  top: 1677.2px;
+  top: 1743.2px;
   font-family: "Alte Haas Grotesk", sans-serif;
   font-size: 45px;
   line-height: normal;
@@ -245,14 +248,10 @@
   height: 51px;
 }
 .infoPor {
-  color: var(--ld-sub);
-  height: 51px;
+  color: var(--ld-sub); /* en el mismo renglón que el título */
 }
 .infoDato {
   color: var(--ld-anio);
   height: 45.8px;
 }
-.infoPor + .infoDato,
-.infoTitulo + .infoDato {
-  margin-top: 15px;
-}
+

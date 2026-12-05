@@ -43,6 +43,13 @@ export const TEXTOS = {
     invertir: "Invertir colores",
     cargando: "Cargando",
     inicio: "cuatrodos, ir al inicio",
+    // página de contacto
+    trabajemos: "Trabajemos juntos",
+    nombre: "Nombre",
+    correo: "Correo Electrónico",
+    telefono: "Teléfono",
+    mensaje: "Mensaje",
+    enviar: "Enviar",
   },
   en: {
     nav: ["Photo", "Video", "Registro", "About", "Contact"], // "Registro" no se traduce (es nombre del proyecto)
@@ -54,12 +61,41 @@ export const TEXTOS = {
     invertir: "Invert colors",
     cargando: "Loading",
     inicio: "cuatrodos, back to top",
+    trabajemos: "Let’s work together",
+    nombre: "Name",
+    correo: "Email",
+    telefono: "Phone",
+    mensaje: "Message",
+    enviar: "Send",
   },
+} as const;
+
+// la página en la que estás sale subrayada en el menú (igual en todas las páginas)
+export const SUBRAYADO = {
+  textDecoration: "underline",
+  textUnderlineOffset: 6,
+  textDecorationThickness: 1.5,
 } as const;
 
 export const LS_IDIOMA = "cd-idioma";
 
 export const LS_INVERTIDO = "cd-invertido";
+
+// La animación de entrada (barra -> "cuatrodos" -> rectángulo) solo se ve la primera vez
+// que entras al sitio; si regresas a Fotografía desde otra página ya no se repite.
+export const SS_INTRO = "cd-intro-vista";
+export const introVista = () => {
+  try {
+    return sessionStorage.getItem(SS_INTRO) === "1";
+  } catch {
+    return false;
+  }
+};
+export const marcarIntroVista = () => {
+  try {
+    sessionStorage.setItem(SS_INTRO, "1");
+  } catch {}
+};
 
 export const leer = (k: string) => {
   try {
@@ -77,11 +113,12 @@ export const guardar = (k: string, v: string) => {
 
 export const CONTACTO = {
   instagram: {
-    label: "ig: @cuatro__dos",
+    label: "Instagram: @cuatro__dos",
+    corto: "Ig: @cuatro__dos", // celular
     href: "https://instagram.com/cuatro__dos",
   },
   vimeo: {
-    label: "vimeo: cuatrodos",
+    label: "Vimeo: cuatrodos",
     href: "https://vimeo.com/user261701365",
   },
   telefono: { label: "+52 664 438 3753", href: "https://wa.me/526644383753" }, // abre WhatsApp

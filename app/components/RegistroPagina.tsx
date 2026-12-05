@@ -21,16 +21,19 @@ export default function RegistroPagina() {
         const pos = vertical
           ? {
               // celular (vertical_acerca_registro.pdf): bloque de 604 centrado
-              titulo: { left: 238 + dxc, top: 593 },
-              texto: { left: 238 + dxc, top: 644, width: 604, size: 28 },
+              titulo: { left: 243 + dxc, top: 581 },
+              texto: { left: 243 + dxc, top: 644, width: 608.5, size: 45 },
             }
           : {
-              titulo: { left: 656 + dxc, top: 483 },
-              texto: { left: 658 + dxc, top: 546, width: 604, size: 28 },
+              titulo: { left: 644 + dxc, top: 505.7 },
+              texto: { left: 644 + dxc, top: 546, width: 604, size: 28 },
             };
         return (
           <>
-            <h1 className={a.titulo} style={pos.titulo}>
+            <h1
+              className={a.titulo}
+              style={{ ...pos.titulo, fontSize: vertical ? 45 : 28 }}
+            >
               Registro
             </h1>
             <div

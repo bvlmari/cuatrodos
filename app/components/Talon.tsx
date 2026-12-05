@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import type { Ref } from "react";
 import s from "./landing/Landing.module.css";
 import { CONTACTO, TEXTOS, type Idioma } from "./landing/comun";
 
 /*
-  Talón (contacto) de las páginas sencillas: Acerca, Registro y Video.
-  Mismo diseño que el de la página inicial:
-  - compu: 273 de alto, menú en 28 a la izquierda, contacto a la derecha;
-  - celular: 345 de alto, menú y "Contacto" en 45, datos en 28.
+  Talón (contacto) de todas las páginas (horizontal.pdf / vertical.pdf, pág. 5).
+  - compu: 273 de alto; menú (Foto, Video, Registro, Acerca) en 28 a la izquierda;
+    a la derecha "Contacto" en 28 y los datos en 17.5.
+  - celular: 345 de alto; menú en 45 a la izquierda y los datos en 45 a la derecha,
+    a la misma altura (sin título).
   Se dibuja en unidades del diseño (1920 o 1080 de ancho); quien lo usa lo escala.
 */
 
@@ -22,32 +24,45 @@ export default function Talon({
   ancho,
   top,
   idioma,
+  id = "contacto",
+  ref,
+  alInicio,
 }: {
   vertical: boolean;
-  ancho: number; // en unidades del diseño
+  ancho?: number; // en unidades del diseño (si no, el ancho del lienzo: var(--sw))
   top: number;
   idioma: Idioma;
+  id?: string;
+  ref?: Ref<HTMLDivElement>;
+  alInicio?: () => void; // en la página de fotos, "Foto" solo sube al inicio
 }) {
   const tx = TEXTOS[idioma];
-  const navTop = vertical ? [37.5, 110, 179, 248] : [42, 89.2, 137.6, 186];
-  const infoTop = vertical ? [97.5, 128.5, 226, 257] : [87, 118, 175, 206];
+  const navTop = vertical
+    ? [37.5, 110.9, 183.7, 261.1]
+    : [42, 89.2, 137.6, 186];
+  const infoTop = vertical ? navTop : [87, 118, 175, 206];
   const grande = vertical ? 45 : 28;
-  const chico = vertical ? 28 : 17.5;
+  const chico = vertical ? 45 : 17.5;
   const datos = [
-    { ...CONTACTO.instagram, externo: true },
+    {
+      href: CONTACTO.instagram.href,
+      label: vertical ? CONTACTO.instagram.corto : CONTACTO.instagram.label,
+      externo: true,
+    },
     { ...CONTACTO.vimeo, externo: true },
     { ...CONTACTO.telefono, externo: true },
     { ...CONTACTO.correo, externo: false },
   ];
   return (
     <div
+      ref={ref}
       className={s.foot}
       style={{
         top,
-        width: ancho,
+        ...(ancho ? { width: ancho } : {}),
         height: vertical ? TALON_H.celular : TALON_H.compu,
       }}
-      id="contacto"
+      id={id}
     >
       {navTop.map((t, i) => (
         <Link
@@ -55,13 +70,23 @@ export default function Talon({
           href={HREFS[i]}
           className={`${s.footNav} ${s.hover}`}
           style={{ top: t, fontSize: grande }}
+          onClick={
+            i === 0 && alInicio
+              ? (e) => {
+                  e.preventDefault();
+                  alInicio();
+                }
+              : undefined
+          }
         >
           {tx.nav[i]}
         </Link>
       ))}
-      <p className={s.footTitle} style={{ top: navTop[0], fontSize: grande }}>
-        {tx.contacto}
-      </p>
+      {!vertical && (
+        <p className={s.footTitle} style={{ top: navTop[0], fontSize: grande }}>
+          {tx.contacto}
+        </p>
+      )}
       {datos.map((d, i) => (
         <a
           key={d.href}
