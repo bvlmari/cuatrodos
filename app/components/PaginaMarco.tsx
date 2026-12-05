@@ -42,9 +42,16 @@ const HREFS = ["/", "/video", "/registro", "/acerca", "/contacto"];
 export default function PaginaMarco({
   actual,
   children,
+  largo,
+  headerFijo = false,
+  snap = false,
 }: {
   actual: number; // cuál opción del menú es esta página (sale subrayada)
   children: (m: Marco) => ReactNode;
+  // páginas largas (Videos): alto del contenido en unidades del diseño; si no, una pantalla
+  largo?: (m: Marco) => number;
+  headerFijo?: boolean; // el header se queda arriba mientras haces scroll
+  snap?: boolean; // el scroll se acomoda en cada sección
 }) {
   const [lienzo, setLienzo] = useState<Lienzo | null>(null);
   const [idioma, setIdioma] = useState<Idioma>("es");
@@ -117,115 +124,144 @@ export default function PaginaMarco({
         cuadro: { left: 1852 + dxr, top: 45.1 },
       };
 
+  const header = (
+    <>
+      {/* logo: con el cursor encima pasa a "cuatrodos"; al picarle regresa a la página principal */}
+      <Link href="/" className={s.logoLink} aria-label="cuatrodos" />
+      <div
+        className={s.logo}
+        style={{ opacity: 1 }}
+        role="img"
+        aria-label="cuatrodos"
+      />
+      <p
+        className={`${s.text} ${s.s45} ${s.bold} ${s.logoText}`}
+        style={{ opacity: 0 }}
+      >
+        cuatrodos
+      </p>
+
+      {/* menú */}
+      <nav
+        className={s.nav}
+        style={{
+          left: pos.nav.left,
+          top: pos.nav.top,
+          width: pos.nav.width,
+          ...(v ? { fontSize: 45 } : {}),
+        }}
+      >
+        {tx.navHeader.map((label, i) => (
+          <span key={i} className={a.navItem}>
+            <Link
+              href={HREFS[i]}
+              className={s.hover}
+              // la página en la que estás sale subrayada (en línea: el CSS de .hover lo quitaba)
+              style={
+                i === actual
+                  ? {
+                      ...SUBRAYADO,
+                      ...(v
+                        ? {
+                            textUnderlineOffset: 8,
+                            textDecorationThickness: 2.5,
+                          }
+                        : {}),
+                    }
+                  : undefined
+              }
+              aria-current={i === actual ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          </span>
+        ))}
+      </nav>
+
+      {/* Esp/Eng y el recuadro de colores */}
+      <p
+        className={`${s.text} ${v ? s.s45 : s.s28}`}
+        style={{ ...pos.esp, opacity: 1 }}
+      >
+        <button
+          type="button"
+          className={`${s.idioma} ${idioma === "es" ? "" : s.idiomaApagado}`}
+          aria-pressed={idioma === "es"}
+          lang="es"
+          onClick={() => cambiarIdioma("es")}
+        >
+          {v ? "esp" : "Esp"}
+        </button>
+        /
+        <button
+          type="button"
+          className={`${s.idioma} ${idioma === "en" ? "" : s.idiomaApagado}`}
+          aria-pressed={idioma === "en"}
+          lang="en"
+          onClick={() => cambiarIdioma("en")}
+        >
+          {v ? "eng" : "Eng"}
+        </button>
+      </p>
+      <button
+        type="button"
+        className={s.lang}
+        style={{ ...pos.cuadro, opacity: 1 }}
+        aria-label={tx.invertir}
+        aria-pressed={invertido}
+        title={tx.invertir}
+        onClick={invertir}
+      />
+    </>
+  );
+  const marco: Marco = { vertical: v, dxc, dxr, alto: H, idioma };
+  const L = largo ? largo(marco) : H; // alto del contenido (el talón va abajo)
+  // banda del header cuando se queda fija arriba (tapa lo que pasa por debajo)
+  const BANDA = v ? 232 : 112;
+
   return (
     <div
       className={`${s.frame} ${a.frame} ${invertido ? s.invertido : ""}`}
       // en línea: el .frame de la landing (overflow hidden) le ganaba al de aquí
-      style={{ overflowY: "auto" }}
+      style={{
+        overflowY: "auto",
+        // en celular el scroll va libre
+        ...(snap && lienzo && !v ? { scrollSnapType: "y proximity" } : {}),
+      }}
     >
+      {lienzo && headerFijo && (
+        <div className={a.headerFijo}>
+          <div
+            className={`${a.stage} ${s.settled}`}
+            style={{
+              width: lienzo.w,
+              height: BANDA,
+              transform: `scale(${lienzo.k})`,
+              background: "var(--ld-fondo)",
+              pointerEvents: "auto",
+            }}
+          >
+            {header}
+          </div>
+        </div>
+      )}
       {lienzo && (
         // el scroll lo da este alto; el lienzo de adentro va escalado
-        <div style={{ height: (H + talonH) * lienzo.k }} />
+        <div style={{ height: (L + talonH) * lienzo.k }} />
       )}
       {lienzo && (
         <div
           className={`${a.stage} ${s.settled}`}
           style={{
             width: lienzo.w,
-            height: H + talonH,
+            height: L + talonH,
             transform: `scale(${lienzo.k})`,
           }}
         >
-          {/* logo: con el cursor encima pasa a "cuatrodos"; al picarle regresa a la página principal */}
-          <Link href="/" className={s.logoLink} aria-label="cuatrodos" />
-          <div
-            className={s.logo}
-            style={{ opacity: 1 }}
-            role="img"
-            aria-label="cuatrodos"
-          />
-          <p
-            className={`${s.text} ${s.s45} ${s.bold} ${s.logoText}`}
-            style={{ opacity: 0 }}
-          >
-            cuatrodos
-          </p>
+          {!headerFijo && header}
+          {children(marco)}
 
-          {/* menú */}
-          <nav
-            className={s.nav}
-            style={{
-              left: pos.nav.left,
-              top: pos.nav.top,
-              width: pos.nav.width,
-              ...(v ? { fontSize: 45 } : {}),
-            }}
-          >
-            {tx.navHeader.map((label, i) => (
-              <span key={i} className={a.navItem}>
-                <Link
-                  href={HREFS[i]}
-                  className={s.hover}
-                  // la página en la que estás sale subrayada (en línea: el CSS de .hover lo quitaba)
-                  style={
-                    i === actual
-                      ? {
-                          ...SUBRAYADO,
-                          ...(v
-                            ? {
-                                textUnderlineOffset: 8,
-                                textDecorationThickness: 2.5,
-                              }
-                            : {}),
-                        }
-                      : undefined
-                  }
-                  aria-current={i === actual ? "page" : undefined}
-                >
-                  {label}
-                </Link>
-              </span>
-            ))}
-          </nav>
-
-          {/* Esp/Eng y el recuadro de colores */}
-          <p
-            className={`${s.text} ${v ? s.s45 : s.s28}`}
-            style={{ ...pos.esp, opacity: 1 }}
-          >
-            <button
-              type="button"
-              className={`${s.idioma} ${idioma === "es" ? "" : s.idiomaApagado}`}
-              aria-pressed={idioma === "es"}
-              lang="es"
-              onClick={() => cambiarIdioma("es")}
-            >
-              {v ? "esp" : "Esp"}
-            </button>
-            /
-            <button
-              type="button"
-              className={`${s.idioma} ${idioma === "en" ? "" : s.idiomaApagado}`}
-              aria-pressed={idioma === "en"}
-              lang="en"
-              onClick={() => cambiarIdioma("en")}
-            >
-              {v ? "eng" : "Eng"}
-            </button>
-          </p>
-          <button
-            type="button"
-            className={s.lang}
-            style={{ ...pos.cuadro, opacity: 1 }}
-            aria-label={tx.invertir}
-            aria-pressed={invertido}
-            title={tx.invertir}
-            onClick={invertir}
-          />
-
-          {children({ vertical: v, dxc, dxr, alto: H, idioma })}
-
-          <Talon vertical={v} ancho={W} top={H} idioma={idioma} />
+          <Talon vertical={v} ancho={W} top={L} idioma={idioma} />
         </div>
       )}
     </div>
