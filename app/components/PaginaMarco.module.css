@@ -128,3 +128,12 @@
 .dato:hover {
   opacity: 0.75;
 }
+
+/* header fijo de las páginas largas (Videos): se queda arriba con el scroll */
+.headerFijo {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 10;
+  pointer-events: none;
+}

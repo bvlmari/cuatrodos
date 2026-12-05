@@ -8,7 +8,7 @@ import { LS_IDIOMA, VERTICAL, leer, type Idioma } from "./landing/comun";
 /*
   Sección Video: al entrar solo se ve el video (a toda la pantalla, en loop, sin controles).
   El video ya trae el recuadro 4:1 crema al centro; encima va un link invisible del mismo tamaño:
-  al picarle regresa a la página principal (fotografía).
+  al picarle te lleva a la página de videos (/videos).
   Abajo del video, con scroll, aparece el talón.
 */
 
@@ -98,9 +98,9 @@ export default function VideoPagina() {
         </video>
         {caja && (
           <Link
-            href="/"
-            aria-label="cuatrodos · regresar a fotografía"
-            title="Regresar a fotografía"
+            href="/videos"
+            aria-label="cuatrodos · ver los videos"
+            title="Ver los videos"
             className="absolute block transition-colors duration-200 hover:bg-[rgba(33,53,80,0.25)]"
             style={caja}
           />
