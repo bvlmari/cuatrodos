@@ -9,14 +9,18 @@ import { VIDEOS } from "./videos";
 /*
   Página Videos (videos.pdf): se llega picándole al recuadro del video de /video.
   - Compu: una sección por video, cada una del alto de la pantalla; el scroll se acomoda
-    en cada sección y el header se queda arriba. A la izquierda título (y = 273) y texto
-    (y = 546, 604 de ancho, justificado); a la derecha el video de Vimeo (1033.7 de ancho,
-    pegado al margen derecho).
+    en cada sección y el header se queda arriba. A la izquierda título (y = 198, a la altura
+    del video) y texto (y = 546, 604 de ancho, justificado); a la derecha el video de Vimeo
+    (1128 de ancho, pegado al margen derecho).
   - Celular: uno debajo de otro (título, video y texto), a lo ancho.
   Al final, el talón.
 */
 
 const BANDA_V = 232; // alto del header fijo en celular
+
+// compu: video grande, pegado al margen derecho (1884); en 4:3 llega hasta abajo (y = 1044,
+// margen de 36). Los de 16:9 miden el mismo ancho y quedan alineados arriba con el título.
+const VIDEO = { left: 756, top: 198, width: 1128 };
 
 // "**negritas**" y saltos de renglón dentro del texto
 function Rico({ t }: { t: string }) {
@@ -120,7 +124,7 @@ export default function VideosPagina() {
               >
                 <h2
                   className={`${v.titulo} ${vid.poppins ? v.poppins : ""}`}
-                  style={{ left: 36, top: 273 }}
+                  style={{ left: 36, top: VIDEO.top }}
                 >
                   {tx.titulo.map((r) => (
                     <span key={r.t} className={r.bold ? v.bold : ""}>
@@ -148,10 +152,10 @@ export default function VideosPagina() {
                 <div
                   className={v.video}
                   style={{
-                    left: 850.3 + dxr,
-                    top: 273,
-                    width: 1033.7,
-                    height: 1033.7 / vid.prop,
+                    left: VIDEO.left + dxr,
+                    top: VIDEO.top,
+                    width: VIDEO.width,
+                    height: VIDEO.width / vid.prop,
                   }}
                 >
                   <iframe
