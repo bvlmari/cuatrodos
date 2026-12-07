@@ -15,13 +15,15 @@ import { TEXTOS, VERTICAL, useMedia } from "./landing/comun";
   la rueda del mouse o deslizando el dedo. Al llegar a la última regresa a la primera.
   A la derecha, fijos: título, "por", categoría, ciudad, año y "Contacto".
   Una sola pantalla, sin talón.
-  - Compu: las láminas en el área de x = 0 a 1280 del diseño de 1920 x 1080.
+  - Compu: las láminas centradas en el recuadro de x = 0 a 1304, y = 87 hasta abajo.
   - Celular: cada foto por separado, lo más grande que quepa (1008 de ancho), y los datos
     debajo, en 45.
 */
 
-const RECORTE = 1280; // compu: ancho del área de las fotos (los datos empiezan en 1304)
-const ORIGEN = { x: 36, y: 115 }; // esquina del área de las láminas en el PDF
+// compu: el recuadro de las fotos va de x = 0 a 1304 (donde empiezan los datos) y de
+// y = 87 (abajo del logo) hasta abajo de la pantalla. Cada lámina va centrada en él.
+const RECORTE = 1304;
+const RECUADRO_TOP = 87;
 const V_TOP = 300; // celular: dónde empiezan las fotos
 
 export default function ProyectoPagina({ slug }: { slug: string }) {
@@ -100,27 +102,33 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
           ? { left: 0, top: V_TOP, width: ancho, height: cajaV.h }
           : {
               left: 0,
-              top: ORIGEN.y - 20,
+              top: RECUADRO_TOP,
               width: RECORTE,
-              height: alto - (ORIGEN.y - 20),
+              height: alto - RECUADRO_TOP,
             };
+        // cada lámina (sus 1 o 2 fotos juntas) centrada en el recuadro
+        const centrar = (lam: typeof fotosSueltas, w: number, h: number) => {
+          const x0 = Math.min(...lam.map((f) => f.x));
+          const y0 = Math.min(...lam.map((f) => f.y));
+          const x1 = Math.max(...lam.map((f) => f.x + f.w));
+          const y1 = Math.max(...lam.map((f) => f.y + f.h));
+          const dx = (w - (x1 - x0)) / 2 - x0;
+          const dy = (h - (y1 - y0)) / 2 - y0;
+          return lam.map((f) => ({ ...f, x: f.x + dx, y: f.y + dy }));
+        };
         const laminas = vertical
           ? fotosSueltas.map((foto) => {
-              // la foto completa, lo más grande que quepa en la caja, centrada a lo ancho
+              // la foto completa, lo más grande que quepa en la caja
               const e = Math.min(cajaV.w / foto.w, cajaV.h / foto.h);
-              const w = foto.w * e;
-              return [
-                {
-                  ...foto,
-                  x: 36 + dxc + (cajaV.w - w) / 2,
-                  y: 0,
-                  w,
-                  h: foto.h * e,
-                },
-              ];
+              const [c] = centrar(
+                [{ ...foto, x: 0, y: 0, w: foto.w * e, h: foto.h * e }],
+                cajaV.w,
+                cajaV.h,
+              );
+              return [{ ...c, x: c.x + 36 + dxc }];
             })
           : proyecto.laminas.map((lam) =>
-              lam.map((foto) => ({ ...foto, y: foto.y + 20 - ORIGEN.y })),
+              centrar(lam, area.width, area.height),
             );
         return (
           <>

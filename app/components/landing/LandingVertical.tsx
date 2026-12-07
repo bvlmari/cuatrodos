@@ -667,20 +667,25 @@ export default function LandingVertical() {
                 className={`${v.fila} ${menuAbierto ? v.atenuada : ""}`}
               >
                 {visibles.map((ses, i) => (
-                  <a
+                  // si la sesión tiene página, al picarle te lleva a ella
+                  <Link
                     key={ses.titulo}
-                    href="#"
+                    href={ses.pagina ? `/proyectos/${ses.pagina}` : "#"}
                     className={`${v.sesion} ${s.hover}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      elegirSesion(i);
-                    }}
+                    onClick={
+                      ses.pagina
+                        ? undefined
+                        : (e) => {
+                            e.preventDefault();
+                            elegirSesion(i);
+                          }
+                    }
                     onMouseEnter={() => elegirSesion(i)}
                   >
                     <span className={v.item} data-ld-side>
                       <span className={v.titulo}>{ses.titulo}</span>
                     </span>
-                  </a>
+                  </Link>
                 ))}
               </div>
 
@@ -699,14 +704,6 @@ export default function LandingVertical() {
                     height={1742}
                   />
                 ))}
-                {/* si la sesión tiene página, al picarle a la foto te lleva a ella */}
-                {actual.pagina && (
-                  <Link
-                    href={`/proyectos/${actual.pagina}`}
-                    className={s.photoLink}
-                    aria-label={actual.titulo}
-                  />
-                )}
               </div>
 
               {/* datos de la sesión que está en la foto */}

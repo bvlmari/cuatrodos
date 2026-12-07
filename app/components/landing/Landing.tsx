@@ -636,11 +636,12 @@ export default function Landing() {
                 </p>
               </div>
               {visibles.map((ses, i) => (
-                <a
+                // si la sesión tiene página, al picarle en la lista te lleva a ella
+                <Link
                   key={ses.titulo}
-                  href="#"
+                  href={ses.pagina ? `/proyectos/${ses.pagina}` : "#"}
                   className={`${s.session} ${s.hover} ${menuAbierto ? s.sessionAtenuada : ""}`}
-                  onClick={noLink}
+                  onClick={ses.pagina ? undefined : noLink}
                   onMouseEnter={() => onHoverSesion(i)}
                 >
                   <span
@@ -650,7 +651,7 @@ export default function Landing() {
                   >
                     {ses.titulo}
                   </span>
-                </a>
+                </Link>
               ))}
             </div>
 
@@ -671,14 +672,6 @@ export default function Landing() {
                     height={1742}
                   />
                 ))}
-                {/* si la sesión tiene página, al picarle a la foto te lleva a ella */}
-                {actual.pagina && (
-                  <Link
-                    href={`/proyectos/${actual.pagina}`}
-                    className={s.photoLink}
-                    aria-label={actual.titulo}
-                  />
-                )}
               </div>
               {/* datos de la sesión que está en la foto */}
               <div className={`${s.info} info-el`}>
