@@ -6,10 +6,12 @@ import { AUTH_COOKIE, isAdminToken } from "./app/utils/auth";
   Todo lo demás (páginas y APIs) es el BOH (Back of House): solo para el admin con sesión iniciada.
 */
 const PUBLIC_PATHS = new Set(["/", "/video", "/acerca", "/registro", "/contacto", "/videos", "/entrar", "/api/auth"]);
+const PUBLIC_PREFIXES = ["/proyectos/"]; // páginas de cada proyecto
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
+  if (PUBLIC_PATHS.has(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p)))
+    return NextResponse.next();
 
   if (isAdminToken(req.cookies.get(AUTH_COOKIE)?.value)) {
     const res = NextResponse.next();

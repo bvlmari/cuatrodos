@@ -699,6 +699,14 @@ export default function LandingVertical() {
                     height={1742}
                   />
                 ))}
+                {/* si la sesión tiene página, al picarle a la foto te lleva a ella */}
+                {actual.pagina && (
+                  <Link
+                    href={`/proyectos/${actual.pagina}`}
+                    className={s.photoLink}
+                    aria-label={actual.titulo}
+                  />
+                )}
               </div>
 
               {/* datos de la sesión que está en la foto */}
