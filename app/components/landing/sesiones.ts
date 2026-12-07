@@ -20,7 +20,7 @@ export type Sesion = {
   portada2?: string; // segunda foto (la de la derecha); si no hay, se repite la portada
   categoria?: Categoria;
   ciudad?: string; // si no se pone, es Tijuana, BC
-  pagina?: string; // si la sesión ya tiene su página (/proyectos/<pagina>), la foto lleva ahí
+  pagina?: string; // si la sesión ya tiene su página (/proyectos/<pagina>), su nombre en la lista lleva ahí
 };
 export const CIUDAD_DEFAULT = "Tijuana, BC";
 

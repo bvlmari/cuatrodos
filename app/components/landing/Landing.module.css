@@ -488,10 +488,3 @@
   margin-top: 62.2px;
 }
 
-/* foto de una sesión con página: toda la foto es la liga */
-.photoLink {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  cursor: pointer;
-}
