@@ -45,6 +45,7 @@ export default function PaginaMarco({
   largo,
   headerFijo = false,
   snap = false,
+  sinTalon = false,
 }: {
   actual: number; // cuál opción del menú es esta página (sale subrayada)
   children: (m: Marco) => ReactNode;
@@ -52,6 +53,7 @@ export default function PaginaMarco({
   largo?: (m: Marco) => number;
   headerFijo?: boolean; // el header se queda arriba mientras haces scroll
   snap?: boolean; // el scroll se acomoda en cada sección
+  sinTalon?: boolean; // páginas de una sola pantalla (proyectos): sin talón ni scroll
 }) {
   const [lienzo, setLienzo] = useState<Lienzo | null>(null);
   const [idioma, setIdioma] = useState<Idioma>("es");
@@ -110,7 +112,7 @@ export default function PaginaMarco({
   const H = lienzo?.h ?? (v ? 1920 : 1080);
   const dxc = (W - base) / 2;
   const dxr = W - base;
-  const talonH = v ? TALON_H.celular : TALON_H.compu;
+  const talonH = sinTalon ? 0 : v ? TALON_H.celular : TALON_H.compu;
 
   const pos = v
     ? {
@@ -224,7 +226,7 @@ export default function PaginaMarco({
       className={`${s.frame} ${a.frame} ${invertido ? s.invertido : ""}`}
       // en línea: el .frame de la landing (overflow hidden) le ganaba al de aquí
       style={{
-        overflowY: "auto",
+        overflowY: sinTalon ? "hidden" : "auto",
         // en celular el scroll va libre
         ...(snap && lienzo && !v ? { scrollSnapType: "y proximity" } : {}),
       }}
@@ -261,7 +263,9 @@ export default function PaginaMarco({
           {!headerFijo && header}
           {children(marco)}
 
-          <Talon vertical={v} ancho={W} top={L} idioma={idioma} />
+          {!sinTalon && (
+            <Talon vertical={v} ancho={W} top={L} idioma={idioma} />
+          )}
         </div>
       )}
     </div>
