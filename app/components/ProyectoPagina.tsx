@@ -21,7 +21,8 @@ import { TEXTOS, VERTICAL, useMedia } from "./landing/comun";
 */
 
 // compu: el recuadro de las fotos va de x = 0 a 1304 (donde empiezan los datos) y de
-// y = 87 (abajo del logo) hasta abajo de la pantalla. Cada lámina va centrada en él.
+// y = 87 (abajo del logo) hasta abajo de la pantalla. Cada lámina va centrada en él, pero
+// las fotos se recortan a 36 antes de los datos (x = 1268): por ahí entran al deslizarse.
 const RECORTE = 1304;
 const RECUADRO_TOP = 87;
 const V_TOP = 300; // celular: dónde empiezan las fotos
@@ -103,7 +104,7 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
           : {
               left: 0,
               top: RECUADRO_TOP,
-              width: RECORTE,
+              width: RECORTE - 36, // las fotos entran y salen a 36 de los datos
               height: alto - RECUADRO_TOP,
             };
         // cada lámina (sus 1 o 2 fotos juntas) centrada en el recuadro
@@ -127,9 +128,7 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
               );
               return [{ ...c, x: c.x + 36 + dxc }];
             })
-          : proyecto.laminas.map((lam) =>
-              centrar(lam, area.width, area.height),
-            );
+          : proyecto.laminas.map((lam) => centrar(lam, RECORTE, area.height));
         return (
           <>
             {/* láminas */}
