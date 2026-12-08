@@ -16,7 +16,7 @@
 
 // Números encima de cada foto (semitransparentes) para identificarlas al editar.
 // Cuando ya quede todo, cámbialo a false y desaparecen.
-export const MOSTRAR_NUMEROS = true;
+export const MOSTRAR_NUMEROS = false;
 
 type Foto = {
   src: string;
