@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import p from "./ProyectoPagina.module.css";
 import PaginaMarco from "./PaginaMarco";
-import { PROYECTOS } from "./proyectos";
+import { MOSTRAR_NUMEROS, PROYECTOS } from "./proyectos";
 import { CIUDAD_DEFAULT, FILTROS, SESIONES } from "./landing/sesiones";
 import { TEXTOS, VERTICAL, useMedia } from "./landing/comun";
 
@@ -159,20 +159,36 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
                     aria-hidden={li !== i}
                   >
                     {lam.map((foto) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={foto.src}
-                        src={foto.src}
-                        alt={`${proyecto.titulo}`}
-                        className={p.foto}
-                        decoding="async"
-                        style={{
-                          left: foto.x,
-                          top: foto.y,
-                          width: foto.w,
-                          height: foto.h,
-                        }}
-                      />
+                      <Fragment key={foto.src}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={foto.src}
+                          alt={`${proyecto.titulo}`}
+                          className={p.foto}
+                          decoding="async"
+                          style={{
+                            left: foto.x,
+                            top: foto.y,
+                            width: foto.w,
+                            height: foto.h,
+                          }}
+                        />
+                        {/* número de la foto (para editar), encima y semitransparente */}
+                        {MOSTRAR_NUMEROS && (
+                          <span
+                            className={p.numero}
+                            style={{
+                              left: foto.x,
+                              top: foto.y,
+                              width: foto.w,
+                              height: foto.h,
+                              fontSize: Math.min(foto.w, foto.h) * 0.28,
+                            }}
+                          >
+                            {String(foto.n).padStart(2, "0")}
+                          </span>
+                        )}
+                      </Fragment>
                     ))}
                   </div>
                 ))}
