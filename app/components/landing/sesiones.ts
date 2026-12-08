@@ -4,6 +4,8 @@
   - portada: foto en public/media/portadas/ (recortada a 1354 x 1742)
   - categoria: para el menú de filtros (Vivienda / Interiores / Comercial / Espacio Público / Obra / Oficinas)
 */
+import { PROYECTOS } from "../proyectos";
+
 export type Categoria =
   | "vivienda"
   | "interiores"
@@ -26,14 +28,13 @@ export const CIUDAD_DEFAULT = "Tijuana, BC";
 
 const p = (archivo: string) => `/media/portadas/${archivo}.jpg`;
 
-export const SESIONES: Sesion[] = [
+const LISTA: Sesion[] = [
   {
     titulo: "Concord Obra",
     por: "Walden",
     year: "2026",
     portada: p("concord-obra"),
     categoria: "obra",
-    pagina: "concord-obra",
   },
   {
     titulo: "Casa Walden",
@@ -193,6 +194,12 @@ export const SESIONES: Sesion[] = [
     categoria: "espacio-publico",
   },
 ];
+
+// cada sesión que tiene su página en proyectos.ts (mismo título) la abre desde la lista
+export const SESIONES: Sesion[] = LISTA.map((s) => ({
+  ...s,
+  pagina: s.pagina ?? PROYECTOS.find((x) => x.titulo === s.titulo)?.slug,
+}));
 
 export const FILTROS: { id: Categoria | "todo"; label: string; en: string }[] =
   [

@@ -60,3 +60,18 @@
 .contacto:hover {
   opacity: 0.75;
 }
+
+/* número de cada foto (para identificarlas al editar): al centro, blanco semitransparente */
+.numero {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.5);
+  text-shadow: 0 0 24px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  user-select: none;
+}
