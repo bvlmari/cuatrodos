@@ -3,9 +3,12 @@
   recorren de lado (como en OBRA_CONCORD.pdf): cada lámina acomoda 1 o 2 fotos en el
   área de la izquierda del diseño de 1920 x 1080 (de x = 36 a 1269); a la derecha, fijos,
   los datos de la sesión.
-  Concord Obra viene de OBRA_CONCORD.pdf; los demás los armé con las fotos de cada carpeta
-  de FOTOS PORTADAS: dos verticales juntas por lámina (a veces del mismo alto y pegadas, a
-  veces una grande y una chica), las horizontales solas cambiando de tamaño.
+  Concord Obra viene de OBRA_CONCORD.pdf; los demás se armaron con las fotos de cada carpeta
+  de FOTOS PORTADAS y las correcciones de Rodolfo. Reglas para todos:
+  - cada foto se muestra en 3:4 (vertical), 4:3 (horizontal) o 16:9 (las horizontales más
+    largas); si el archivo no es exacto, se recorta al centro.
+  - dos fotos pegadas llevan una línea de 5 del color del fondo entre ellas.
+  - "grande y chica": la segunda va más chica, separada y un poco más abajo.
   Cada lámina se centra sola en su recuadro, así que aquí solo importan los tamaños y la
   posición de una foto respecto a la otra. Debajo de cada proyecto está qué archivo
   original es cada número.
@@ -60,7 +63,7 @@ export const PROYECTOS: Proyecto[] = [
       [f("concord-obra", 6, 139.5, 196.9, 1033, 773.2)],
       [
         f("concord-obra", 7, 82.1, 167.2, 578.4, 773.3),
-        f("concord-obra", 8, 660.5, 167.2, 578.5, 773.3),
+        f("concord-obra", 8, 665.5, 167.2, 578.5, 773.3),
       ],
       [f("concord-obra", 9, 362, 196.9, 580, 773.2)],
     ],
@@ -94,20 +97,18 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "R.o.m.a Estudio",
     // carpeta: 2 ROMA ESTUDIO
     laminas: [
-      [f("roma-estudio", 1, 0, 0, 566.5, 850)],
-      [f("roma-estudio", 2, 0, 0, 1232, 821.1)],
-      [f("roma-estudio", 3, 0, 0, 1033, 688.5)],
-      [f("roma-estudio", 4, 0, 0, 566.5, 850)],
-      [f("roma-estudio", 5, 0, 0, 880, 586.5)],
-      [f("roma-estudio", 6, 0, 0, 1232, 821.1)],
-      [f("roma-estudio", 7, 0, 0, 1033, 688.5)],
-      [f("roma-estudio", 8, 0, 0, 880, 586.5)],
-      [f("roma-estudio", 9, 0, 0, 1232, 821.1)],
-      [
-        f("roma-estudio", 10, 0, 0, 515.4, 773.3),
-        f("roma-estudio", 11, 515.4, 0, 515.4, 773.3),
-      ],
-      [f("roma-estudio", 12, 0, 0, 1033, 688.5)],
+      [f("roma-estudio", 1, 0, 0, 637.5, 850)],
+      [f("roma-estudio", 2, 0, 0, 1232, 924.0)],
+      [f("roma-estudio", 3, 0, 0, 1033, 774.8)],
+      [f("roma-estudio", 4, 0, 0, 637.5, 850)],
+      [f("roma-estudio", 5, 0, 0, 880, 660.0)],
+      [f("roma-estudio", 6, 0, 0, 1232, 924.0)],
+      [f("roma-estudio", 7, 0, 0, 1033, 774.8)],
+      [f("roma-estudio", 8, 0, 0, 880, 660.0)],
+      [f("roma-estudio", 9, 0, 0, 1232, 924.0)],
+      [f("roma-estudio", 10, 0, 0, 637.5, 850)],
+      [f("roma-estudio", 11, 0, 0, 637.5, 850)],
+      [f("roma-estudio", 12, 0, 0, 1033, 774.8)],
     ],
     // números:
     //   01 = ROMA ESTUDIO.jpg
@@ -128,16 +129,16 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Proceso de Obra DYCA",
     // carpeta: 3 PROCESOS DE OBRA DYCA
     laminas: [
-      [f("proceso-obra-dyca", 1, 0, 0, 566.5, 850)],
-      [f("proceso-obra-dyca", 2, 0, 0, 1232, 821.1)],
-      [f("proceso-obra-dyca", 3, 0, 0, 1033, 688.5)],
-      [f("proceso-obra-dyca", 4, 0, 0, 880, 586.5)],
-      [f("proceso-obra-dyca", 5, 0, 0, 1232, 821.1)],
+      [f("proceso-obra-dyca", 1, 0, 0, 637.5, 850)],
+      [f("proceso-obra-dyca", 2, 0, 0, 1232, 924.0)],
+      [f("proceso-obra-dyca", 3, 0, 0, 1033, 774.8)],
+      [f("proceso-obra-dyca", 4, 0, 0, 880, 660.0)],
+      [f("proceso-obra-dyca", 5, 0, 0, 1232, 924.0)],
       [
-        f("proceso-obra-dyca", 6, 0, 0, 515.4, 773.3),
-        f("proceso-obra-dyca", 7, 515.4, 0, 515.4, 773.3),
+        f("proceso-obra-dyca", 6, 0, 0, 580.0, 773.3),
+        f("proceso-obra-dyca", 7, 585.0, 0, 580.0, 773.3),
       ],
-      [f("proceso-obra-dyca", 8, 0, 0, 1033, 688.5)],
+      [f("proceso-obra-dyca", 8, 0, 0, 1033, 774.8)],
     ],
     // números:
     //   01 = PROCESO OBRA DYCA.jpg
@@ -154,13 +155,13 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Cineteca Nacional de México",
     // carpeta: 4 CINETECA NACIONAL DE MÉXICO
     laminas: [
-      [f("cineteca-nacional-de-mexico", 1, 0, 0, 566.5, 850)],
-      [f("cineteca-nacional-de-mexico", 2, 0, 0, 1232, 821.1)],
-      [f("cineteca-nacional-de-mexico", 3, 0, 0, 1033, 688.5)],
-      [f("cineteca-nacional-de-mexico", 4, 0, 0, 880, 586.5)],
-      [f("cineteca-nacional-de-mexico", 5, 0, 0, 1232, 821.1)],
-      [f("cineteca-nacional-de-mexico", 6, 0, 0, 1033, 688.5)],
-      [f("cineteca-nacional-de-mexico", 7, 0, 0, 880, 586.5)],
+      [f("cineteca-nacional-de-mexico", 1, 0, 0, 637.5, 850)],
+      [f("cineteca-nacional-de-mexico", 2, 0, 0, 1232, 924.0)],
+      [f("cineteca-nacional-de-mexico", 3, 0, 0, 1033, 774.8)],
+      [f("cineteca-nacional-de-mexico", 4, 0, 0, 880, 660.0)],
+      [f("cineteca-nacional-de-mexico", 5, 0, 0, 1232, 924.0)],
+      [f("cineteca-nacional-de-mexico", 6, 0, 0, 1033, 774.8)],
+      [f("cineteca-nacional-de-mexico", 7, 0, 0, 880, 660.0)],
     ],
     // números:
     //   01 = CINETECA NACIONAL DE MÉXICO.jpg
@@ -176,15 +177,15 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Cineteca Nacional Chapultepec",
     // carpeta: 5 CINETECA NACIONAL CHAPULTEPEC
     laminas: [
-      [f("cineteca-nacional-chapultepec", 1, 0, 0, 566.5, 850)],
-      [f("cineteca-nacional-chapultepec", 2, 0, 0, 1232, 821.1)],
-      [f("cineteca-nacional-chapultepec", 3, 0, 0, 1033, 688.5)],
-      [f("cineteca-nacional-chapultepec", 4, 0, 0, 880, 586.5)],
-      [f("cineteca-nacional-chapultepec", 5, 0, 0, 1232, 821.1)],
-      [f("cineteca-nacional-chapultepec", 6, 0, 0, 566.5, 850)],
-      [f("cineteca-nacional-chapultepec", 7, 0, 0, 1033, 688.5)],
-      [f("cineteca-nacional-chapultepec", 8, 0, 0, 880, 586.5)],
-      [f("cineteca-nacional-chapultepec", 9, 0, 0, 1232, 821.1)],
+      [f("cineteca-nacional-chapultepec", 1, 0, 0, 637.5, 850)],
+      [f("cineteca-nacional-chapultepec", 2, 0, 0, 1232, 924.0)],
+      [f("cineteca-nacional-chapultepec", 3, 0, 0, 1033, 774.8)],
+      [f("cineteca-nacional-chapultepec", 4, 0, 0, 880, 660.0)],
+      [f("cineteca-nacional-chapultepec", 5, 0, 0, 1232, 924.0)],
+      [f("cineteca-nacional-chapultepec", 6, 0, 0, 637.5, 850)],
+      [f("cineteca-nacional-chapultepec", 7, 0, 0, 1033, 774.8)],
+      [f("cineteca-nacional-chapultepec", 8, 0, 0, 880, 660.0)],
+      [f("cineteca-nacional-chapultepec", 9, 0, 0, 1232, 924.0)],
     ],
     // números:
     //   01 = CINETECA NACIONAL CHAPULTEPEC.jpg
@@ -202,19 +203,19 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Francis Calete",
     // carpeta: 6 FRANCIS CALETE
     laminas: [
-      [f("francis-calete", 1, 0, 0, 566.5, 850)],
-      [f("francis-calete", 2, 0, 0, 1232, 821.1)],
-      [f("francis-calete", 3, 0, 0, 1033, 688.5)],
-      [f("francis-calete", 4, 0, 0, 566.5, 850)],
-      [f("francis-calete", 5, 0, 0, 880, 586.5)],
-      [f("francis-calete", 6, 0, 0, 1232, 821.1)],
+      [f("francis-calete", 1, 0, 0, 637.5, 850)],
+      [f("francis-calete", 2, 0, 0, 1232, 924.0)],
+      [f("francis-calete", 3, 0, 0, 1033, 774.8)],
+      [f("francis-calete", 4, 0, 0, 637.5, 850)],
+      [f("francis-calete", 5, 0, 0, 880, 660.0)],
+      [f("francis-calete", 6, 0, 0, 1232, 924.0)],
       [
-        f("francis-calete", 7, 0, 0, 515.4, 773.3),
-        f("francis-calete", 8, 515.4, 0, 515.4, 773.3),
+        f("francis-calete", 7, 0, 0, 580.0, 773.3),
+        f("francis-calete", 8, 585.0, 0, 580.0, 773.3),
       ],
-      [f("francis-calete", 9, 0, 0, 1033, 688.5)],
-      [f("francis-calete", 10, 0, 0, 566.5, 850)],
-      [f("francis-calete", 11, 0, 0, 880, 586.5)],
+      [f("francis-calete", 9, 0, 0, 1033, 774.8)],
+      [f("francis-calete", 10, 0, 0, 637.5, 850)],
+      [f("francis-calete", 11, 0, 0, 880, 660.0)],
     ],
     // números:
     //   01 = FRANCIS.jpg
@@ -234,24 +235,23 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Deportivo “Abejas”",
     // carpeta: 7 DEPORTIVO ABEJAS
     laminas: [
+      [f("deportivo-abejas", 5, 0, 0, 1232, 924.0)],
       [
         f("deportivo-abejas", 1, 0, 0, 580.0, 773.3),
-        f("deportivo-abejas", 2, 580.0, 0, 515.4, 773.3),
+        f("deportivo-abejas", 6, 585.0, 0, 580.0, 773.3),
       ],
-      [f("deportivo-abejas", 3, 0, 0, 1232, 821.1)],
-      [f("deportivo-abejas", 4, 0, 0, 1033, 774.2)],
-      [f("deportivo-abejas", 5, 0, 0, 880, 586.5)],
+      [f("deportivo-abejas", 3, 0, 0, 1033, 774.8)],
+      [f("deportivo-abejas", 4, 0, 0, 880, 660.0)],
+      [f("deportivo-abejas", 2, 0, 0, 637.5, 850)],
+      [f("deportivo-abejas", 7, 0, 0, 637.5, 850)],
       [
-        f("deportivo-abejas", 6, 0, 0, 515.5, 773.5),
-        f("deportivo-abejas", 7, 643.7, 66.2, 383.6, 575.6),
+        f("deportivo-abejas", 10, 0, 0, 613.5, 460.1),
+        f("deportivo-abejas", 8, 618.5, 0, 613.5, 460.1),
       ],
-      [f("deportivo-abejas", 8, 0, 0, 1232, 821.1)],
-      [f("deportivo-abejas", 9, 0, 0, 1033, 688.5)],
-      [f("deportivo-abejas", 10, 0, 0, 880, 586.5)],
-      [f("deportivo-abejas", 11, 0, 0, 1232, 821.1)],
-      [f("deportivo-abejas", 12, 0, 0, 1033, 688.5)],
-      [f("deportivo-abejas", 13, 0, 0, 880, 586.5)],
-      [f("deportivo-abejas", 14, 0, 0, 1232, 821.1)],
+      [f("deportivo-abejas", 9, 0, 0, 1232, 924.0)],
+      [f("deportivo-abejas", 11, 0, 0, 1033, 774.8)],
+      [f("deportivo-abejas", 13, 0, 0, 880, 660.0)],
+      [f("deportivo-abejas", 14, 0, 0, 1232, 924.0)],
     ],
     // números:
     //   01 = DEPORTIVO ABEJAS.jpg
@@ -265,7 +265,7 @@ export const PROYECTOS: Proyecto[] = [
     //   09 = CERRO DE LAS ABEJAS-31.jpg
     //   10 = CERRO DE LAS ABEJAS-36.jpg
     //   11 = CERRO DE LAS ABEJAS-41.jpg
-    //   12 = CERRO DE LAS ABEJAS-42.jpg
+    //   12 = CERRO DE LAS ABEJAS-42.jpg (no se usa)
     //   13 = CERRO DE LAS ABEJAS-51.jpg
     //   14 = CERRO DE LAS ABEJAS-55.jpg
   },
@@ -274,25 +274,22 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Arquitectura Fermentada",
     // carpeta: 8 ARQUITECTURA FERMENTADA
     laminas: [
-      [f("arquitectura-fermentada", 1, 0, 0, 566.5, 850)],
-      [f("arquitectura-fermentada", 2, 0, 0, 1232, 821.1)],
-      [f("arquitectura-fermentada", 3, 0, 0, 1033, 688.5)],
-      [f("arquitectura-fermentada", 4, 0, 0, 880, 586.5)],
-      [f("arquitectura-fermentada", 5, 0, 0, 566.5, 850)],
-      [f("arquitectura-fermentada", 6, 0, 0, 1232, 821.1)],
-      [f("arquitectura-fermentada", 7, 0, 0, 1033, 688.5)],
-      [f("arquitectura-fermentada", 8, 0, 0, 566.5, 850)],
-      [f("arquitectura-fermentada", 9, 0, 0, 880, 586.5)],
-      [f("arquitectura-fermentada", 10, 0, 0, 566.5, 850)],
-      [f("arquitectura-fermentada", 11, 0, 0, 1232, 821.1)],
-      [f("arquitectura-fermentada", 12, 0, 0, 1033, 688.5)],
-      [f("arquitectura-fermentada", 13, 0, 0, 880, 586.5)],
-      [f("arquitectura-fermentada", 14, 0, 0, 1232, 821.1)],
-      [f("arquitectura-fermentada", 15, 0, 0, 1033, 688.5)],
+      [f("arquitectura-fermentada", 6, 0, 0, 1232, 924.0)],
+      [f("arquitectura-fermentada", 3, 0, 0, 1033, 774.8)],
+      [f("arquitectura-fermentada", 4, 0, 0, 880, 660.0)],
+      [f("arquitectura-fermentada", 5, 0, 0, 637.5, 850)],
+      [f("arquitectura-fermentada", 7, 0, 0, 1232, 924.0)],
+      [f("arquitectura-fermentada", 8, 0, 0, 637.5, 850)],
+      [f("arquitectura-fermentada", 9, 0, 0, 1033, 774.8)],
+      [f("arquitectura-fermentada", 10, 0, 0, 637.5, 850)],
+      [f("arquitectura-fermentada", 11, 0, 0, 880, 660.0)],
+      [f("arquitectura-fermentada", 12, 0, 0, 1232, 924.0)],
+      [f("arquitectura-fermentada", 13, 0, 0, 1033, 774.8)],
+      [f("arquitectura-fermentada", 14, 0, 0, 880, 660.0)],
     ],
     // números:
-    //   01 = ARQUITECTURA FERMENTADA.jpg
-    //   02 = ARQUITECTURA FERMENTADA-3.jpg
+    //   01 = ARQUITECTURA FERMENTADA.jpg (no se usa)
+    //   02 = ARQUITECTURA FERMENTADA-3.jpg (no se usa)
     //   03 = ARQUITECTURA FERMENTADA-4.jpg
     //   04 = ARQUITECTURA FERMENTADA-8.jpg
     //   05 = ARQUITECTURA FERMENTADA-11.jpg
@@ -305,32 +302,30 @@ export const PROYECTOS: Proyecto[] = [
     //   12 = ARQUITECTURA FERMENTADA-30.jpg
     //   13 = ARQUITECTURA FERMENTADA-35.jpg
     //   14 = ARQUITECTURA FERMENTADA-37.jpg
-    //   15 = ARQUITECTURA FERMENTADA-42.jpg
+    //   15 = ARQUITECTURA FERMENTADA-42.jpg (no se usa)
   },
   {
     slug: "burger-crib",
     titulo: "Burger Crib",
     // carpeta: 9 BURGER CRIB
     laminas: [
-      [f("burger-crib", 1, 0, 0, 637.5, 850)],
-      [f("burger-crib", 2, 0, 0, 1232, 821.1)],
+      [f("burger-crib", 2, 0, 0, 1232, 924.0)],
       [
-        f("burger-crib", 3, 0, 0, 515.4, 773.3),
-        f("burger-crib", 4, 515.4, 0, 515.4, 773.3),
+        f("burger-crib", 3, 0, 0, 580.0, 773.3),
+        f("burger-crib", 4, 585.0, 0, 580.0, 773.3),
       ],
-      [f("burger-crib", 5, 0, 0, 1033, 688.5)],
-      [f("burger-crib", 6, 0, 0, 880, 660.0)],
+      [f("burger-crib", 6, 0, 0, 1033, 774.8)],
       [
         f("burger-crib", 7, 0, 0, 580.1, 773.5),
-        f("burger-crib", 8, 708.3, 66.2, 383.6, 575.6),
+        f("burger-crib", 8, 708.3, 66.2, 431.7, 575.6),
       ],
     ],
     // números:
-    //   01 = BURGER CRIB.jpg
+    //   01 = BURGER CRIB.jpg (no se usa)
     //   02 = BURGER CRIB-2.jpg
     //   03 = BURGER CRIB-7.jpg
     //   04 = BURGER CRIB-11.jpg
-    //   05 = BURGER CRIB-12.jpg
+    //   05 = BURGER CRIB-12.jpg (no se usa)
     //   06 = BURGER CRIB-20.jpg
     //   07 = BURGER CRIB-30.jpg
     //   08 = BURGER CRIB-34.jpg
@@ -341,17 +336,17 @@ export const PROYECTOS: Proyecto[] = [
     // carpeta: 10 EL MAYAB
     laminas: [
       [f("el-mayab", 1, 0, 0, 637.5, 850)],
-      [f("el-mayab", 2, 0, 0, 1232, 821.1)],
-      [f("el-mayab", 3, 0, 0, 1033, 688.5)],
-      [f("el-mayab", 4, 0, 0, 566.5, 850)],
-      [f("el-mayab", 5, 0, 0, 880, 586.5)],
-      [f("el-mayab", 6, 0, 0, 566.5, 850)],
-      [f("el-mayab", 7, 0, 0, 1232, 821.1)],
-      [f("el-mayab", 8, 0, 0, 1033, 688.5)],
-      [f("el-mayab", 9, 0, 0, 566.5, 850)],
-      [f("el-mayab", 10, 0, 0, 880, 586.5)],
-      [f("el-mayab", 11, 0, 0, 1232, 821.1)],
-      [f("el-mayab", 12, 0, 0, 1033, 688.5)],
+      [f("el-mayab", 2, 0, 0, 1232, 924.0)],
+      [f("el-mayab", 3, 0, 0, 1033, 774.8)],
+      [f("el-mayab", 4, 0, 0, 637.5, 850)],
+      [f("el-mayab", 5, 0, 0, 880, 660.0)],
+      [f("el-mayab", 6, 0, 0, 637.5, 850)],
+      [f("el-mayab", 7, 0, 0, 1232, 924.0)],
+      [f("el-mayab", 8, 0, 0, 1033, 774.8)],
+      [f("el-mayab", 9, 0, 0, 637.5, 850)],
+      [f("el-mayab", 10, 0, 0, 880, 660.0)],
+      [f("el-mayab", 11, 0, 0, 1232, 924.0)],
+      [f("el-mayab", 12, 0, 0, 1033, 774.8)],
     ],
     // números:
     //   01 = EL MAYAB.jpg
@@ -372,23 +367,21 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Quápsula",
     // carpeta: 11 QUAPSULA
     laminas: [
-      [
-        f("quapsula", 1, 0, 0, 580.0, 773.3),
-        f("quapsula", 2, 580.0, 0, 580.0, 773.3),
-      ],
+      [f("quapsula", 1, 0, 0, 637.5, 850)],
+      [f("quapsula", 2, 0, 0, 637.5, 850)],
       [
         f("quapsula", 3, 0, 0, 580.1, 773.5),
         f("quapsula", 4, 708.3, 66.2, 431.7, 575.6),
       ],
       [f("quapsula", 5, 0, 0, 1232, 924.0)],
+      [f("quapsula", 6, 0, 0, 637.5, 850)],
       [
-        f("quapsula", 6, 0, 0, 580.0, 773.3),
-        f("quapsula", 7, 580.0, 0, 580.0, 773.3),
+        f("quapsula", 7, 0, 0, 580.0, 773.3),
+        f("quapsula", 8, 585.0, 0, 580.0, 773.3),
       ],
-      [f("quapsula", 8, 0, 0, 637.5, 850)],
       [f("quapsula", 9, 0, 0, 1033, 774.8)],
-      [f("quapsula", 10, 0, 0, 880, 660.0)],
-      [f("quapsula", 11, 0, 0, 1232, 924.0)],
+      [f("quapsula", 11, 0, 0, 880, 660.0)],
+      [f("quapsula", 10, 0, 0, 1232, 924.0)],
     ],
     // números:
     //   01 = QUÁPSULA.jpg
@@ -408,17 +401,17 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "CRIA",
     // carpeta: 12 CRIA
     laminas: [
-      [f("cria", 1, 0, 0, 566.5, 850)],
-      [f("cria", 2, 0, 0, 1232, 821.1)],
-      [f("cria", 3, 0, 0, 515.4, 773.3), f("cria", 4, 515.4, 0, 515.4, 773.3)],
-      [f("cria", 5, 0, 0, 1033, 688.5)],
-      [f("cria", 6, 0, 0, 566.5, 850)],
-      [f("cria", 7, 0, 0, 880, 586.5)],
-      [f("cria", 8, 0, 0, 566.5, 850)],
-      [f("cria", 9, 0, 0, 1232, 821.1)],
-      [f("cria", 10, 0, 0, 566.5, 850)],
-      [f("cria", 11, 0, 0, 1033, 688.5)],
-      [f("cria", 12, 0, 0, 566.5, 850)],
+      [f("cria", 1, 0, 0, 637.5, 850)],
+      [f("cria", 2, 0, 0, 1232, 924.0)],
+      [f("cria", 3, 0, 0, 580.0, 773.3), f("cria", 4, 585.0, 0, 580.0, 773.3)],
+      [f("cria", 5, 0, 0, 1033, 774.8)],
+      [f("cria", 6, 0, 0, 637.5, 850)],
+      [f("cria", 7, 0, 0, 880, 660.0)],
+      [f("cria", 8, 0, 0, 637.5, 850)],
+      [f("cria", 9, 0, 0, 1232, 924.0)],
+      [f("cria", 10, 0, 0, 637.5, 850)],
+      [f("cria", 11, 0, 0, 1033, 774.8)],
+      [f("cria", 12, 0, 0, 637.5, 850)],
     ],
     // números:
     //   01 = CRIA.jpg
@@ -439,10 +432,8 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Sala Phelts",
     // carpeta: 13 SALA PHELTS
     laminas: [
-      [
-        f("sala-phelts", 1, 0, 0, 580.0, 773.3),
-        f("sala-phelts", 2, 580.0, 0, 580.0, 773.3),
-      ],
+      [f("sala-phelts", 1, 0, 0, 637.5, 850)],
+      [f("sala-phelts", 2, 0, 0, 637.5, 850)],
       [
         f("sala-phelts", 3, 0, 0, 580.1, 773.5),
         f("sala-phelts", 4, 708.3, 66.2, 431.7, 575.6),
@@ -451,7 +442,7 @@ export const PROYECTOS: Proyecto[] = [
       [f("sala-phelts", 6, 0, 0, 1232, 924.0)],
       [
         f("sala-phelts", 7, 0, 0, 580.0, 773.3),
-        f("sala-phelts", 8, 580.0, 0, 580.0, 773.3),
+        f("sala-phelts", 8, 585.0, 0, 580.0, 773.3),
       ],
     ],
     // números:
@@ -471,10 +462,7 @@ export const PROYECTOS: Proyecto[] = [
     laminas: [
       [f("casa-de-las-ideas", 1, 0, 0, 637.5, 850)],
       [f("casa-de-las-ideas", 2, 0, 0, 1232, 924.0)],
-      [
-        f("casa-de-las-ideas", 3, 0, 0, 580.0, 773.3),
-        f("casa-de-las-ideas", 4, 580.0, 0, 580.0, 773.3),
-      ],
+      [f("casa-de-las-ideas", 3, 0, 0, 637.5, 850)],
       [f("casa-de-las-ideas", 5, 0, 0, 1033, 774.8)],
       [
         f("casa-de-las-ideas", 6, 0, 0, 580.1, 773.5),
@@ -487,7 +475,7 @@ export const PROYECTOS: Proyecto[] = [
     //   01 = CASA DE LAS IDEAS.jpg
     //   02 = CDLIR-3.jpg
     //   03 = CDLIR-4.jpg
-    //   04 = CDLIR-10.jpg
+    //   04 = CDLIR-10.jpg (no se usa)
     //   05 = CDLIR-13.jpg
     //   06 = CDLIR-15.jpg
     //   07 = CDLIR-16.jpg
@@ -499,18 +487,16 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Parque Xicoténcatl",
     // carpeta: 15 PARQUE XICOTÉNCATL
     laminas: [
-      [
-        f("parque-xicotencatl", 1, 0, 0, 580.0, 773.3),
-        f("parque-xicotencatl", 2, 580.0, 0, 580.0, 773.3),
-      ],
+      [f("parque-xicotencatl", 1, 0, 0, 637.5, 850)],
+      [f("parque-xicotencatl", 2, 0, 0, 637.5, 850)],
       [
         f("parque-xicotencatl", 3, 0, 0, 580.1, 773.5),
-        f("parque-xicotencatl", 4, 708.3, 66.2, 431.7, 575.6),
+        f("parque-xicotencatl", 5, 708.3, 66.2, 575.6, 431.7),
       ],
-      [f("parque-xicotencatl", 5, 0, 0, 1232, 821.1)],
+      [f("parque-xicotencatl", 4, 0, 0, 637.5, 850)],
       [
         f("parque-xicotencatl", 6, 0, 0, 580.0, 773.3),
-        f("parque-xicotencatl", 7, 580.0, 0, 580.0, 773.3),
+        f("parque-xicotencatl", 7, 585.0, 0, 580.0, 773.3),
       ],
       [
         f("parque-xicotencatl", 8, 0, 0, 580.1, 773.5),
@@ -518,7 +504,7 @@ export const PROYECTOS: Proyecto[] = [
       ],
       [
         f("parque-xicotencatl", 10, 0, 0, 580.0, 773.3),
-        f("parque-xicotencatl", 11, 580.0, 0, 580.0, 773.3),
+        f("parque-xicotencatl", 11, 585.0, 0, 580.0, 773.3),
       ],
     ],
     // números:
@@ -539,18 +525,16 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "SummitMMA",
     // carpeta: 16 SUMMITMMA
     laminas: [
-      [
-        f("summitmma", 1, 0, 0, 580.0, 773.3),
-        f("summitmma", 2, 580.0, 0, 580.0, 773.3),
-      ],
+      [f("summitmma", 1, 0, 0, 637.5, 850)],
+      [f("summitmma", 2, 0, 0, 637.5, 850)],
       [f("summitmma", 3, 0, 0, 1232, 924.0)],
       [
-        f("summitmma", 4, 0, 0, 580.1, 773.5),
-        f("summitmma", 5, 708.3, 66.2, 431.7, 575.6),
+        f("summitmma", 5, 0, 0, 580.1, 773.5),
+        f("summitmma", 4, 708.3, 66.2, 431.7, 575.6),
       ],
       [
         f("summitmma", 6, 0, 0, 580.0, 773.3),
-        f("summitmma", 7, 580.0, 0, 580.0, 773.3),
+        f("summitmma", 7, 585.0, 0, 580.0, 773.3),
       ],
       [f("summitmma", 8, 0, 0, 1033, 581.1)],
       [f("summitmma", 9, 0, 0, 637.5, 850)],
@@ -573,18 +557,14 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Border Medical Suites",
     // carpeta: 17 BORDER MEDICAL SUITES
     laminas: [
+      [f("border-medical-suites", 1, 0, 0, 637.5, 850)],
+      [f("border-medical-suites", 2, 0, 0, 637.5, 850)],
+      [f("border-medical-suites", 3, 0, 0, 637.5, 850)],
       [
-        f("border-medical-suites", 1, 0, 0, 580.0, 773.3),
-        f("border-medical-suites", 2, 580.0, 0, 580.0, 773.3),
-      ],
-      [
-        f("border-medical-suites", 3, 0, 0, 580.1, 773.5),
+        f("border-medical-suites", 5, 0, 0, 580.1, 773.5),
         f("border-medical-suites", 4, 708.3, 66.2, 431.7, 575.6),
       ],
-      [
-        f("border-medical-suites", 5, 0, 0, 580.0, 773.3),
-        f("border-medical-suites", 6, 580.0, 0, 580.0, 773.3),
-      ],
+      [f("border-medical-suites", 6, 0, 0, 637.5, 850)],
     ],
     // números:
     //   01 = BORDER MEDICAL.jpg
@@ -601,7 +581,7 @@ export const PROYECTOS: Proyecto[] = [
     laminas: [
       [
         f("canela-pinta", 1, 0, 0, 580.0, 773.3),
-        f("canela-pinta", 2, 580.0, 0, 580.0, 773.3),
+        f("canela-pinta", 2, 585.0, 0, 580.0, 773.3),
       ],
       [
         f("canela-pinta", 3, 0, 0, 580.1, 773.5),
@@ -611,7 +591,7 @@ export const PROYECTOS: Proyecto[] = [
       [f("canela-pinta", 6, 0, 0, 1232, 924.0)],
       [
         f("canela-pinta", 7, 0, 0, 580.0, 773.3),
-        f("canela-pinta", 8, 580.0, 0, 580.0, 773.3),
+        f("canela-pinta", 8, 585.0, 0, 580.0, 773.3),
       ],
       [f("canela-pinta", 9, 0, 0, 1033, 774.8)],
     ],
@@ -631,32 +611,28 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Colaboratorio",
     // carpeta: 19 COLABORATORIO
     laminas: [
-      [f("colaboratorio", 1, 0, 0, 637.5, 850)],
-      [f("colaboratorio", 2, 0, 0, 1232, 693.0)],
-      [f("colaboratorio", 3, 0, 0, 1033, 774.8)],
-      [f("colaboratorio", 4, 0, 0, 637.5, 850)],
-      [f("colaboratorio", 5, 0, 0, 880, 660.0)],
       [f("colaboratorio", 6, 0, 0, 1232, 924.0)],
+      [f("colaboratorio", 3, 0, 0, 1033, 774.8)],
+      [f("colaboratorio", 5, 0, 0, 880, 660.0)],
       [
         f("colaboratorio", 7, 0, 0, 580.0, 773.3),
-        f("colaboratorio", 8, 580.0, 0, 580.0, 773.3),
+        f("colaboratorio", 8, 585.0, 0, 580.0, 773.3),
       ],
       [
         f("colaboratorio", 9, 0, 0, 580.1, 773.5),
         f("colaboratorio", 10, 708.3, 66.2, 431.7, 575.6),
       ],
-      [
-        f("colaboratorio", 11, 0, 0, 580.0, 773.3),
-        f("colaboratorio", 12, 580.0, 0, 580.0, 773.3),
-      ],
+      [f("colaboratorio", 11, 0, 0, 637.5, 850)],
+      [f("colaboratorio", 12, 0, 0, 637.5, 850)],
       [f("colaboratorio", 13, 0, 0, 637.5, 850)],
-      [f("colaboratorio", 14, 0, 0, 1033, 774.8)],
+      [f("colaboratorio", 14, 0, 0, 1232, 924.0)],
+      [f("colaboratorio", 2, 0, 0, 1033, 581.1)],
     ],
     // números:
-    //   01 = COLABORATORIO.jpg
+    //   01 = COLABORATORIO.jpg (no se usa)
     //   02 = SESION EQUIPO REDO.jpg
     //   03 = ULTIMAS OFICINA-2.jpg
-    //   04 = ULTIMAS OFICINA-3.jpg
+    //   04 = ULTIMAS OFICINA-3.jpg (no se usa)
     //   05 = ULTIMAS OFICINA-6.jpg
     //   06 = ULTIMAS OFICINA-8.jpg
     //   07 = ULTIMAS OFICINA-10.jpg
@@ -673,10 +649,7 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Piezas",
     // carpeta: 20 PIEZAS
     laminas: [
-      [
-        f("piezas", 1, 0, 0, 580.0, 773.3),
-        f("piezas", 2, 580.0, 0, 580.0, 773.3),
-      ],
+      [f("piezas", 2, 0, 0, 637.5, 850)],
       [f("piezas", 3, 0, 0, 637.5, 850)],
       [f("piezas", 4, 0, 0, 1232, 924.0)],
       [
@@ -685,11 +658,11 @@ export const PROYECTOS: Proyecto[] = [
       ],
       [
         f("piezas", 7, 0, 0, 580.0, 773.3),
-        f("piezas", 8, 580.0, 0, 435.0, 773.3),
+        f("piezas", 8, 585.0, 0, 580.0, 773.3),
       ],
     ],
     // números:
-    //   01 = PIEZAS.jpg
+    //   01 = PIEZAS.jpg (no se usa)
     //   02 = PIEZAS CUARTO c.jpg
     //   03 = PIEZAS CUARTO-7.jpg
     //   04 = PIEZAS CUARTO-9.jpg
@@ -703,24 +676,24 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Colección Henry",
     // carpeta: 21 COLECCION HENRY
     laminas: [
-      [f("coleccion-henry", 1, 0, 0, 1232, 821.1)],
-      [f("coleccion-henry", 2, 0, 0, 1033, 688.5)],
+      [f("coleccion-henry", 1, 0, 0, 1232, 924.0)],
+      [f("coleccion-henry", 2, 0, 0, 1033, 774.8)],
       [
-        f("coleccion-henry", 3, 0, 0, 515.4, 773.3),
-        f("coleccion-henry", 4, 515.4, 0, 580.0, 773.3),
+        f("coleccion-henry", 4, 0, 0, 580.1, 773.5),
+        f("coleccion-henry", 9, 708.3, 66.2, 431.7, 575.6),
       ],
-      [f("coleccion-henry", 5, 0, 0, 566.5, 850)],
       [f("coleccion-henry", 6, 0, 0, 880, 660.0)],
-      [f("coleccion-henry", 7, 0, 0, 1232, 821.1)],
-      [f("coleccion-henry", 8, 0, 0, 1033, 688.5)],
-      [
-        f("coleccion-henry", 9, 0, 0, 580.1, 773.5),
-        f("coleccion-henry", 10, 708.3, 66.2, 431.7, 575.6),
-      ],
+      [f("coleccion-henry", 7, 0, 0, 1232, 924.0)],
       [
         f("coleccion-henry", 11, 0, 0, 580.0, 773.3),
-        f("coleccion-henry", 12, 580.0, 0, 580.0, 773.3),
+        f("coleccion-henry", 12, 585.0, 0, 580.0, 773.3),
       ],
+      [
+        f("coleccion-henry", 3, 0, 0, 580.0, 773.3),
+        f("coleccion-henry", 5, 585.0, 0, 580.0, 773.3),
+      ],
+      [f("coleccion-henry", 8, 0, 0, 1033, 774.8)],
+      [f("coleccion-henry", 10, 0, 0, 637.5, 850)],
     ],
     // números:
     //   01 = COLECCIÓN HENRY.jpg
@@ -741,24 +714,21 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Casa Walden",
     // carpeta: 22 CASA WALDEN
     laminas: [
-      [f("casa-walden", 1, 0, 0, 566.5, 850)],
-      [f("casa-walden", 2, 0, 0, 1232, 821.1)],
-      [f("casa-walden", 3, 0, 0, 1033, 688.5)],
+      [f("casa-walden", 1, 0, 0, 637.5, 850)],
+      [f("casa-walden", 2, 0, 0, 1232, 924.0)],
+      [f("casa-walden", 3, 0, 0, 1033, 774.8)],
       [
-        f("casa-walden", 4, 0, 0, 515.4, 773.3),
-        f("casa-walden", 5, 515.4, 0, 580.0, 773.3),
+        f("casa-walden", 4, 0, 0, 580.0, 773.3),
+        f("casa-walden", 5, 585.0, 0, 580.0, 773.3),
       ],
+      [f("casa-walden", 6, 0, 0, 637.5, 850)],
+      [f("casa-walden", 7, 0, 0, 637.5, 850)],
       [
-        f("casa-walden", 6, 0, 0, 515.5, 773.5),
-        f("casa-walden", 7, 643.7, 66.2, 383.6, 575.6),
-      ],
-      [
-        f("casa-walden", 8, 0, 0, 580.0, 773.3),
-        f("casa-walden", 9, 580.0, 0, 580.0, 773.3),
+        f("casa-walden", 11, 0, 0, 580.1, 773.5),
+        f("casa-walden", 9, 708.3, 66.2, 431.7, 575.6),
       ],
       [f("casa-walden", 10, 0, 0, 880, 660.0)],
-      [f("casa-walden", 11, 0, 0, 566.5, 850)],
-      [f("casa-walden", 12, 0, 0, 1232, 821.1)],
+      [f("casa-walden", 12, 0, 0, 1232, 924.0)],
     ],
     // números:
     //   01 = CASA WALDEN.jpg
@@ -768,7 +738,7 @@ export const PROYECTOS: Proyecto[] = [
     //   05 = CW EDITADAS N-6.jpg
     //   06 = CW EDITADAS_-7.jpg
     //   07 = CW EDITADAS_-9.jpg
-    //   08 = CW EDITADAS_-11.jpg
+    //   08 = CW EDITADAS_-11.jpg (no se usa)
     //   09 = CW EDITADAS_-13.jpg
     //   10 = CW EDITADAS_-15.jpg
     //   11 = CW EDITADAS_-19.jpg
