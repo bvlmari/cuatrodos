@@ -51,14 +51,14 @@ export const VIDEOS: Video[] = [
     vimeo: "1246130985",
     prop: 16 / 9,
     es: {
-      titulo: [{ t: "Arranque Casa La Presa", bold: true }],
+      titulo: [{ t: "Arranque de Obra" }, { t: "Casa La Presa", bold: true }],
       texto: [
         "Documentación de arranque de obra en Casa La Presa por **Tierra Estudio.**",
         "Se capturó la esencia del primer día de trabajo en una obra y sus respectivos trabajos preliminares como limpieza de terreno, demolición de elementos existentes, trabajos con maquinaria pesada, etc.",
       ],
     },
     en: {
-      titulo: [{ t: "Arranque Casa La Presa", bold: true }],
+      titulo: [{ t: "Arranque de Obra" }, { t: "Casa La Presa", bold: true }],
       texto: [
         "Documentation of the start of construction at Casa La Presa by **Tierra Estudio.**",
         "It captures the essence of the first day of work on a site and its preliminary tasks, such as clearing the land, demolishing existing elements, work with heavy machinery, etc.",
