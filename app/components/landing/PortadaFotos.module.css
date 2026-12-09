@@ -1,0 +1,85 @@
+/* Portada de fotos (PORTADA_FOTOS.pdf). Medidas en unidades del diseño de 1920 de ancho
+   (compu) o 1080 (celular): --u es lo que mide una unidad en la pantalla. */
+.portada {
+  display: none; /* solo sale cuando el script de arriba la activa */
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #fefbf2;
+  --u: calc(100vw / 1920);
+  transition: opacity 0.95s ease;
+}
+:global(html.cd-portada-activa) .portada {
+  display: block;
+}
+.fuera {
+  opacity: 0;
+  pointer-events: none;
+}
+.contenido {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.65s ease;
+}
+.desvanecido {
+  opacity: 0;
+}
+
+.reticula {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: calc(5 * var(--u)); /* franja beige de 5 entre cada foto */
+  opacity: 0;
+  transition: opacity 1s ease; /* todas juntas */
+}
+.visible {
+  opacity: 1;
+}
+.foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+/* compu: 24 fotos */
+.foto:nth-child(n + 25) {
+  display: none;
+}
+
+/* el rectángulo del centro (207 x 51): es el botón para entrar */
+.rect {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(207 * var(--u));
+  height: calc(51 * var(--u));
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: #213550;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+.rect:hover,
+.rect:focus-visible {
+  background: #3a5273; /* un poco más claro al pasar el cursor */
+  outline: none;
+}
+
+/* celular (vertical): 3 x 6, unidades de 1080 */
+@media (orientation: portrait) {
+  .portada {
+    --u: calc(100vw / 1080);
+  }
+  .reticula {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+  }
+  .foto:nth-child(n + 19) {
+    display: none;
+  }
+}
