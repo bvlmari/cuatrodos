@@ -377,6 +377,8 @@
 .footInfo {
   right: 36px;
   font-size: 17.5px;
+  /* datos de contacto un tono más bajo que el menú (jerarquía) */
+  color: color-mix(in srgb, var(--ld-fondo) 58%, var(--ld-tinta));
 }
 .footCredit {
   left: 0;
