@@ -8,7 +8,8 @@ import { CONTACTO, TEXTOS, type Idioma } from "./landing/comun";
 /*
   Talón (contacto) de todas las páginas (horizontal.pdf / vertical.pdf, pág. 5).
   - compu: 316 de alto; menú (Fotografía, Video, Registro, Acerca) en 28 a la izquierda;
-    a la derecha "Contacto" y los datos, también en 28, con el mismo espaciado que el menú.
+    a la derecha "Contacto" y los datos, también en 28 pero en un tono más bajo; el menú
+    se reparte para empezar y terminar a la misma altura que la columna de la derecha.
   - celular: 345 de alto; menú en 45 a la izquierda y los datos en 45 a la derecha,
     a la misma altura (sin título).
   Se dibuja en unidades del diseño (1920 o 1080 de ancho); quien lo usa lo escala.
@@ -37,9 +38,11 @@ export default function Talon({
   alInicio?: () => void; // en la página de fotos, "Foto" solo sube al inicio
 }) {
   const tx = TEXTOS[idioma];
+  // compu: el menú ocupa lo mismo que la columna de la derecha ("Contacto" arriba y el
+  // último dato abajo), repartido parejo
   const navTop = vertical
     ? [37.5, 110.9, 183.7, 261.1]
-    : [42, 89.2, 137.6, 186];
+    : [42, 106.1, 170.3, 234.4];
   const infoTop = vertical ? navTop : [89.2, 137.6, 186, 234.4];
   const grande = vertical ? 45 : 28;
   const chico = grande;
