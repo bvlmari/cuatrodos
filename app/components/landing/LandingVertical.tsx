@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
-import Talon from "../Talon";
+import Talon, { TALON_H } from "../Talon";
 import v from "./LandingVertical.module.css";
 import {
   CIUDAD_DEFAULT,
@@ -50,10 +50,10 @@ import {
 
 const W = 1080;
 const H = 1920; // diseño de 1080 x 1920; en pantallas más alargadas (iPhone) la página se alarga, sin barras
-const FOOT_H = 345; // talón vertical (más alto que en horizontal)
+const FOOT_H = TALON_H.celular; // talón vertical
 // foto de margen a margen, debajo de la fila de sesiones; abajo los datos de la sesión
-const FOTO_H = 1302.5;
-const INFO_TOP = 1743.2;
+const FOTO_H = 1290;
+const INFO_TOP = 1746;
 const NAV_HREFS = ["/", "/video", "/registro", "/acerca", "/contacto"];
 
 // tiempos de la entrada (los mismos de la horizontal)
@@ -139,6 +139,7 @@ export default function LandingVertical() {
   const [idioma, setIdioma] = useState<Idioma>("es");
   const [invertido, setInvertido] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [listaAbierta, setListaAbierta] = useState(false); // "Proyectos": lista vertical
   const [actual, setActual] = useState<Sesion>(SESIONES[0]); // la sesión de la foto
   const menuRef = useRef<HTMLDivElement>(null);
   // el menú se cierra al tocar afuera o con Esc
@@ -159,10 +160,6 @@ export default function LandingVertical() {
   }, [menuAbierto]);
   const activo = useMedia(VERTICAL) === true;
   const tx = TEXTOS[idioma];
-  const nombreCategoria = (c?: Categoria) => {
-    const f = FILTROS.find((x) => x.id === c);
-    return f ? (idioma === "en" ? f.en : f.label) : "";
-  };
 
   const visibles = useMemo(
     () =>
@@ -620,7 +617,17 @@ export default function LandingVertical() {
               {/* "Proyectos" + menú de filtros ("Todo"): al darle clic se despliegan las categorías */}
               <div ref={menuRef} className={v.filtros}>
                 <span className={v.filtroWrap} data-ld-filter>
-                  <span className={v.filtro}>{T_(tx.proyectos)}</span>
+                  <button
+                    type="button"
+                    className={`${v.filtro} ${v.proyectosBoton} ${listaAbierta ? v.proyectosAbierto : ""}`}
+                    aria-expanded={listaAbierta}
+                    onClick={() => {
+                      setMenuAbierto(false);
+                      setListaAbierta((x) => !x);
+                    }}
+                  >
+                    {T_(tx.proyectos)}
+                  </button>
                   <span className={v.ancla}>
                     <button
                       type="button"
@@ -671,7 +678,7 @@ export default function LandingVertical() {
               {/* sesiones: fila que se desliza en horizontal */}
               <div
                 ref={filaRef}
-                className={`${v.fila} ${menuAbierto ? v.atenuada : ""}`}
+                className={`${v.fila} ${menuAbierto || listaAbierta ? v.atenuada : ""}`}
               >
                 {visibles.map((ses, i) => (
                   // si la sesión tiene página, al picarle te lleva a ella
@@ -692,6 +699,33 @@ export default function LandingVertical() {
                     <span className={v.item} data-ld-side>
                       <span className={v.titulo}>{ses.titulo}</span>
                     </span>
+                  </Link>
+                ))}
+              </div>
+
+              {/* "Proyectos": la lista en vertical (como en la compu), encima de la foto */}
+              <div
+                className={`${v.listaV} ${listaAbierta && !menuAbierto ? v.listaAbierta : ""}`}
+                aria-hidden={!listaAbierta}
+              >
+                {visibles.map((ses, i) => (
+                  <Link
+                    key={ses.titulo}
+                    href={ses.pagina ? `/proyectos/${ses.pagina}` : "#"}
+                    className={`${v.listaItem} ${s.hover}`}
+                    style={{ transitionDelay: `${listaAbierta ? Math.min(i, 14) * 0.035 : 0}s` }}
+                    tabIndex={listaAbierta ? 0 : -1}
+                    onClick={
+                      ses.pagina
+                        ? undefined
+                        : (e) => {
+                            e.preventDefault();
+                            setListaAbierta(false);
+                            elegirSesion(i);
+                          }
+                    }
+                  >
+                    <span className={v.listaTitulo}>{ses.titulo}</span>
                   </Link>
                 ))}
               </div>
@@ -725,11 +759,9 @@ export default function LandingVertical() {
                       </span>
                     )}
                   </p>
+                  {/* sin la categoría: ciudad · año (menos texto junto al talón) */}
                   <p className={v.infoDato}>
-                    {nombreCategoria(actual.categoria)}
-                  </p>
-                  <p className={v.infoDato}>
-                    {actual.ciudad ?? CIUDAD_DEFAULT} {actual.year}
+                    {actual.ciudad ?? CIUDAD_DEFAULT} · {actual.year}
                   </p>
                 </div>
               </div>

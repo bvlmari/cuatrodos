@@ -15,7 +15,7 @@ import { CONTACTO, TEXTOS, type Idioma } from "./landing/comun";
   Se dibuja en unidades del diseño (1920 o 1080 de ancho); quien lo usa lo escala.
 */
 
-export const TALON_H = { compu: 316, celular: 345 };
+export const TALON_H = { compu: 316, celular: 440 };
 
 // a dónde lleva cada opción del menú del talón: Foto, Video, Registro, Acerca
 const HREFS = ["/", "/video", "/registro", "/acerca"];
@@ -41,11 +41,11 @@ export default function Talon({
   // compu: el menú ocupa lo mismo que la columna de la derecha ("Contacto" arriba y el
   // último dato abajo), repartido parejo
   const navTop = vertical
-    ? [37.5, 110.9, 183.7, 261.1]
+    ? [76, 144, 212, 280]
     : [42, 106.1, 170.3, 234.4];
   const infoTop = vertical ? navTop : [89.2, 137.6, 186, 234.4];
-  const grande = vertical ? 45 : 28;
-  const chico = grande;
+  const grande = vertical ? 40 : 28;
+  const chico = vertical ? 36 : grande;
   const datos = [
     {
       href: CONTACTO.instagram.href,
