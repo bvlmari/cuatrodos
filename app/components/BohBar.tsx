@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 /* Barrita del BOH (Back of House): solo la ve el admin con sesión iniciada. */
 export default function BohBar() {
   const router = useRouter();
-  // dentro de la "Vista en pantallas" (iframe) no se muestra
+  // dentro de un iframe (vista de otra página) no se muestra
   const [enMarco, setEnMarco] = useState(false);
   useEffect(() => {
     if (window.self === window.top) return;
