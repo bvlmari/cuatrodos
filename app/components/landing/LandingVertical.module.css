@@ -256,3 +256,66 @@
   margin-top: 4px !important;
 }
 
+
+/* "Proyectos" abre la lista en vertical */
+.proyectosBoton {
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 8px;
+  text-decoration-thickness: 2.5px;
+  transition: text-decoration-color 0.3s ease;
+}
+.proyectosAbierto {
+  text-decoration-color: currentColor;
+}
+.listaV {
+  position: absolute;
+  left: 0;
+  top: 342px;
+  bottom: 0; /* corre hasta abajo */
+  /* se corta de lado: a la derecha se sigue viendo la foto */
+  width: 690px;
+  z-index: 4;
+  background: var(--ld-fondo);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 36px 160px;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  scrollbar-width: none;
+}
+.listaV::-webkit-scrollbar {
+  display: none;
+}
+.listaAbierta {
+  opacity: 1;
+  pointer-events: auto;
+}
+.listaItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 18px 0;
+  color: var(--ld-tinta);
+  text-decoration: none;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  letter-spacing: -0.04em;
+  line-height: normal;
+  opacity: 0;
+  transform: translateY(-14px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+}
+.listaAbierta .listaItem {
+  opacity: 1;
+  transform: none;
+}
+.listaTitulo {
+  font-size: 46px;
+  white-space: normal;
+}
