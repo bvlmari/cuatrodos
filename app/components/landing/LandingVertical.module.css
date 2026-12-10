@@ -44,7 +44,7 @@
   display: flex;
   justify-content: space-between;
   font-family: "Alte Haas Grotesk", sans-serif;
-  font-size: 45px;
+  font-size: 40px;
   font-weight: 400;
   line-height: normal;
   letter-spacing: -0.04em;
@@ -69,7 +69,7 @@
 .filtro {
   font-family: "Alte Haas Grotesk", sans-serif;
   font-weight: 400;
-  font-size: 45px;
+  font-size: 40px;
   line-height: normal;
   letter-spacing: -0.04em;
   white-space: nowrap;
@@ -87,7 +87,7 @@
   top: 349px;
   width: 1080px;
   display: flex;
-  gap: 90px; /* proyectos más separados (vertical.pdf) */
+  gap: 80px; /* proyectos separados */
   padding: 0 36px 12px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -122,7 +122,7 @@
   white-space: nowrap;
 }
 .titulo {
-  font-size: 45px;
+  font-size: 41px;
   color: var(--ld-tinta);
 }
 .subtitulo {
@@ -224,9 +224,9 @@
 .info {
   position: absolute;
   left: 36px;
-  top: 1743.2px;
+  top: 1746px;
   font-family: "Alte Haas Grotesk", sans-serif;
-  font-size: 45px;
+  font-size: 42px;
   line-height: normal;
   letter-spacing: -0.04em;
   white-space: nowrap;
@@ -245,13 +245,14 @@
 }
 .infoTitulo {
   color: var(--ld-tinta);
-  height: 51px;
+  height: 52px;
 }
 .infoPor {
   color: var(--ld-sub); /* en el mismo renglón que el título */
 }
 .infoDato {
   color: var(--ld-anio);
-  height: 45.8px;
+  font-size: 36px;
+  margin-top: 4px !important;
 }
 

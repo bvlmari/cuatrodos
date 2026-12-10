@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
-import Talon from "../Talon";
+import Talon, { TALON_H } from "../Talon";
 import v from "./LandingVertical.module.css";
 import {
   CIUDAD_DEFAULT,
@@ -50,10 +50,10 @@ import {
 
 const W = 1080;
 const H = 1920; // diseño de 1080 x 1920; en pantallas más alargadas (iPhone) la página se alarga, sin barras
-const FOOT_H = 345; // talón vertical (más alto que en horizontal)
+const FOOT_H = TALON_H.celular; // talón vertical
 // foto de margen a margen, debajo de la fila de sesiones; abajo los datos de la sesión
-const FOTO_H = 1302.5;
-const INFO_TOP = 1743.2;
+const FOTO_H = 1290;
+const INFO_TOP = 1746;
 const NAV_HREFS = ["/", "/video", "/registro", "/acerca", "/contacto"];
 
 // tiempos de la entrada (los mismos de la horizontal)
@@ -159,10 +159,6 @@ export default function LandingVertical() {
   }, [menuAbierto]);
   const activo = useMedia(VERTICAL) === true;
   const tx = TEXTOS[idioma];
-  const nombreCategoria = (c?: Categoria) => {
-    const f = FILTROS.find((x) => x.id === c);
-    return f ? (idioma === "en" ? f.en : f.label) : "";
-  };
 
   const visibles = useMemo(
     () =>
@@ -725,11 +721,9 @@ export default function LandingVertical() {
                       </span>
                     )}
                   </p>
+                  {/* sin la categoría: ciudad · año (menos texto junto al talón) */}
                   <p className={v.infoDato}>
-                    {nombreCategoria(actual.categoria)}
-                  </p>
-                  <p className={v.infoDato}>
-                    {actual.ciudad ?? CIUDAD_DEFAULT} {actual.year}
+                    {actual.ciudad ?? CIUDAD_DEFAULT} · {actual.year}
                   </p>
                 </div>
               </div>
