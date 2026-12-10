@@ -1,0 +1,16 @@
+.ficha {
+  font-family: "Alte Haas Grotesk", sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 1.39; /* renglones cada ~28 */
+  white-space: nowrap;
+  color: var(--ld-tinta);
+}
+.ficha p {
+  margin: 0;
+}
+.ficha b {
+  font-weight: 700;
+}
+.copy {
+  font-size: 0.75em;
+}

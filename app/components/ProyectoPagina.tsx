@@ -7,6 +7,7 @@ import PaginaMarco from "./PaginaMarco";
 import { MOSTRAR_NUMEROS, PROYECTOS } from "./proyectos";
 import { TEXTOS_PROYECTO } from "./textosProyectos";
 import TextoRico from "./TextoRico";
+import Ficha, { ETIQUETAS } from "./Ficha";
 import { CIUDAD_DEFAULT, FILTROS, SESIONES } from "./landing/sesiones";
 import { TEXTOS, VERTICAL, useMedia } from "./landing/comun";
 
@@ -28,23 +29,6 @@ import { TEXTOS, VERTICAL, useMedia } from "./landing/comun";
 const RECORTE = 1304;
 const RECUADRO_TOP = 87;
 const V_TOP = 300; // celular: dónde empiezan las fotos
-
-const FICHA = {
-  es: {
-    proyecto: "Proyecto:",
-    cliente: "Cliente:",
-    tipo: "Tipo:",
-    documentacion: "Documentación:",
-    volver: "Volver",
-  },
-  en: {
-    proyecto: "Project:",
-    cliente: "Client:",
-    tipo: "Type:",
-    documentacion: "Documentation:",
-    volver: "Back",
-  },
-};
 
 export default function ProyectoPagina({ slug }: { slug: string }) {
   const proyecto = PROYECTOS.find((x) => x.slug === slug)!;
@@ -123,7 +107,7 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
     >
       {({ vertical, dxc, dxr, alto, idioma }) => {
         const tx = TEXTOS[idioma];
-        const fx = FICHA[idioma];
+        const fx = ETIQUETAS[idioma];
         const cat = FILTROS.find((x) => x.id === ses?.categoria);
         const datos = {
           titulo: proyecto.titulo,
@@ -134,28 +118,14 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
           year: ses?.year ?? "",
         };
         const ficha = (
-          <>
-            <p>
-              <b>{fx.proyecto}</b> {proyecto.nombre ?? proyecto.titulo}
-            </p>
-            {ses?.por && (
-              <p>
-                <b>{fx.cliente}</b> {ses.por}
-              </p>
-            )}
-            {datos.categoria && (
-              <p>
-                <b>{fx.tipo}</b> {datos.categoria}
-              </p>
-            )}
-            <p>
-              <b>{fx.documentacion}</b> <b>cuatrodos</b>
-            </p>
-            <p>
-              <span className={p.copy}>©</span> Rodolfo López Castillo
-            </p>
-            <p>{datos.year}</p>
-          </>
+          <Ficha
+            proyecto={proyecto.nombre ?? proyecto.titulo}
+            cliente={ses?.por}
+            tipo={datos.categoria}
+            creditos={proyecto.creditos}
+            year={datos.year}
+            idioma={idioma}
+          />
         );
         // compu: cada lámina mide RECORTE de ancho; celular: el ancho de la pantalla
         const ancho = vertical ? 1080 + 2 * dxc : RECORTE;

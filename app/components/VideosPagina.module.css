@@ -104,3 +104,18 @@
 :global(#contacto) {
   scroll-snap-align: end;
 }
+
+/* "Volver" de cada video (compu): a la derecha de la columna del texto */
+.volver {
+  position: absolute;
+  text-align: right;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 1.39;
+  color: var(--ld-tinta);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+.volver:hover {
+  opacity: 0.75;
+}
