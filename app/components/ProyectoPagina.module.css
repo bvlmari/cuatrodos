@@ -43,6 +43,14 @@
 .dato {
   color: var(--ld-anio);
 }
+.contadorCompu {
+  position: absolute;
+  margin: 0;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  letter-spacing: -0.04em;
+  line-height: normal;
+  color: var(--ld-anio);
+}
 .contador {
   margin-top: 30px !important;
   font-size: 28px;

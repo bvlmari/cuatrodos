@@ -8,6 +8,7 @@ import { PROYECTOS } from "../components/proyectos";
 import { TEXTOS_PROYECTO } from "../components/textosProyectos";
 import { VIDEOS } from "../components/videos";
 import type { Catalogo, ProyectoCat } from "./tipos";
+import { PARCHES } from "./parches";
 
 const slugDe = (t: string) =>
   t
@@ -42,4 +43,5 @@ export const CATALOGO_INICIAL: Catalogo = {
     };
   }),
   videos: VIDEOS,
+  parches: PARCHES.map((p) => p.id), // ya vienen aplicados aquí
 };

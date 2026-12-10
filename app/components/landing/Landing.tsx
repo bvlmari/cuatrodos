@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./Landing.module.css";
-import Talon from "../Talon";
+import Talon, { TALON_H } from "../Talon";
 import {
   CIUDAD_DEFAULT,
   FILTROS,
@@ -79,7 +79,7 @@ const SETTLED = Math.max(
 const W = 1920;
 const H = 1080;
 const W_MIN = 1440; // ventanas más angostas que 4:3 se escalan por el ancho
-const FOOT_H = 273;
+const FOOT_H = TALON_H.compu;
 // lista: "Proyectos  Todo" en y = 501; las sesiones desde y = 556, una cada 54
 const FILTER_TOP = 501;
 const FILTER_STEP = 44;

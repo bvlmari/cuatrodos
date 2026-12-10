@@ -271,6 +271,14 @@ export default function ProyectoPagina({ proyecto }: { proyecto: ProyectoCat }) 
             {/* compu: ficha abajo (Proyecto, Cliente, Tipo, Documentación, ©, año) y Volver */}
             {!vertical && (
               <>
+                {/* en qué foto vas (como en celular) */}
+                <p
+                  className={p.contadorCompu}
+                  style={{ left: 1304, top: alto - 1080 + 815, fontSize: 20 }}
+                  aria-live="polite"
+                >
+                  {i + 1} / {n}
+                </p>
                 <div
                   className={p.ficha}
                   style={{ left: 1304, top: alto - 1080 + 865.5, fontSize: 20 }}
