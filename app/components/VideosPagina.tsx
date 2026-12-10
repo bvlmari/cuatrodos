@@ -4,7 +4,7 @@ import { Fragment, useCallback, useRef, useState } from "react";
 import a from "./PaginaMarco.module.css";
 import v from "./VideosPagina.module.css";
 import PaginaMarco from "./PaginaMarco";
-import { VIDEOS } from "./videos";
+import type { Video } from "./videos";
 import Link from "next/link";
 import Ficha, { ETIQUETAS } from "./Ficha";
 import { FILTROS } from "./landing/sesiones";
@@ -46,7 +46,7 @@ function Rico({ t }: { t: string }) {
 const src = (id: string) =>
   `https://player.vimeo.com/video/${id}?title=0&byline=0&portrait=0&dnt=1&color=213550`;
 
-export default function VideosPagina() {
+export default function VideosPagina({ videos: VIDEOS }: { videos: Video[] }) {
   // en celular el alto depende del texto: se mide (al aparecer la lista y si cambia)
   const [altoLista, setAltoLista] = useState(0);
   const ro = useRef<ResizeObserver | null>(null);
@@ -64,7 +64,7 @@ export default function VideosPagina() {
       headerFijo
       snap
       largo={({ vertical, alto }) =>
-        vertical ? BANDA_V + altoLista + 120 : alto * VIDEOS.length
+        vertical ? BANDA_V + altoLista + 120 : alto * Math.max(1, VIDEOS.length)
       }
     >
       {({ vertical, dxc, dxr, alto, idioma }) => {

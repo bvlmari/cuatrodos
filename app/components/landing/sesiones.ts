@@ -1,10 +1,10 @@
 /*
   Sesiones de la página inicial, en el orden de titulos.pdf (columna por columna).
-  Para agregar, quitar o reordenar sesiones, edita esta lista.
+  Esta lista es solo el punto de partida: ahora los proyectos se agregan, editan, ordenan
+  y eliminan desde el BOH (Proyectos), y se guardan en la nube (app/catalogo).
   - portada: foto en public/media/portadas/ (recortada a 1354 x 1742)
   - categoria: para el menú de filtros (Vivienda / Interiores / Comercial / Espacio Público / Obra / Oficinas)
 */
-import { PROYECTOS } from "../proyectos";
 
 export type Categoria =
   | "vivienda"
@@ -28,7 +28,7 @@ export const CIUDAD_DEFAULT = "Tijuana, BC";
 
 const p = (archivo: string) => `/media/portadas/${archivo}.jpg`;
 
-const LISTA: Sesion[] = [
+export const LISTA: Sesion[] = [
   {
     titulo: "Concord Obra",
     por: "Walden",
@@ -194,12 +194,6 @@ const LISTA: Sesion[] = [
     categoria: "espacio-publico",
   },
 ];
-
-// cada sesión que tiene su página en proyectos.ts (mismo título) la abre desde la lista
-export const SESIONES: Sesion[] = LISTA.map((s) => ({
-  ...s,
-  pagina: s.pagina ?? PROYECTOS.find((x) => x.titulo === s.titulo)?.slug,
-}));
 
 export const FILTROS: { id: Categoria | "todo"; label: string; en: string }[] =
   [

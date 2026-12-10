@@ -8,10 +8,10 @@ import v from "./LandingVertical.module.css";
 import {
   CIUDAD_DEFAULT,
   FILTROS,
-  SESIONES,
   type Categoria,
   type Sesion,
 } from "./sesiones";
+import { useSesiones } from "../../catalogo/Contexto";
 import {
   FONTS,
   LS_IDIOMA,
@@ -125,6 +125,7 @@ const BOOT = `(function(){
 })();`;
 
 export default function LandingVertical() {
+  const SESIONES = useSesiones(); // del catálogo (BOH)
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -168,7 +169,7 @@ export default function LandingVertical() {
       filtro === "todo"
         ? SESIONES
         : SESIONES.filter((x) => x.categoria === filtro),
-    [filtro],
+    [filtro, SESIONES],
   );
   const visiblesRef = useRef(visibles);
   useEffect(() => {
@@ -326,7 +327,7 @@ export default function LandingVertical() {
       cancelled = true;
       clearTimeout(st.timer);
     };
-  }, [settled, scheduleNext]);
+  }, [settled, scheduleNext, SESIONES]);
 
   // tocar (o pasar el cursor por) una sesión: su portada; luego siguen pasando solas
   const elegirSesion = (i: number) => {
@@ -497,7 +498,7 @@ export default function LandingVertical() {
       cancelled = true;
       cancelAnimationFrame(raf);
     };
-  }, [activo]);
+  }, [activo, SESIONES]);
 
   const irArriba = () =>
     frameRef.current?.scrollTo({ top: 0, behavior: "smooth" });

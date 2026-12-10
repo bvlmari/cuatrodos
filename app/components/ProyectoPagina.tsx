@@ -4,11 +4,10 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import p from "./ProyectoPagina.module.css";
 import PaginaMarco from "./PaginaMarco";
-import { MOSTRAR_NUMEROS, PROYECTOS } from "./proyectos";
-import { TEXTOS_PROYECTO } from "./textosProyectos";
+import type { ProyectoCat } from "../catalogo/tipos";
 import TextoRico from "./TextoRico";
 import Ficha, { ETIQUETAS } from "./Ficha";
-import { CIUDAD_DEFAULT, FILTROS, SESIONES } from "./landing/sesiones";
+import { CIUDAD_DEFAULT, FILTROS } from "./landing/sesiones";
 import { TEXTOS, VERTICAL, useMedia } from "./landing/comun";
 
 /*
@@ -30,10 +29,10 @@ const RECORTE = 1304;
 const RECUADRO_TOP = 87;
 const V_TOP = 300; // celular: dónde empiezan las fotos
 
-export default function ProyectoPagina({ slug }: { slug: string }) {
-  const proyecto = PROYECTOS.find((x) => x.slug === slug)!;
-  const ses = SESIONES.find((x) => x.titulo === proyecto.titulo);
-  const texto = TEXTOS_PROYECTO[slug];
+// (el proyecto viene del catálogo; la vista previa del BOH le pasa el borrador)
+export default function ProyectoPagina({ proyecto }: { proyecto: ProyectoCat }) {
+  const ses = proyecto;
+  const texto = proyecto.texto;
   // celular: el texto puede ser largo, así que la página se alarga lo que mida (con scroll)
   const [altoDatos, setAltoDatos] = useState(0);
   const ro = useRef<ResizeObserver | null>(null);
@@ -47,7 +46,7 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
   // celular: cada foto es su propia lámina (se ven más grandes); compu: las láminas del PDF
   const esVertical = useMedia(VERTICAL) ?? false;
   const fotosSueltas = proyecto.laminas.flat();
-  const n = esVertical ? fotosSueltas.length : proyecto.laminas.length;
+  const n = Math.max(1, esVertical ? fotosSueltas.length : proyecto.laminas.length);
   const [paso, setI] = useState(0);
   const i = paso % n; // si cambia de compu a celular, sigue siendo una lámina válida
   const bloqueo = useRef(0);
@@ -190,8 +189,8 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
                     }}
                     aria-hidden={li !== i}
                   >
-                    {lam.map((foto) => (
-                      <Fragment key={foto.src}>
+                    {lam.map((foto, fi) => (
+                      <Fragment key={`${fi}-${foto.src}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={foto.src}
@@ -205,21 +204,6 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
                             height: foto.h,
                           }}
                         />
-                        {/* número de la foto (para editar), encima y semitransparente */}
-                        {MOSTRAR_NUMEROS && (
-                          <span
-                            className={p.numero}
-                            style={{
-                              left: foto.x,
-                              top: foto.y,
-                              width: foto.w,
-                              height: foto.h,
-                              fontSize: Math.min(foto.w, foto.h) * 0.28,
-                            }}
-                          >
-                            {String(foto.n).padStart(2, "0")}
-                          </span>
-                        )}
                       </Fragment>
                     ))}
                   </div>
