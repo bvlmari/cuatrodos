@@ -16,7 +16,10 @@ import { SS_INTRO } from "./comun";
 
 // Se corre antes que la página: decide si sale la portada y, si sale, marca la entrada como
 // vista para que la página de abajo ya no haga su animación.
-const DECIDIR = `try{var d=document.documentElement;if(sessionStorage.getItem('${SS_INTRO}')==='1'){d.classList.add('cd-sin-portada')}else{sessionStorage.setItem('${SS_INTRO}','1');d.classList.add('cd-portada-activa')}}catch(e){}`;
+// Tiene su propia marca (no la de la animación), así que aunque antes hayas visto la página
+// pública ("Seguimos trabajando") en la misma pestaña, al entrar con tu sesión sí sale.
+const SS_PORTADA = "cd-portada-vista";
+const DECIDIR = `try{var d=document.documentElement;if(sessionStorage.getItem('${SS_PORTADA}')!=='1'){sessionStorage.setItem('${SS_PORTADA}','1');sessionStorage.setItem('${SS_INTRO}','1');d.classList.remove('cd-sin-portada');d.classList.add('cd-portada-activa')}}catch(e){}`;
 
 const useIsoLayout =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -29,7 +32,18 @@ export default function PortadaFotos() {
 
   // ¿sale la portada? (al regresar a Fotografía desde otra página, ya no)
   useIsoLayout(() => {
-    if (!document.documentElement.classList.contains("cd-portada-activa")) {
+    const d = document.documentElement;
+    // si llegaste sin recargar (por ejemplo, del BOH a la página), el script de arriba no
+    // corre: se decide aquí
+    try {
+      if (sessionStorage.getItem(SS_PORTADA) !== "1") {
+        sessionStorage.setItem(SS_PORTADA, "1");
+        sessionStorage.setItem(SS_INTRO, "1"); // la página de abajo ya no hace su animación
+        d.classList.remove("cd-sin-portada");
+        d.classList.add("cd-portada-activa");
+      }
+    } catch {}
+    if (!d.classList.contains("cd-portada-activa")) {
       setActiva(false);
       return;
     }
