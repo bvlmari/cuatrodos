@@ -30,6 +30,7 @@ export type Proyecto = {
   slug: string;
   titulo: string; // tiene que ser igual al de sesiones.ts (de ahí salen por, categoría, etc.)
   nombre?: string; // "Proyecto:" de la ficha, si es distinto del título
+  creditos?: string[]; // "©" de la ficha; si no se pone, Rodolfo López Castillo
   laminas: Foto[][];
 };
 
@@ -97,6 +98,7 @@ export const PROYECTOS: Proyecto[] = [
   {
     slug: "roma-estudio",
     titulo: "R.o.m.a Estudio",
+    creditos: ["Rodolfo López Castillo", "Ulises López Preciado"],
     // carpeta: 2 ROMA ESTUDIO
     laminas: [
       [f("roma-estudio", 1, 0, 0, 637.5, 850)],

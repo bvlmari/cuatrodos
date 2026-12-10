@@ -5,6 +5,9 @@ import a from "./PaginaMarco.module.css";
 import v from "./VideosPagina.module.css";
 import PaginaMarco from "./PaginaMarco";
 import { VIDEOS } from "./videos";
+import Link from "next/link";
+import Ficha, { ETIQUETAS } from "./Ficha";
+import { FILTROS } from "./landing/sesiones";
 
 /*
   Página Videos (videos.pdf): se llega picándole al recuadro del video de /video.
@@ -64,8 +67,18 @@ export default function VideosPagina() {
         vertical ? BANDA_V + altoLista + 120 : alto * VIDEOS.length
       }
     >
-      {({ vertical, dxc, dxr, alto, idioma }) =>
-        vertical ? (
+      {({ vertical, dxc, dxr, alto, idioma }) => {
+        // la ficha de cada video, con el tipo en el idioma de la página
+        const fichaDe = (vid: (typeof VIDEOS)[number]) => {
+          const cat = FILTROS.find((x) => x.id === vid.ficha.tipo);
+          return {
+            proyecto: vid.ficha.proyecto,
+            cliente: vid.ficha.cliente,
+            tipo: cat ? (idioma === "en" ? cat.en : cat.label) : undefined,
+            year: vid.ficha.year,
+          };
+        };
+        return vertical ? (
           <div
             ref={listaRef}
             className={v.lista}
@@ -108,6 +121,11 @@ export default function VideosPagina() {
                       </p>
                     )}
                   </div>
+                  <Ficha
+                    {...fichaDe(vid)}
+                    idioma={idioma}
+                    style={{ marginTop: 50, fontSize: 28 }}
+                  />
                 </section>
               );
             })}
@@ -166,11 +184,29 @@ export default function VideosPagina() {
                     loading="lazy"
                   />
                 </div>
+                {/* ficha abajo a la izquierda y "Volver" alineado al borde del texto */}
+                <Ficha
+                  {...fichaDe(vid)}
+                  idioma={idioma}
+                  style={{ left: 36, top: alto - 1080 + 882, fontSize: 20 }}
+                />
+                <Link
+                  href="/video"
+                  className={v.volver}
+                  style={{
+                    left: 36,
+                    width: 604,
+                    top: alto - 1080 + 1022,
+                    fontSize: 20,
+                  }}
+                >
+                  {ETIQUETAS[idioma].volver}
+                </Link>
               </section>
             );
           })
-        )
-      }
+        );
+      }}
     </PaginaMarco>
   );
 }

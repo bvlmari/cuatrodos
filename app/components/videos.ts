@@ -12,17 +12,27 @@ type Textos = { titulo: Renglon[]; texto: string[]; etiquetas?: string[] };
 
 export type Video = {
   vimeo: string;
+  // ficha de abajo: Proyecto / Cliente / Tipo / (Documentación: cuatrodos, ©) / año
+  ficha: { proyecto: string; cliente?: string; tipo: Categoria; year: string };
   prop: number;
   poppins?: boolean; // el título de El Parque & El Cerro va en Poppins, centrado
   es: Textos;
   en: Textos;
 };
 
+import type { Categoria } from "./landing/sesiones";
+
 const ESPACIO_TITULO: Renglon[] = [{ t: "ESPACIO" }, { t: "CREAMOS" }];
 
 export const VIDEOS: Video[] = [
   {
     vimeo: "1252519050",
+    ficha: {
+      proyecto: "Colaboratorio",
+      cliente: "Tierra Estudio",
+      tipo: "oficinas",
+      year: "2026",
+    },
     prop: 4 / 3,
     es: {
       titulo: [
@@ -49,6 +59,12 @@ export const VIDEOS: Video[] = [
   },
   {
     vimeo: "1246130985",
+    ficha: {
+      proyecto: "Casa La Presa",
+      cliente: "Tierra Estudio",
+      tipo: "obra",
+      year: "2026",
+    },
     prop: 16 / 9,
     es: {
       titulo: [{ t: "Arranque de Obra" }, { t: "Casa La Presa", bold: true }],
@@ -67,6 +83,12 @@ export const VIDEOS: Video[] = [
   },
   {
     vimeo: "1239979407",
+    ficha: {
+      proyecto: "Río Living",
+      cliente: "Border Arquitectos",
+      tipo: "obra",
+      year: "2026",
+    },
     prop: 16 / 9,
     es: {
       titulo: [{ t: "ENTRE" }, { t: "CONCRETO", bold: true }],
@@ -85,6 +107,12 @@ export const VIDEOS: Video[] = [
   },
   {
     vimeo: "1221587641",
+    ficha: {
+      proyecto: "Duplex Playas",
+      cliente: "Border Arquitectos",
+      tipo: "obra",
+      year: "2026",
+    },
     prop: 16 / 9,
     es: {
       titulo: [{ t: "COLADO", bold: true }],
@@ -105,6 +133,12 @@ export const VIDEOS: Video[] = [
   },
   {
     vimeo: "1221239372",
+    ficha: {
+      proyecto: "El Mayab",
+      cliente: "Miguel Montor",
+      tipo: "espacio-publico",
+      year: "2026",
+    },
     prop: 16 / 9,
     es: {
       titulo: [{ t: "EL MAYAB" }],
@@ -121,6 +155,12 @@ export const VIDEOS: Video[] = [
   },
   {
     vimeo: "1214909006",
+    ficha: {
+      proyecto: "Deportivo “Abejas”",
+      cliente: "Border Arquitectos",
+      tipo: "espacio-publico",
+      year: "2026",
+    },
     prop: 16 / 9,
     poppins: true,
     es: {
