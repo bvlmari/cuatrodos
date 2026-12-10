@@ -213,12 +213,12 @@ export const PROYECTOS: Proyecto[] = [
       [f("francis-calete", 4, 0, 0, 637.5, 850)],
       [f("francis-calete", 5, 0, 0, 880, 660.0)],
       [f("francis-calete", 6, 0, 0, 1232, 924.0)],
+      [f("francis-calete", 7, 0, 0, 637.5, 850)],
+      [f("francis-calete", 9, 0, 0, 1033, 774.8)],
       [
-        f("francis-calete", 7, 0, 0, 580.0, 773.3),
+        f("francis-calete", 10, 0, 0, 580.0, 773.3),
         f("francis-calete", 8, 585.0, 0, 580.0, 773.3),
       ],
-      [f("francis-calete", 9, 0, 0, 1033, 774.8)],
-      [f("francis-calete", 10, 0, 0, 637.5, 850)],
       [f("francis-calete", 11, 0, 0, 880, 660.0)],
     ],
     // números:
@@ -493,10 +493,8 @@ export const PROYECTOS: Proyecto[] = [
     laminas: [
       [f("parque-xicotencatl", 1, 0, 0, 637.5, 850)],
       [f("parque-xicotencatl", 2, 0, 0, 637.5, 850)],
-      [
-        f("parque-xicotencatl", 3, 0, 0, 580.1, 773.5),
-        f("parque-xicotencatl", 5, 708.3, 66.2, 575.6, 431.7),
-      ],
+      [f("parque-xicotencatl", 3, 0, 0, 637.5, 850)],
+      [f("parque-xicotencatl", 5, 0, 0, 1033, 774.8)],
       [f("parque-xicotencatl", 4, 0, 0, 637.5, 850)],
       [
         f("parque-xicotencatl", 6, 0, 0, 580.0, 773.3),
@@ -583,10 +581,8 @@ export const PROYECTOS: Proyecto[] = [
     titulo: "Canela Pinta",
     // carpeta: 18 CANELA PINTA
     laminas: [
-      [
-        f("canela-pinta", 1, 0, 0, 580.0, 773.3),
-        f("canela-pinta", 2, 585.0, 0, 580.0, 773.3),
-      ],
+      [f("canela-pinta", 1, 0, 0, 637.5, 850)],
+      [f("canela-pinta", 2, 0, 0, 637.5, 850)],
       [
         f("canela-pinta", 3, 0, 0, 580.1, 773.5),
         f("canela-pinta", 4, 708.3, 66.2, 431.7, 575.6),

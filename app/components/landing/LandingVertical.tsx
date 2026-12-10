@@ -242,7 +242,13 @@ export default function LandingVertical() {
       stage.style.visibility = "visible";
       stage.style.height = `${alto}px`;
       pageRef.current!.style.height = `${alto}px`;
-      q("#contacto-vertical").style.top = `${alto}px`;
+      const talon = q("#contacto-vertical");
+      talon.style.top = `${alto}px`;
+      // si la pantalla es más ancha que el diseño, el talón llega de orilla a orilla
+      // (sin franjas del fondo a los lados): se "estira" con dos sombras del mismo color
+      const m = (cw / k - W) / 2;
+      talon.style.boxShadow =
+        m > 0.5 ? `${-m}px 0 0 0 var(--ld-tinta), ${m}px 0 0 0 var(--ld-tinta)` : "";
       q(".photo-el").style.height = `${FOTO_H + extra}px`;
       q(".info-v").style.top = `${INFO_TOP + extra}px`;
       q(".bar-el").style.top = `${(alto - 51) / 2}px`;

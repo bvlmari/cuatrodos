@@ -50,4 +50,5 @@ export type Catalogo = {
   version: string; // cambia en cada guardado (para no pisar cambios de otra pestaña)
   proyectos: ProyectoCat[];
   videos: Video[];
+  parches?: string[]; // correcciones del código ya aplicadas (parches.ts)
 };

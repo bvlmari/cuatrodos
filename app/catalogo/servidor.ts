@@ -4,6 +4,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { del, get, put } from "@vercel/blob";
 import { CATALOGO_INICIAL } from "./inicial";
+import { aplicarParches } from "./parches";
 import type { Catalogo } from "./tipos";
 
 /*
@@ -27,8 +28,8 @@ async function leerGuardado(): Promise<Catalogo | null> {
   const a = almacen();
   if (a === "local") {
     try {
-      return JSON.parse(
-        await fs.readFile(path.join(DIR_LOCAL, ARCHIVO), "utf8"),
+      return aplicarParches(
+        JSON.parse(await fs.readFile(path.join(DIR_LOCAL, ARCHIVO), "utf8")),
       );
     } catch {
       return null;
@@ -37,7 +38,7 @@ async function leerGuardado(): Promise<Catalogo | null> {
   if (a === "blob") {
     const r = await get(ARCHIVO, { access: "public", useCache: false });
     if (!r || r.statusCode !== 200) return null;
-    return JSON.parse(await new Response(r.stream).text());
+    return aplicarParches(JSON.parse(await new Response(r.stream).text()));
   }
   return null;
 }

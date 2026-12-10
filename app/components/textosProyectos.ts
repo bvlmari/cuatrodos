@@ -201,4 +201,34 @@ export const TEXTOS_PROYECTO: Record<string, Texto> = {
       "Founded by the **Cárdenas brothers**, the space works as an office and creative hub where experiences are created for its users.",
     ],
   },
+  "casa-walden": {
+    es: [
+      "Uno de los penthouses del edificio **Emerson**, ubicado en la Colonia Gabilondo, Tijuana, BC.",
+      "Un espacio concebido tanto para las reuniones internas del equipo como para recibir a los clientes y mostrarles, de primera mano, la experiencia **Walden**.",
+    ],
+    en: [
+      "One of the penthouses of the **Emerson** building, in Colonia Gabilondo, Tijuana, BC.",
+      "A space conceived both for the team's internal meetings and for welcoming clients and showing them the **Walden** experience firsthand.",
+    ],
+  },
+  "el-mayab": {
+    es: [
+      "Estadio de fútbol americano diseñado por el arquitecto **Miguel Montor** con la **SEDATU**, en Tecate, BC. Concluido en 2025.",
+      "Además de canchas, suma áreas recreativas y un programa cultural para que la comunidad lo use más allá del día de juego.",
+    ],
+    en: [
+      "American football stadium designed by architect **Miguel Montor** with **SEDATU**, in Tecate, BC. Completed in 2025.",
+      "Besides the fields, it adds recreational areas and a cultural program so the community can use it beyond game day.",
+    ],
+  },
+  "francis-calete": {
+    es: [
+      "Proyecto de vivienda en Tijuana, BC. Diseño por **Walden**.",
+      "Departamentos de luz natural y tonos cálidos, con espacios comunes pensados para la convivencia entre vecinos.",
+    ],
+    en: [
+      "Housing project in Tijuana, BC. Designed by **Walden**.",
+      "Apartments full of natural light and warm tones, with shared spaces designed for neighbors to come together.",
+    ],
+  },
 };

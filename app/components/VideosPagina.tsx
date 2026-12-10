@@ -5,8 +5,7 @@ import a from "./PaginaMarco.module.css";
 import v from "./VideosPagina.module.css";
 import PaginaMarco from "./PaginaMarco";
 import type { Video } from "./videos";
-import Link from "next/link";
-import Ficha, { ETIQUETAS } from "./Ficha";
+import Ficha from "./Ficha";
 import { FILTROS } from "./landing/sesiones";
 
 /*
@@ -184,24 +183,12 @@ export default function VideosPagina({ videos: VIDEOS }: { videos: Video[] }) {
                     loading="lazy"
                   />
                 </div>
-                {/* ficha abajo a la izquierda y "Volver" alineado al borde del texto */}
+                {/* ficha abajo a la izquierda */}
                 <Ficha
                   {...fichaDe(vid)}
                   idioma={idioma}
                   style={{ left: 36, top: alto - 1080 + 882, fontSize: 20 }}
                 />
-                <Link
-                  href="/video"
-                  className={v.volver}
-                  style={{
-                    left: 36,
-                    width: 604,
-                    top: alto - 1080 + 1022,
-                    fontSize: 20,
-                  }}
-                >
-                  {ETIQUETAS[idioma].volver}
-                </Link>
               </section>
             );
           })

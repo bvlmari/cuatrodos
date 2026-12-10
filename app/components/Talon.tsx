@@ -7,14 +7,14 @@ import { CONTACTO, TEXTOS, type Idioma } from "./landing/comun";
 
 /*
   Talón (contacto) de todas las páginas (horizontal.pdf / vertical.pdf, pág. 5).
-  - compu: 273 de alto; menú (Foto, Video, Registro, Acerca) en 28 a la izquierda;
-    a la derecha "Contacto" en 28 y los datos en 17.5.
+  - compu: 316 de alto; menú (Fotografía, Video, Registro, Acerca) en 28 a la izquierda;
+    a la derecha "Contacto" y los datos, también en 28, con el mismo espaciado que el menú.
   - celular: 345 de alto; menú en 45 a la izquierda y los datos en 45 a la derecha,
     a la misma altura (sin título).
   Se dibuja en unidades del diseño (1920 o 1080 de ancho); quien lo usa lo escala.
 */
 
-export const TALON_H = { compu: 273, celular: 345 };
+export const TALON_H = { compu: 316, celular: 345 };
 
 // a dónde lleva cada opción del menú del talón: Foto, Video, Registro, Acerca
 const HREFS = ["/", "/video", "/registro", "/acerca"];
@@ -40,9 +40,9 @@ export default function Talon({
   const navTop = vertical
     ? [37.5, 110.9, 183.7, 261.1]
     : [42, 89.2, 137.6, 186];
-  const infoTop = vertical ? navTop : [87, 118, 175, 206];
+  const infoTop = vertical ? navTop : [89.2, 137.6, 186, 234.4];
   const grande = vertical ? 45 : 28;
-  const chico = vertical ? 45 : 17.5;
+  const chico = grande;
   const datos = [
     {
       href: CONTACTO.instagram.href,
