@@ -75,3 +75,57 @@
   pointer-events: none;
   user-select: none;
 }
+
+/* nuevo formato (textos_y_nuevo_formato.pdf) */
+.bold {
+  font-weight: 700;
+}
+.texto {
+  margin-top: 34.4px; /* el texto arranca en y = 279 */
+  white-space: normal;
+  text-align: justify;
+  line-height: 1.2;
+  color: var(--ld-tinta);
+}
+.texto p + p {
+  margin-top: 1.2em !important; /* un renglón en blanco entre párrafos */
+}
+.texto b {
+  font-weight: 700;
+}
+.ficha {
+  position: absolute;
+  font-family: "Alte Haas Grotesk", sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 1.39; /* renglones cada ~28 */
+  white-space: nowrap;
+  color: var(--ld-tinta);
+}
+.datos .ficha {
+  position: static;
+}
+.ficha p {
+  margin: 0;
+}
+.ficha b {
+  font-weight: 700;
+}
+.copy {
+  font-size: 0.75em;
+}
+.volver {
+  font-family: "Alte Haas Grotesk", sans-serif;
+  letter-spacing: -0.04em;
+  line-height: normal;
+  color: var(--ld-tinta);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+.volver:hover {
+  opacity: 0.75;
+}
+.datos .volver {
+  display: block;
+  margin-top: 40px;
+  text-align: right;
+}

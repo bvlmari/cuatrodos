@@ -5,6 +5,8 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import p from "./ProyectoPagina.module.css";
 import PaginaMarco from "./PaginaMarco";
 import { MOSTRAR_NUMEROS, PROYECTOS } from "./proyectos";
+import { TEXTOS_PROYECTO } from "./textosProyectos";
+import TextoRico from "./TextoRico";
 import { CIUDAD_DEFAULT, FILTROS, SESIONES } from "./landing/sesiones";
 import { TEXTOS, VERTICAL, useMedia } from "./landing/comun";
 
@@ -27,9 +29,37 @@ const RECORTE = 1304;
 const RECUADRO_TOP = 87;
 const V_TOP = 300; // celular: dónde empiezan las fotos
 
+const FICHA = {
+  es: {
+    proyecto: "Proyecto:",
+    cliente: "Cliente:",
+    tipo: "Tipo:",
+    documentacion: "Documentación:",
+    volver: "Volver",
+  },
+  en: {
+    proyecto: "Project:",
+    cliente: "Client:",
+    tipo: "Type:",
+    documentacion: "Documentation:",
+    volver: "Back",
+  },
+};
+
 export default function ProyectoPagina({ slug }: { slug: string }) {
   const proyecto = PROYECTOS.find((x) => x.slug === slug)!;
   const ses = SESIONES.find((x) => x.titulo === proyecto.titulo);
+  const texto = TEXTOS_PROYECTO[slug];
+  // celular: el texto puede ser largo, así que la página se alarga lo que mida (con scroll)
+  const [altoDatos, setAltoDatos] = useState(0);
+  const ro = useRef<ResizeObserver | null>(null);
+  const datosRef = useCallback((el: HTMLDivElement | null) => {
+    ro.current?.disconnect();
+    ro.current = null;
+    if (!el) return;
+    ro.current = new ResizeObserver(() => setAltoDatos(el.offsetHeight));
+    ro.current.observe(el);
+  }, []);
   // celular: cada foto es su propia lámina (se ven más grandes); compu: las láminas del PDF
   const esVertical = useMedia(VERTICAL) ?? false;
   const fotosSueltas = proyecto.laminas.flat();
@@ -84,21 +114,53 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
   };
 
   return (
-    <PaginaMarco actual={0} sinTalon>
-      {({ vertical, dxc, alto, idioma }) => {
+    <PaginaMarco
+      actual={0}
+      sinTalon
+      largo={({ vertical, alto }) =>
+        vertical ? Math.max(alto, V_TOP + 1344 + 40 + altoDatos + 80) : alto
+      }
+    >
+      {({ vertical, dxc, dxr, alto, idioma }) => {
         const tx = TEXTOS[idioma];
+        const fx = FICHA[idioma];
         const cat = FILTROS.find((x) => x.id === ses?.categoria);
         const datos = {
           titulo: proyecto.titulo,
           por: ses?.por ? `${tx.por} ${ses.por}` : "",
+          // (la ciudad ya viene en el texto del proyecto)
           categoria: cat ? (idioma === "en" ? cat.en : cat.label) : "",
           ciudad: ses?.ciudad ?? CIUDAD_DEFAULT,
           year: ses?.year ?? "",
         };
+        const ficha = (
+          <>
+            <p>
+              <b>{fx.proyecto}</b> {proyecto.nombre ?? proyecto.titulo}
+            </p>
+            {ses?.por && (
+              <p>
+                <b>{fx.cliente}</b> {ses.por}
+              </p>
+            )}
+            {datos.categoria && (
+              <p>
+                <b>{fx.tipo}</b> {datos.categoria}
+              </p>
+            )}
+            <p>
+              <b>{fx.documentacion}</b> <b>cuatrodos</b>
+            </p>
+            <p>
+              <span className={p.copy}>©</span> Rodolfo López Castillo
+            </p>
+            <p>{datos.year}</p>
+          </>
+        );
         // compu: cada lámina mide RECORTE de ancho; celular: el ancho de la pantalla
         const ancho = vertical ? 1080 + 2 * dxc : RECORTE;
         // celular: caja de 1008 de ancho y lo que sobre de alto (dejando lugar a los datos)
-        const cajaV = { w: 1008, h: alto - V_TOP - 380 };
+        const cajaV = { w: 1008, h: 1344 }; // 3:4 a lo ancho; abajo va el texto (con scroll)
         const area = vertical
           ? { left: 0, top: V_TOP, width: ancho, height: cajaV.h }
           : {
@@ -195,57 +257,86 @@ export default function ProyectoPagina({ slug }: { slug: string }) {
               </div>
             </div>
 
-            {/* datos de la sesión */}
-            {vertical ? (
-              <div
-                className={p.datos}
-                style={{
-                  left: 36 + dxc,
-                  top: V_TOP + cajaV.h + 50,
-                  fontSize: 45,
-                }}
-              >
-                <p className={p.titulo}>
-                  {datos.titulo}
-                  {datos.por && <span className={p.por}> {datos.por}</span>}
-                </p>
-                <p className={p.dato}>{datos.categoria}</p>
-                <p className={p.dato}>
-                  {datos.ciudad} {datos.year}
-                </p>
+            {/* datos de la sesión: título, "por" y el texto del proyecto */}
+            <div
+              ref={vertical ? datosRef : undefined}
+              className={p.datos}
+              style={
+                vertical
+                  ? {
+                      left: 36 + dxc,
+                      top: V_TOP + cajaV.h + 40,
+                      width: 1008,
+                      fontSize: 36,
+                    }
+                  : { left: 1304, top: 181.1, width: 588, fontSize: 28 }
+              }
+            >
+              {vertical && (
                 <p className={p.contador}>
                   {i + 1} / {n}
                 </p>
-              </div>
-            ) : (
-              <div
-                className={p.datos}
-                style={{ left: 1304, top: 279, fontSize: 28 }}
+              )}
+              <p
+                className={`${p.titulo} ${p.bold}`}
+                style={vertical ? { fontSize: 45 } : undefined}
               >
-                <p className={p.titulo}>{datos.titulo}</p>
-                {datos.por && <p className={p.por}>{datos.por}</p>}
-                <p className={p.dato} style={{ marginTop: 421 - 309.9 - 32.6 }}>
-                  {datos.categoria}
+                {datos.titulo}
+              </p>
+              {datos.por && (
+                <p
+                  className={p.por}
+                  style={vertical ? { fontSize: 45 } : undefined}
+                >
+                  {datos.por}
                 </p>
-                <p className={p.dato} style={{ marginTop: 2.4 }}>
-                  {datos.ciudad}
-                </p>
-                <p className={p.dato} style={{ marginTop: 2.4 }}>
-                  {datos.year}
-                </p>
-              </div>
+              )}
+              {texto && (
+                <div className={p.texto}>
+                  {texto[idioma].map((parrafo) => (
+                    <p key={parrafo}>
+                      <TextoRico t={parrafo} />
+                    </p>
+                  ))}
+                </div>
+              )}
+              {/* en celular la ficha va después del texto */}
+              {vertical && (
+                <div
+                  className={p.ficha}
+                  style={{ marginTop: 60, fontSize: 28 }}
+                >
+                  {ficha}
+                  <Link href="/" className={p.volver}>
+                    {fx.volver}
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* compu: ficha abajo (Proyecto, Cliente, Tipo, Documentación, ©, año) y Volver */}
+            {!vertical && (
+              <>
+                <div
+                  className={p.ficha}
+                  style={{ left: 1304, top: alto - 1080 + 865.5, fontSize: 20 }}
+                >
+                  {ficha}
+                </div>
+                <Link
+                  href="/"
+                  className={p.volver}
+                  style={{
+                    position: "absolute",
+                    left: 1832.5 + dxr,
+                    top: alto - 1080 + 1024.5,
+                    fontSize: 20,
+                  }}
+                >
+                  {fx.volver}
+                </Link>
+              </>
             )}
-            <Link
-              href="/contacto"
-              className={p.contacto}
-              style={
-                vertical
-                  ? { left: 36 + dxc, top: alto - 36 - 52.5, fontSize: 45 }
-                  : { left: 1304, top: 837, fontSize: 28 }
-              }
-            >
-              {tx.navHeader[4]}
-            </Link>
           </>
         );
       }}

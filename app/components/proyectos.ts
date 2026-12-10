@@ -29,6 +29,7 @@ type Foto = {
 export type Proyecto = {
   slug: string;
   titulo: string; // tiene que ser igual al de sesiones.ts (de ahí salen por, categoría, etc.)
+  nombre?: string; // "Proyecto:" de la ficha, si es distinto del título
   laminas: Foto[][];
 };
 
@@ -52,6 +53,7 @@ export const PROYECTOS: Proyecto[] = [
   {
     slug: "concord-obra",
     titulo: "Concord Obra",
+    nombre: "Concord",
     laminas: [
       [f("concord-obra", 1, 36, 119.5, 1232, 924.5)],
       [

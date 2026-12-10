@@ -226,7 +226,7 @@ export default function PaginaMarco({
       className={`${s.frame} ${a.frame} ${invertido ? s.invertido : ""}`}
       // en línea: el .frame de la landing (overflow hidden) le ganaba al de aquí
       style={{
-        overflowY: sinTalon ? "hidden" : "auto",
+        overflowY: sinTalon && !v ? "hidden" : "auto", // proyectos: en celular sí hay scroll
         // en celular el scroll va libre
         ...(snap && lienzo && !v ? { scrollSnapType: "y proximity" } : {}),
       }}
